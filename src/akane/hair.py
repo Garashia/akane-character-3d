@@ -232,7 +232,7 @@ class Hair:
         zc = np.interp(np.abs(th), [0, 25, 50, 90, 130, 180], [1597, 1600, 1617, 1634, 1640, 1640])
         return np.exp(-((P[:, 2] - zc) / 13.5) ** 2)
 
-    def put(self, line, W, layer=2, seg=17, thick=.20, sweep=0.0, shade=1.0, root=.30, peak=.45, tip_out=0.0):
+    def put(self, line, W, layer=2, seg=17, thick=.20, sweep=0.0, shade=1.0, root=.30, peak=.45, tip_out=0.0, hook=0.0):
         L0 = resample(line, 60)
         L1 = gaussian_filter1d(L0, 2.6, axis=0, mode="nearest")
         k = smoothstep(0, .08, np.linspace(0, 1, 60)) * smoothstep(1, .92, np.linspace(0, 1, 60))
@@ -241,13 +241,17 @@ class Hair:
         if tip_out:
             t = np.linspace(0, 1, seg)
             P = P + N * (tip_out * smoothstep(.62, 1, t) ** 1.4)[:, None]
+        if hook:                                              # 毛先を横へ反らせる（部品シートの S 字の毛先）
+            t = np.linspace(0, 1, seg)
+            S = unit(np.cross(unit(np.gradient(P, axis=0)), N))
+            P = P + S * (hook * (smoothstep(.58, 1, t) ** 1.6 - .35 * np.sin(np.pi * smoothstep(.40, .92, t))))[:, None]
         V, F, t, s, under = blade(P, W, N, thick, sweep=sweep, root=root, peak=peak)
         k = self.nc; self.nc += 1
         r = RNG.random()
         # 影: 根元、毛先、裏側、下の層を暗く
         val = shade * lerp(.94, 1.05, r)
         val = val * lerp(1, .70, smoothstep(.16, .0, t)) * lerp(1, .82, smoothstep(.72, 1, t)) * lerp(1, .55, under)
-        val = val * lerp(1, .88, np.abs(s) ** 2.5)
+        val = val * lerp(1, .74 if layer > 1 else .86, np.abs(s) ** 3.0)                       # 束の縁を暗くして、束どうしを分ける
         z = V[:, 2]
         val = np.maximum(val * lerp(.90, 1, smoothstep(1452, 1530, z)), .55)
         tint = np.array([1.0, lerp(.965, 1.035, RNG.random()), lerp(.965, 1.035, RNG.random())])
@@ -314,7 +318,7 @@ class Hair:
         # --- 1 層目: 隙間を埋める内側の毛束
         # 後頭部〜側頭部。毛先の高さは背面図の V 字の襟足に合わせる
         def tip_z(th):
-            return np.interp(abs(th), [70, 95, 110, 130, 150, 180], [1520, 1494, 1474, 1452, 1438, 1430])
+            return np.interp(abs(th), [70, 95, 110, 130, 150, 180], [1520, 1497, 1480, 1461, 1448, 1436])
         def to_dir(th, z):
             ph = -20.0
             for _ in range(40):
@@ -327,7 +331,7 @@ class Hair:
                 continue
             z = tip_z(th) + RNG.uniform(-3, 7)
             L = self.over(th, to_dir(th, z), .88, .72, bend=RNG.uniform(-.04, .04))
-            self.put(L, 27, layer=1, shade=.62, thick=.14)
+            self.put(L, 25, layer=1, shade=.74, thick=.16, hook=RNG.uniform(9, 17) * RNG.choice([-1, 1]), tip_out=RNG.uniform(-5, 4))
         # 側頭部の内側（耳の上まで）
         for th in (54, 64, 74, 86):
             for sg in (1, -1):
@@ -346,19 +350,19 @@ class Hair:
                 a = th + (6 if lay else 0) + RNG.uniform(-2, 2)
                 a = (a + 180) % 360 - 180
                 L = self.over(a, to_dir(a, tip_z(a) + dz + RNG.uniform(-6, 9)), .96 + .05 * lay, q + .012 * (k % 2), bend=np.sign(a) * RNG.uniform(-.01, .05))
-                self.put(L, w, layer=2 + lay, shade=sh_, sweep=RNG.uniform(-.25, .25), tip_out=RNG.uniform(1, 7))
+                self.put(L, w, layer=2 + lay, shade=sh_, sweep=RNG.uniform(-.25, .25), tip_out=RNG.uniform(-2, 5), thick=.27, hook=np.sign(a) * RNG.uniform(5, 15))
         # --- 横から見て後ろ、正面から見て左右の丸みを作る毛束。毛先は内へ巻く
         for sg in (1, -1):
             for a, z, w, q, curl in ((106, 1478, 17, 1.03, -13), (113, 1462, 20, 1.05, -15), (121, 1468, 19, 1.06, -10), (117, 1492, 12, 1.09, 6),
                                      (128, 1452, 20, 1.03, -9), (110, 1500, 9, 1.10, 8)):
                 L = self.over(sg * (a + RNG.uniform(-2, 2)), to_dir(sg * a, z + RNG.uniform(-4, 4)), .98, q, bend=sg * RNG.uniform(-.02, .02))
-                self.put(L, w, layer=3, shade=RNG.uniform(.92, 1.0), tip_out=curl)
+                self.put(L, w, layer=3, shade=RNG.uniform(.92, 1.0), tip_out=curl, thick=.26, hook=sg * RNG.uniform(-4, 9))
         # --- 襟足の外へはねる細い束（正面・斜めから見える）
         for sg in (1, -1):
             for k, a in enumerate(np.linspace(98, 158, 13)):
-                z = np.interp(a, [98, 125, 158], [1482, 1446, 1430]) + RNG.uniform(-9, 9)
+                z = np.interp(a, [98, 125, 158], [1484, 1455, 1442]) + RNG.uniform(-9, 9)
                 L = self.over(sg * (a + RNG.uniform(-3, 3)), to_dir(sg * a, z), 1.0, RNG.uniform(1.02, 1.10), bend=sg * RNG.uniform(-.03, .05))
-                self.put(L, RNG.uniform(5, 9), layer=4, shade=RNG.uniform(1.0, 1.14), seg=22, tip_out=RNG.uniform(3, 16))
+                self.put(L, RNG.uniform(5, 9), layer=4, shade=RNG.uniform(1.0, 1.14), seg=24, tip_out=RNG.uniform(-2, 11), hook=RNG.uniform(7, 16) * RNG.choice([-1, 1, 1]) * sg)
         # --- 側面図のトレース
         for sg in (1, -1):
             for k, (pts, W, (q0, q1), layer) in enumerate(SIDE):
@@ -371,7 +375,7 @@ class Hair:
                 P[:, 0] *= r
                 P = C + unit(P - C) * sh.R(P - C, q)[:, None]
                 shd = {1: .72, 2: .95, 3: 1.0, 4: 1.05}[layer]
-                self.put(P, W, layer=layer, shade=shd, seg=18, sweep=RNG.uniform(-.18, .18) * sg, tip_out=3.0 if k in (0, 1, 2, 3) else 0)
+                self.put(P, W, layer=layer, shade=shd, seg=20, sweep=RNG.uniform(-.18, .18) * sg, tip_out=3.0 if k in (0, 1, 2, 3) else 0, thick=.26 if layer > 1 else .18, hook=sg * RNG.uniform(2, 7) if k < 11 else 0)
         # --- 正面図のトレース（前髪）
         for pts, W, (q0, q1), layer in FRONT:
             line = spline(fx(pts), 40)
@@ -390,6 +394,12 @@ class Hair:
                 Q = Q + self.shell.normal(Q) * (dq * 100)
                 self.put(Q, W * wk, layer=layer, shade=shd * RNG.uniform(.95, 1.06), seg=24 if off == 0 else 20,
                          sweep=RNG.uniform(-.12, .12), peak=.40)
+        # --- 分け目から左右へ盛り上がって流れる頭頂の束（部品シートの見下ろし）
+        for sg in (1, -1):
+            for k, a in enumerate((74, 92, 110, 128, 146, 164)):
+                a = a + RNG.uniform(-4, 4)
+                L = self.over(sg * a, to_dir(sg * a, 1560 + 6 * (k % 2) + RNG.uniform(-14, 14)), 1.01, 1.05, bend=sg * RNG.uniform(.05, .11))
+                self.put(L, RNG.uniform(13, 18), layer=4, shade=RNG.uniform(.98, 1.06), thick=.30, seg=22, root=.45, peak=.34, tip_out=RNG.uniform(0, 4), hook=sg * RNG.uniform(0, 8))
         # --- 表面の細い毛束で流れを足す
         for k in range(30):
             sg = 1 if k % 2 else -1
@@ -410,6 +420,8 @@ class Hair:
         for pts, x in FLY_SIDE:
             p = sx(np.array(pts, float))
             t = np.linspace(0, 1, len(p))
+            if x == 4:                                          # 頭頂の小さな輪は横へ寝かせる（正面で棒に見えないように）
+                x = 26 * t
             self.strand(np.stack([x * smoothstep(0, .4, t), p[:, 0], p[:, 1]], 1), RNG.uniform(.85, 1.2))
         # --- XY レイヤー（設定画の上で 2 次元に置き、奥行きを後から決めた細い束）
         from . import xy

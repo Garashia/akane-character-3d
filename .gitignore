@@ -7,3 +7,4 @@ private_compare/
 node_modules/
 facelab/runs/*/private/
 facelab/sweeps/
+renders/_tmp/

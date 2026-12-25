@@ -176,7 +176,7 @@ def think(P, t):
     relaxed(P)
     P.mix_arm("R", (58, -196, 1312 + 2 * n), (.75, -.2, -1), (0, -158, 36), e)
     P.uncurl("R", e).curl("R", (30 * e, 40 * e, 24 * e), fingers=("Middle", "Ring", "Little"), thumb=6).curl("R", (12 * e, 26 * e, 12 * e), fingers=("Index",))
-    P.mix_arm("L", (-34, -226, 1132), (1, -.25, -.7), (-90, 60, -20), e)
+    P.mix_arm("L", (0, -248, 1118), (1, .3, .1), (-90, 60, -20), e)
     return feet(P)
 
 
