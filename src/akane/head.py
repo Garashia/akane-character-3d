@@ -1,0 +1,379 @@
+"""工程 1-2: 髪のない頭部、目・鼻・口・耳、表情の形状。
+
+頭部は「中心 C からの半径」を RBF で補間した曲面。制御点は設定画の
+側面シルエット、正面の輪郭、斜め 45 度の頬線から測った mm 値。
+その上に経緯度グリッドを張り、目と口の輪郭へ頂点を調和写像で寄せる。
+"""
+import numpy as np
+from scipy.ndimage import map_coordinates, spline_filter
+from .core import *
+
+C = np.array([0.0, 22.0, 1558.0])          # 頭部の中心 (mm)
+CHIN_Z = 1447.0
+
+# --------------------------------------------------------- 頭蓋と顔の制御点
+MID = [  # 正中線（鼻を除いた側面輪郭）: y, z
+    (-79, 1576), (-80, 1592), (-76, 1612), (-63, 1635), (-36, 1655), (0, 1667), (38, 1669),
+    (78, 1655), (110, 1624), (126, 1582), (123, 1542), (108, 1508), (92, 1486),
+    (-77.5, 1557), (-77.5, 1540), (-81, 1524), (-85.5, 1508), (-87, 1496), (-85.5, 1488), (-83.5, 1480),
+    (-79.0, 1470), (-76.5, 1461), (-73, 1453.0), (-66, 1447.4), (-52, 1447.2), (-22, 1452),
+]
+SIDE = [  # x, y, z（右半分は鏡像）
+    # 正面から見た輪郭
+    (8, -67, 1449.2), (17.5, -57, 1454.6), (33.5, -41, 1464), (47, -22, 1475), (55.5, -8, 1487), (61.5, 2, 1503),
+    (66, 6, 1522), (70.5, 12, 1545), (73.5, 22, 1575), (71, 30, 1608), (55, 36, 1640), (32, 38, 1660),
+    # 斜め 45 度の頬と額
+    (15, -80.6, 1500), (14, -77.6, 1486), (12, -72.5, 1466), (23, -64.5, 1476), (28, -69, 1496), (30, -71, 1512),
+    (40, -57, 1500), (36.5, -51.5, 1480), (44, -58.5, 1520), (52, -44, 1512), (54, -32, 1498),
+    (20, -75.5, 1540), (38, -65.5, 1544), (56, -46, 1545), (64, -26, 1545), (61, -34, 1524),
+    (20, -78, 1575), (40, -68, 1575), (58, -48, 1575), (69, -18, 1575),
+    (22, -76, 1595), (44, -62, 1597), (62, -32, 1600), (26, -58, 1630), (48, -32, 1632), (28, -22, 1655),
+    # 後頭部
+    (68, 62, 1575), (52, 95, 1578), (28, 118, 1580), (62, 62, 1610), (44, 88, 1622), (30, 70, 1652),
+    (66, 55, 1545), (52, 85, 1535), (28, 110, 1535), (56, 45, 1508), (46, 74, 1498), (26, 96, 1495),
+    # 顎の裏
+    (22, -40, 1455), (38, -14, 1466), (46, 10, 1478), (20, -15, 1455),
+]
+NECK_RING = [(0, -20, 1452.5), (23, -14, 1457), (39.5, 10, 1472), (42, 34, 1484), (36, 62, 1491), (20, 84, 1494), (0, 91, 1494)]
+
+# --------------------------------------------------------- 目・眉・口（正面図, mm）
+EYE_UP = [(19.4, 1541.0), (24.4, 1547.4), (30.6, 1551.0), (37.8, 1552.2), (45.0, 1551.2), (51.6, 1548.0), (56.6, 1542.8)]
+EYE_LO = [(19.4, 1541.0), (26.0, 1538.6), (33.0, 1536.8), (40.5, 1535.9), (47.5, 1536.4), (53.2, 1538.8), (56.6, 1542.8)]
+EYE_SHUT = [(19.4, 1540.6), (25.5, 1538.4), (33.0, 1537.0), (40.5, 1536.6), (47.5, 1537.4), (53.2, 1539.4), (56.8, 1541.8)]
+EYE_JOY = [(20.0, 1538.6), (25.5, 1543.0), (32.5, 1546.0), (39.5, 1546.8), (46.5, 1545.6), (52.6, 1542.4), (57.0, 1538.4)]
+IRIS = dict(x=37.6, z=1545.0, r=9.8)
+CREASE = [(21.5, 1550.6), (26.5, 1555.2), (33.5, 1557.8), (41.5, 1558.0), (49, 1556.2), (55.8, 1552.0)]
+BROW = [(14.5, 1566.2), (24, 1568.8), (36, 1570.9), (48, 1570.8), (57, 1569.0), (65, 1565.8)]
+MOUTH_UP = [(0, 1489.9), (2.4, 1490.2), (5.0, 1489.9), (8.0, 1488.2), (11.6, 1486.6)]
+MOUTH_LO = [(0, 1488.3), (2.4, 1488.2), (5.0, 1488.0), (8.0, 1487.4), (11.6, 1486.6)]
+
+
+class Skull:
+    def __init__(self):
+        pts = [(0, y, z) for y, z in MID]
+        for x, y, z in SIDE:
+            pts += [(x, y, z), (-x, y, z)]
+        d = np.array(pts, float) - C
+        r = np.linalg.norm(d, axis=1)
+        self.rbf = RBFInterpolator(d / r[:, None], r, kernel="thin_plate_spline", smoothing=2e-4)
+        # 頻繁に引くので経緯度表に焼いておく
+        self.th = np.linspace(-180, 180, 361)
+        self.ph = np.linspace(-90, 90, 361)
+        T, P = np.meshgrid(self.th, self.ph)
+        self.tab = self.rbf(self.dir(T, P).reshape(-1, 3)).reshape(T.shape)
+        self.tab = (self.tab + self.tab[:, ::-1]) / 2
+        self.coef = spline_filter(self.tab, order=3, mode="nearest")
+
+    @staticmethod
+    def dir(th, ph):
+        """方位 th（0=正面, +90=本人の左）と仰角 ph から単位ベクトル"""
+        t, p = np.radians(th), np.radians(ph)
+        return np.stack([np.sin(t) * np.cos(p), -np.cos(t) * np.cos(p), np.sin(p)], -1)
+
+    @staticmethod
+    def ang(d):
+        d = unit(d)
+        return np.degrees(np.arctan2(d[..., 0], -d[..., 1])), np.degrees(np.arcsin(np.clip(d[..., 2], -1, 1)))
+
+    def radius(self, th, ph):
+        th = (np.asarray(th, float) + 180) % 360 - 180
+        i = (np.asarray(ph, float) + 90) / 180 * 360
+        return map_coordinates(self.coef, [i, th + 180], order=3, mode="nearest", prefilter=False)
+
+    def base(self, th, ph):
+        return C + self.dir(th, ph) * self.radius(th, ph)[..., None]
+
+    def relief(self, P):
+        """鼻・眼窩・唇など、前方向 (-Y) への起伏 (mm)"""
+        x, z = P[..., 0], P[..., 2]
+        a = np.abs(x)
+        front = smoothstep(-10, -45, P[..., 1])
+        # 鼻: 側面図の鼻筋と鼻先。底は急に戻る
+        prof = curve([1504, 1506.5, 1509, 1511.5, 1514.5, 1518, 1524, 1531, 1538, 1546, 1554, 1562],
+                     [0, 1.8, 7.2, 12.4, 15.6, 14.6, 10.6, 7.0, 4.0, 2.0, .8, 0])(z)
+        wid = curve([1505, 1510, 1515, 1522, 1532, 1545], [5.2, 5.8, 5.2, 4.3, 4.0, 5.5])(z)
+        nose = prof * np.exp(-(a / wid) ** 1.75)
+        # 小鼻
+        ala = 2.4 * np.exp(-((a - 5.6) / 2.6) ** 2 - ((z - 1511) / 3.0) ** 2)
+        # 眼窩: 目の外側の輪郭がわずかにくぼむ
+        sock = -2.6 * np.exp(-((a - 42) / 19) ** 2 - ((z - 1548) / 11) ** 2)
+        sock += -1.6 * np.exp(-((a - 17) / 7) ** 2 - ((z - 1546) / 11) ** 2)
+        brow = 1.0 * np.exp(-((a - 34) / 24) ** 2 - ((z - 1571) / 7) ** 2)
+        cheek = 1.8 * np.exp(-((a - 42) / 13) ** 2 - ((z - 1518) / 12) ** 2)
+        # 唇
+        lu = 1.15 * np.exp(-(a / 8.2) ** 2.4 - ((z - 1491.4) / 2.3) ** 2)
+        ll = 1.75 * np.exp(-(a / 7.6) ** 2.4 - ((z - 1484.4) / 2.7) ** 2)
+        phil = -.55 * np.exp(-(a / 2.4) ** 2 - ((z - 1498.5) / 3.6) ** 2)
+        dent = -1.0 * np.exp(-(a / 8) ** 2 - ((z - 1477.5) / 2.8) ** 2)
+        corner = -1.3 * np.exp(-((a - 12) / 2.6) ** 2 - ((z - 1486.6) / 3.0) ** 2)
+        return front * (nose + ala + sock + brow + cheek + lu + ll + phil + dent + corner)
+
+    def surf(self, th, ph):
+        P = self.base(th, ph)
+        P = P.copy()
+        P[..., 1] -= self.relief(P)
+        return P
+
+    def solve_xz(self, xz, iters=14):
+        """正面図の (x, z) に写る顔表面の (th, ph) を求める"""
+        xz = np.asarray(xz, float)
+        q = np.stack([xz[..., 0], np.full(xz.shape[:-1], -70.0), xz[..., 1]], -1)
+        for _ in range(iters):
+            th, ph = self.ang(q - C)
+            P = self.surf(th, ph)
+            q[..., 0] += xz[..., 0] - P[..., 0]
+            q[..., 2] += xz[..., 1] - P[..., 2]
+            q[..., 1] = P[..., 1]
+        return self.ang(q - C)
+
+    def on_face(self, xz, lift=0.0):
+        """正面図の位置を顔表面に投影し、法線方向に lift mm 浮かせる"""
+        xz = np.asarray(xz, float)
+        th, ph = self.solve_xz(xz)
+        P = self.surf(th, ph)
+        e = .6
+        a = self.surf(th + e, ph) - self.surf(th - e, ph)
+        b = self.surf(th, ph + e) - self.surf(th, ph - e)
+        n = unit(np.cross(a, b))
+        n = np.where(((P - C) * n).sum(-1, keepdims=True) < 0, -n, n)
+        return P + n * np.asarray(lift)[..., None] if np.ndim(lift) else P + n * lift
+
+
+# --------------------------------------------------------- 表情ごとの輪郭
+NEUTRAL = dict(blink_l=0, blink_r=0, joy=0, wide=0, squint=0, mouth=None, w=0, brow=None, bw=0)
+VISEMES = {  # 口形: 上唇・下唇の輪郭（右半分）と顎の下がり
+    "Close": ([(0, 1488.2), (3, 1488.35), (6, 1488.0), (9, 1487.2), (11.8, 1486.6)],
+              [(0, 1488.05), (3, 1488.2), (6, 1487.85), (9, 1487.1), (11.8, 1486.6)], 0),
+    "A": ([(0, 1492.4), (3.5, 1492.2), (7, 1491.0), (10.2, 1488.2), (12.2, 1484.6)],
+          [(0, 1474.6), (4, 1475.2), (7.8, 1477.2), (10.8, 1480.6), (12.2, 1484.6)], 7.5),
+    "I": ([(0, 1490.4), (4, 1490.6), (8.5, 1490.0), (12.5, 1488.6), (15.2, 1487.2)],
+          [(0, 1484.6), (4, 1484.7), (8.5, 1485.2), (12.5, 1486.2), (15.2, 1487.2)], 1.0),
+    "U": ([(0, 1490.4), (2, 1490.2), (4, 1489.4), (5.8, 1488.0), (6.6, 1486.4)],
+          [(0, 1483.2), (2, 1483.4), (4, 1484.0), (5.8, 1485.0), (6.6, 1486.4)], 1.5),
+    "E": ([(0, 1491.4), (4, 1491.4), (8, 1490.4), (11.8, 1488.6), (13.8, 1486.6)],
+          [(0, 1480.4), (4, 1480.7), (8, 1481.8), (11.8, 1484.0), (13.8, 1486.6)], 3.5),
+    "O": ([(0, 1492.2), (2.6, 1491.8), (5.2, 1490.4), (7.2, 1487.6), (7.8, 1484.4)],
+          [(0, 1476.4), (2.6, 1476.9), (5.2, 1478.4), (7.2, 1481.2), (7.8, 1484.4)], 5.5),
+    "Smile": ([(0, 1487.7), (3.4, 1487.9), (7, 1488.3), (11, 1489.7), (14.6, 1491.8)],
+              [(0, 1487.4), (3.4, 1487.6), (7, 1488.0), (11, 1489.5), (14.6, 1491.8)], 0),
+    "Laugh": ([(0, 1489.6), (4, 1489.7), (8.5, 1490.2), (12.6, 1491.4), (15.6, 1492.8)],
+              [(0, 1476.6), (4, 1477.2), (8.5, 1480.2), (12.8, 1486.0), (15.6, 1492.8)], 5.5),
+    "Frown": ([(0, 1488.9), (3.4, 1488.7), (6.6, 1487.6), (9.4, 1485.8), (11.8, 1483.6)],
+              [(0, 1488.6), (3.4, 1488.4), (6.6, 1487.3), (9.4, 1485.6), (11.8, 1483.6)], 0),
+}
+
+
+def lid_curves(b=0, joy=0, wide=0, squint=0):
+    up, lo = np.array(EYE_UP), np.array(EYE_LO)
+    n = 60
+    U, L = spline(up, n), spline(lo, n)
+    S, J = spline(EYE_SHUT, n), spline(EYE_JOY, n)
+    if wide:
+        U = U + np.stack([np.zeros(n), 2.4 * np.sin(np.linspace(0, np.pi, n)) ** .7], 1) * wide
+        L = L - np.stack([np.zeros(n), .8 * np.sin(np.linspace(0, np.pi, n))], 1) * wide
+    if squint:
+        U = lerp(U, S, .32 * squint)
+        L = lerp(L, U, .14 * squint)
+    if b:
+        U, L = lerp(U, S + [0, .10], b), lerp(L, S - [0, .10], b)
+    if joy:
+        U, L = lerp(U, J + [0, .10], joy), lerp(L, J - [0, .10], joy)
+    return U, L
+
+
+def mouth_curves(shape=None, w=0):
+    up, lo, jaw = np.array(MOUTH_UP, float), np.array(MOUTH_LO, float), 0
+    if shape:
+        u2, l2, j2 = VISEMES[shape]
+        up, lo, jaw = lerp(up, np.array(u2), w), lerp(lo, np.array(l2), w), j2 * w
+    def full(c):
+        return spline(np.vstack([c[::-1] * [-1, 1], c[1:]]), 81)
+    return full(up), full(lo), jaw
+
+
+# --------------------------------------------------------- 頭部グリッド
+class Face:
+    NH = 52                      # 片側の列数
+    EC, EW, EH = None, 14, 6     # 目の穴（列数 × 行数）
+    MW, MH = 12, 4
+
+    def __init__(self):
+        self.sk = Skull()
+        self.grid()
+
+    def grid(self):
+        # 列: 正面を細かく、後頭部を粗く
+        t = np.linspace(0, 1, self.NH + 1)
+        f = curve([0, .5, .62, .8, 1], [0, 47, 64, 108, 180])(t)
+        self.nc = 2 * self.NH
+        self.th0 = np.concatenate([-f[::-1][:-1], [0.0], f[1:-1]])      # -180 .. <180
+        self.jm = self.NH                                                    # th=0 の列
+        # 行: 正面列での仰角
+        ph = np.concatenate([np.linspace(88, 32, 14), np.linspace(29.6, 8, 10)[0:], np.linspace(6.2, -53, 37), [-56.5, -60.5, -64.5]])
+        self.ring = self.ring_curve(self.th0)
+        th_r, ph_r = Skull.ang(self.ring - C)
+        g = (88 - ph) / (88 + 68)
+        g = g / g[-1]
+        end = ph_r
+        self.nhd = len(ph)
+        PH = 88 - (88 - end)[None, :] * g[:, None]
+        TH = np.tile(self.th0, (self.nhd, 1))
+        # 首の付け根では円環の方位へ寄せる
+        k = smoothstep(.86, 1, g)[:, None]
+        d = (th_r - self.th0 + 180) % 360 - 180
+        TH = TH + d[None] * k
+        self.TH0, self.PH0 = TH, PH
+        # 目と口の穴
+        self.holes = {}
+        mid = self.jm
+        def row_at(z):
+            P = self.sk.surf(TH[:, mid + 12], PH[:, mid + 12])
+            return int(np.argmin(np.abs(P[:, 2] - z)))
+        def col_at(x):
+            r = row_at(1544)
+            P = self.sk.surf(TH[r], PH[r])
+            j = np.arange(mid, mid + 45)
+            return int(j[np.argmin(np.abs(P[j, 0] - x))])
+        r0 = row_at(1544.6) - self.EH // 2
+        c0 = col_at(38.0) - self.EW // 2
+        self.holes["eye_l"] = (r0, c0, self.EH, self.EW)
+        self.holes["eye_r"] = (r0, 2 * mid - c0 - self.EW, self.EH, self.EW)
+        P = self.sk.surf(TH[:, mid], PH[:, mid])
+        rm = int(np.argmin(np.abs(P[:, 2] - 1488.6))) - self.MH // 2
+        self.holes["mouth"] = (rm, mid - self.MW // 2, self.MH, self.MW)
+        fixed = np.zeros((self.nhd, self.nc), bool)
+        fixed[:3] = True
+        fixed[-4:] = True
+        mask = np.ones((self.nhd - 1, self.nc), bool)
+        inner = np.zeros_like(fixed)
+        for r, c, h, w in self.holes.values():
+            fixed[r:r + h + 1, c:c + w + 1] = True
+            mask[r:r + h, c:c + w] = False
+            inner[r + 1:r + h, c + 1:c + w] = True
+        self.fixed, self.mask, self.inner = fixed, mask, inner
+        self.H = Harmonic(self.nhd, self.nc, True, fixed, screen=.012)
+        # 首
+        self.nneck = 15
+        self.peri = {k: self.perimeter(*v) for k, v in self.holes.items()}
+
+    def ring_curve(self, th):
+        n = np.array(NECK_RING, float)
+        full = np.vstack([n, (n[1:-1] * [-1, 1, 1])[::-1]])
+        a = np.degrees(np.arctan2(full[:, 0], -(full[:, 1] - 34)))
+        P = spline(full, 720, closed=True)
+        ang = np.degrees(np.arctan2(P[:, 0], -(P[:, 1] - 34)))
+        o = np.argsort(ang)
+        ang, P = ang[o], P[o]
+        ang = np.concatenate([ang - 360, ang, ang + 360]); P = np.vstack([P, P, P])
+        return np.stack([np.interp(th, ang, P[:, k]) for k in range(3)], 1)
+
+    @staticmethod
+    def perimeter(r, c, h, w):
+        """穴の縁の頂点を (行, 列, 上下, 0..1) の順に返す。左の中央から始まる"""
+        up = [(r + i, c) for i in range(h // 2, 0, -1)] + [(r, c + j) for j in range(w)] + [(r + i, c + w) for i in range(0, h // 2 + 1)]
+        lo = [(r + i, c) for i in range(h // 2, h)] + [(r + h, c + j) for j in range(w)] + [(r + i, c + w) for i in range(h, h // 2 - 1, -1)]
+        return np.array(up), np.array(lo)
+
+    def solve(self, e):
+        """表情パラメータ e から、頭部グリッドの (th, ph) と顎の下がりを求める"""
+        D = np.zeros((self.nhd, self.nc, 2))
+        curves = {}
+        for side, name, b in ((1, "eye_l", e["blink_l"]), (-1, "eye_r", e["blink_r"])):
+            U, L = lid_curves(b, e["joy"], e["wide"], e["squint"])
+            curves[name] = (U * [side, 1], L * [side, 1])
+        mu, ml, jaw = mouth_curves(e["mouth"], e["w"])
+        # 顎の下がりは最後に加えるので、輪郭側から引いておく
+        ml = ml + np.stack([np.zeros(len(ml)), jaw * self.jaw_w(np.stack([ml[:, 0], np.full(len(ml), -80.), ml[:, 1]], 1))], 1)
+        curves["mouth"] = (mu, ml)
+        for name, (up, lo) in self.peri.items():
+            for idx, cv in ((up, curves[name][0]), (lo, curves[name][1])):
+                pts = resample(cv, len(idx))
+                if name == "eye_r":
+                    pts = pts[::-1]
+                th, ph = self.sk.solve_xz(pts)
+                D[idx[:, 0], idx[:, 1], 0] = th - self.TH0[idx[:, 0], idx[:, 1]]
+                D[idx[:, 0], idx[:, 1], 1] = ph - self.PH0[idx[:, 0], idx[:, 1]]
+        D = self.H.solve(D)
+        return self.TH0 + D[..., 0], self.PH0 + D[..., 1], jaw, curves
+
+    @staticmethod
+    def jaw_w(P):
+        return smoothstep(1489.5, 1478, P[..., 2]) * smoothstep(15, -45, P[..., 1])
+
+    def expression_offset(self, P, e, jaw):
+        """口と頬の追加変形 (mm)"""
+        o = np.zeros_like(P)
+        w = self.jaw_w(P)
+        o[..., 2] -= jaw * w
+        o[..., 1] += jaw * .18 * w
+        a = np.abs(P[..., 0])
+        if e["mouth"] in ("Smile", "Laugh"):
+            c = np.exp(-((a - 34) / 14) ** 2 - ((P[..., 2] - 1512) / 13) ** 2) * smoothstep(-20, -45, P[..., 1])
+            o[..., 1] -= 1.6 * c * e["w"]; o[..., 2] += 1.8 * c * e["w"]
+        if e["mouth"] in ("U", "O"):
+            c = np.exp(-(a / 10) ** 2 - ((P[..., 2] - 1485) / 9) ** 2) * smoothstep(-20, -45, P[..., 1])
+            o[..., 1] -= (2.6 if e["mouth"] == "U" else 1.6) * c * e["w"]
+        return o
+
+    def head_points(self, e):
+        th, ph, jaw, cv = self.solve(e)
+        P = self.sk.surf(th, ph)
+        # 閉じたまぶたは眼球に沿ってふくらむ
+        bul = np.zeros(P.shape[:2])
+        for s, b in ((1, e["blink_l"]), (-1, e["blink_r"])):
+            k = max(b, e["joy"], 0)
+            if k:
+                bul += 1.1 * k * np.exp(-((P[..., 0] * s - 38) / 15) ** 2 - ((P[..., 2] - 1545) / 8) ** 2) * (P[..., 1] < -10)
+        P[..., 1] -= bul
+        P = P + self.expression_offset(P, e, jaw)
+        return P, cv, jaw
+
+    # ----------------------------------------------------- 首から襟元
+    def neck_points(self, last, prev):
+        """頭部の最後の輪から、襟の内側に隠れる位置まで"""
+        n = self.nneck
+        th = np.radians(self.th0)
+        out = []
+        zc = np.array([1440, 1425, 1410, 1396, 1384, 1373, 1362, 1350, 1335, 1318])
+        # 首の断面（正面図の幅 43mm、側面図の前後 43mm、下で肩へ広がる）
+        hw = curve([1318, 1340, 1356, 1370, 1384, 1398, 1415, 1440], [128, 112, 87, 60, 46.5, 41.5, 40, 40], "pchip")
+        yf = curve([1318, 1340, 1356, 1370, 1384, 1398, 1415, 1440], [-54, -42, -31, -21, -13.5, -10, -13, -18])
+        yb = curve([1318, 1340, 1356, 1370, 1384, 1398, 1415, 1440], [92, 90, 88, 84, 79, 75, 74, 77])
+        rings = []
+        for z in zc:
+            w, f, b = float(hw(z)), float(yf(z)), float(yb(z))
+            cy = (f + b) / 2 + 2
+            dy = np.where(np.cos(th) > 0, cy - f, b - cy)
+            nexp = 2.0 + .35 * smoothstep(1384, 1340, z)
+            s, c = np.sin(th), np.cos(th)
+            q = (np.abs(s) ** nexp + np.abs(c) ** nexp) ** (-1 / nexp)
+            x, y = w * s * q, cy - dy * c * q
+            zz = z + 0 * x
+            # 肩側は低く、僧帽筋の線をつくる
+            tilt = smoothstep(1390, 1340, z)
+            zz = zz + tilt * (np.abs(s) ** 1.5 * -4 + 6 * (c < 0) * np.abs(c))
+            rings.append(np.stack([x, y, zz], 1))
+        R = np.array(rings)
+        # 顎下の輪 → 首の最初の輪をなめらかに接続
+        A = np.concatenate([prev[None], last[None], R], 0)
+        t = np.array([-1, 0, 2.2] + [3.4 + k for k in range(len(R) - 1)], float)
+        cs = CubicSpline(t, A, axis=0)
+        ts = np.concatenate([[.7, 1.5], t[2:]])
+        N = cs(ts)
+        # 鎖骨
+        a, z, y = np.abs(N[..., 0]), N[..., 2], N[..., 1]
+        clav = 3.2 * np.exp(-((z - (1353 + .06 * a)) / 4.2) ** 2) * smoothstep(8, 20, a) * smoothstep(105, 70, a) * smoothstep(10, -10, y)
+        pit = -3.4 * np.exp(-(a / 8) ** 2 - ((z - 1357) / 7) ** 2) * smoothstep(10, -5, y)
+        stern = 1.8 * np.exp(-((a - (12 + (z - 1360) * .42)) / 5) ** 2) * smoothstep(1360, 1372, z) * smoothstep(1445, 1420, z) * smoothstep(5, -8, y)
+        N[..., 1] -= clav + pit + stern
+        return N
+
+    # ----------------------------------------------------- UV
+    @staticmethod
+    def uv_of(th, ph):
+        """顔の正面に解像度を集中させた展開"""
+        a = np.abs(th) / 180
+        g = curve([0, 75 / 180, 1], [0, .80, 1], "pchip")(a)
+        u = .5 + np.sign(th) * g * .5
+        v = curve([-90, -70, 45, 90], [.20, .24, .90, 1.0])(ph)
+        return u, v

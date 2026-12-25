@@ -1,0 +1,1 @@
+"""Akane character generator package."""

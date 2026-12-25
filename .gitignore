@@ -1,14 +1,7 @@
 __pycache__/
 *.pyc
 *.blend[0-9]*
+# 設定画の原本と、設定画を含む重ね合わせ画像は公開リポジトリに置かない
 refs/
-versions/
-renders/
-analysis/*
-!analysis/05_renders.png
-!analysis/validation.json
-!analysis/intersections.json
-Akane.html
-*.zip
-*.pdf
-docs/.qa/
+private_compare/
+node_modules/
