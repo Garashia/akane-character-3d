@@ -89,12 +89,12 @@ def hand_sdf(p):
     return smin(d, finger_sdf(p, "Thumb"), 7)
 
 
-def arm_mesh():
-    """左腕。上腕→手首→手のひらは 28 列の筒、各指は 10 列"""
+def arm_mesh(full=False):
+    """左腕。上腕→手首→手のひらは 28 列の筒、各指は 10 列。full: 体とつなぐため、付け根を細めずまっすぐ切る"""
     M = np.stack([A_, B_, C_])
     ax = arm_axis(200)
     L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ax, axis=0), axis=1))]); L /= L[-1]
-    ts = np.concatenate([np.concatenate([[.274, .290, .304], np.linspace(.325, .46, 7)]), np.linspace(.49, .66, 8), np.linspace(.70, .985, 9)])
+    ts = np.concatenate([np.concatenate([[.285, .304] if full else [.274, .290, .304], np.linspace(.325, .46, 7)]), np.linspace(.49, .66, 8), np.linspace(.70, .985, 9)])
     T = unit(np.gradient(ax, axis=0))
     # 断面の角度: 甲側 12 分割, 親指側 2, 手のひら 12, 小指側 2
     dors = [(lerp(-1, 1, k / 12), 1) for k in range(13)]          # b: 小指側 → 親指側
@@ -107,10 +107,10 @@ def arm_mesh():
         c = np.array([np.interp(t, L, ax[:, k]) for k in range(3)])
         tt = unit(np.array([np.interp(t, L, T[:, k]) for k in range(3)]))
         b = unit(B_ - tt * (B_ @ tt)); cc = np.cross(b, tt); cc = cc if cc @ C_ > 0 else -cc
-        r = float(ARM_R(t)) * lerp(.70, 1, float(smoothstep(.274, .304, t)))                 # 腕は袖口の 18mm 奥から始め、始まりは細くする（袖の布を突き抜けない）
+        r = float(ARM_R(t)) * (1 if full else lerp(.70, 1, float(smoothstep(.274, .304, t))))                 # 腕は袖口の 18mm 奥から始め、始まりは細くする（袖の布を突き抜けない）
         o = np.cos(ang)[:, None] * b + np.sin(ang)[:, None] * cc
         u = unit(tt * tt[0] - np.array([1.0, 0, 0]))                                       # 体の側。わきの縫い目が袖口の近くまで来ているので、こちらは袖口寄りから始める
-        rows.append(c + o * r + tt * (18 * np.clip(o @ u, 0, 1) * (1 - smoothstep(.274, .345, t)))[:, None])
+        rows.append(c + o * r + (0 if full else 1) * tt * (18 * np.clip(o @ u, 0, 1) * (1 - smoothstep(.274, .345, t)))[:, None])
     # 手のひら
     pa = np.array([4, 14, 24, 33, 42, 51, 60, 68.0])
     for a in pa:
