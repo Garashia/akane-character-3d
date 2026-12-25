@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f2ee">
+<title>Akane · 3Dキャラクタービューア</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css">
+<script defer src="model.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 15.2A9.4 9.4 0 0 1 8.8 3.1a9.4 9.4 0 1 0 12 12.1Z"/><path d="M17 3v6m-3-3h6"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 3.5 2.5c-.9.4-1 1-1 2m0 3v.1"/></symbol>
+  <symbol id="full" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/></symbol>
+  <symbol id="body" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="m5 14 3-6h8l3 6M9.5 9l.5 5-1 7m5.5-12-.5 5 1 7m-5-7h4"/></symbol>
+  <symbol id="torso" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="portrait" viewBox="0 0 24 24"><path d="M4.5 12c0-6 3-10 7.5-10s7.5 4 7.5 10-5 10-7.5 10-7.5-4-7.5-10Z"/><path d="M5 10q6 0 8-5 2 4 6 5M9 12v1m6-1v1m-5 3q2 1.5 4 0"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 9a8 8 0 1 1-.1 6"/></symbol>
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h2m4 0h12M3 18h11m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="spin" viewBox="0 0 24 24"><path d="M10 7c-5 .4-8 2.4-8 5s4.5 5 10 5 10-2.3 10-5q0-3.4-6-4.6M13 14l-3 3 3 3"/><path d="M12 4v6"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+</svg>
+<div id="world">
+  <svg class="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="ridge" x2="0" y2="1"><stop stop-color="#3b456b"/><stop offset="1" stop-color="#796289"/></linearGradient>
+      <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#835c7f"/><stop offset=".55" stop-color="#3f3d60"/><stop offset="1" stop-color="#1f233d"/></linearGradient>
+    </defs>
+    <path d="M0 347 88 391 157 368 309 480 397 444 452 467 537 430 725 542 799 512 948 543 1268 351 1335 385 1410 356 1600 212V630H0Z" fill="#655c84" opacity=".45"/>
+    <path d="M0 404 73 437 182 402 239 425 439 516 545 480 790 565 922 495 999 521 1137 461 1252 498 1530 320 1600 350V655H0Z" fill="url(#ridge)"/>
+    <path d="M0 398 148 503 266 522 311 540 450 520 608 566 791 598 990 532 1142 546 1322 498 1364 486 1400 493 1600 397V655H0Z" fill="#393c60"/>
+    <path d="M0 486Q140 563 320 573T780 617Q1121 604 1317 553T1600 510V650H0Z" fill="#222945"/>
+    <path d="M0 612H1600V900H0Z" fill="url(#lake)"/>
+    <path d="M0 612H1600M107 623h227m74 6h140m299-3h183m-70 11h187m60-16h210M340 646h170m-275 21h187m-217-15h140m710 34h136m66-28h98m-56-14h211M595 645h147m-50 7h113m146 10h106" stroke="#ffcebb" stroke-width="1" opacity=".28"/>
+    <path d="M0 650Q680 699 1600 665V900H0Z" fill="#24243d" opacity=".76"/>
+  </svg>
+  <div class="crescent"></div><div class="stars"></div>
+</div>
+<header>
+  <div class="name"><img src="mark.svg" width="37" height="37" alt=""><div><h1>Akane</h1><span>CHARACTER STUDIO</span></div></div>
+  <div class="modes" role="group" aria-label="シーン"><button id="studio" aria-pressed="true"><svg><use href="#sun"/></svg>スタジオ</button><button id="night" aria-pressed="false"><svg><use href="#moon"/></svg>月夜</button></div>
+  <button class="icon" aria-label="操作方法" title="操作方法" id="help"><svg><use href="#info"/></svg></button>
+  <button class="icon" aria-label="全画面切り替え" title="全画面" id="fullScreen"><svg><use href="#full"/></svg></button>
+</header>
+<main id="stage">
+  <div id="ground"><div></div></div>
+  <canvas id="model" tabindex="0" aria-label="Akaneの3Dモデル。ドラッグで回転、ホイールやピンチで拡大縮小"></canvas>
+  <div id="waiting" role="status"><p>モデルを読み込み中…</p><label hidden>GLBを選択<input type="file" accept=".glb" id="file"></label></div>
+</main>
+<nav class="framing rail" aria-label="画角">
+  <button aria-pressed="true" id="wide" title="全身"><svg><use href="#body"/></svg><span>全身</span></button>
+  <button aria-pressed="false" id="mid" title="上半身"><svg><use href="#torso"/></svg><span>上半身</span></button>
+  <button aria-pressed="false" id="face" title="顔"><svg><use href="#portrait"/></svg><span>顔</span></button>
+</nav>
+<nav class="tools rail" aria-label="表示オプション">
+  <button id="tweak" aria-expanded="false" aria-controls="inspector" title="表情と変形"><svg><use href="#tune"/></svg><span>調整</span></button>
+  <button id="resetView" title="表示をリセット"><svg><use href="#reset"/></svg><span>リセット</span></button>
+</nav>
+<footer>
+  <div class="bar">
+    <div class="angles">
+      <button id="prev" class="icon" aria-label="本人の右側へ45度" title="右側へ45°"><svg><use href="#next"/></svg></button>
+      <button id="angle" title="正面に戻す"><span>正面</span><small>0°</small></button>
+      <button id="nextAngle" class="icon" aria-label="本人の左側へ45度" title="左側へ45°"><svg><use href="#next"/></svg></button>
+      <button id="spinBtn" class="icon" title="自動回転" aria-label="自動回転" aria-pressed="false"><svg><use href="#spin"/></svg></button>
+    </div>
+    <div class="transport">
+      <button id="play" title="再生・一時停止"><svg><use href="#go"/></svg><span>デモ再生</span></button>
+      <input id="time" type="range" min="0" max="1" step=".001" value="0" aria-label="モーションの再生位置">
+      <output id="elapsed" for="time">0.0 s</output>
+    </div>
+  </div>
+</footer>
+<aside id="inspector" class="sheet" hidden>
+  <div class="line"><h2>表情と変形</h2><button id="closePanel" aria-label="調整を閉じる" class="icon"><svg><use href="#cross"/></svg></button></div>
+  <div id="sliders"></div>
+  <button id="clear" class="link">調整値を戻す</button>
+</aside>
+<dialog id="guide" class="sheet">
+  <form method="dialog">
+    <div class="line"><h2>操作方法</h2><button aria-label="閉じる" class="icon"><svg><use href="#cross"/></svg></button></div>
+    <dl>
+      <dt>回転</dt><dd>ドラッグ / 矢印キー</dd>
+      <dt>拡大・縮小</dt><dd>ピンチ / ホイール / ＋と−</dd>
+      <dt>位置調整</dt><dd>2本指で移動 / 右ドラッグ</dd>
+      <dt>角度</dt><dd>左右のボタンで45°ずつ回転。中央で正面に戻ります。</dd>
+      <dt>デモ</dt><dd>スペースで再生と一時停止。スライダーで任意の時点へ。</dd>
+      <dt>リセット</dt><dd>初期のポーズとカメラに戻ります。</dd>
+    </dl>
+    <p>左右はキャラクター本人を基準にしています。</p>
+  </form>
+</dialog>
+<noscript>3D表示にはJavaScriptを有効にしてください。</noscript>
+</body></html>
