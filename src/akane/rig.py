@@ -30,6 +30,8 @@ def bones(hair=None):
               (f"Foot_{t}", ANKLE * m, BALL * m, f"LowerLeg_{t}"), (f"Toe_{t}", BALL * m, TOE * m, f"Foot_{t}"),
               # 肩と股の補助骨: 腕・腿の回転の半分だけ回り、布のつぶれと角を防ぐ
               (f"ArmHalf_{t}", SHOULDER * m, lerp(SHOULDER, ELBOW, .30) * m, f"Shoulder_{t}"), (f"LegHalf_{t}", HIPJ * m, lerp(HIPJ, KNEE, .22) * m, "Hips"),
+              # 前腕の補助骨: 手のひねりの半分だけ回り、手首のねじれを前腕全体へ散らす
+              (f"ForeHalf_{t}", lerp(ELBOW, WRIST, .45) * m, WRIST * m, f"LowerArm_{t}"),
               (f"Bust_{t}", np.array([56, -40, 1262]) * m, np.array([72, -140, 1240]) * m, "Chest"),
               (f"Earring1_{t}", (EAR_HOOK + [0, 0, 3]) * m, (EAR_HOOK + [0, 0, -12]) * m, "Head"),
               (f"Earring2_{t}", (EAR_HOOK + [0, 0, -12]) * m, (EAR_HOOK + [0, 0, -52]) * m, f"Earring1_{t}")]
@@ -101,7 +103,7 @@ def shirt_weights(m):
         d = np.min(np.linalg.norm(q[:, None] - ring[None], axis=2), axis=1)
         top = smoothstep(1285, 1365, q[:, 2])
         r0 = lerp(.22, .46, top)                                                          # 脇の下は弱く、肩の上は強く
-        a = np.where(on, lerp(r0, 1, smoothstep(0, 7.5, m.srow)), r0 * np.exp(-(d / lerp(20, 34, top)) ** 2) * (q[:, 0] > 0))
+        a = np.where(on, lerp(r0, 1, smoothstep(0, 5.5, m.srow)), r0 * np.exp(-(d / lerp(20, 34, top)) ** 2) * (q[:, 0] > 0))
         full = smoothstep(.42, 1.0, a); half = np.clip(a / .5, 0, 1) * (1 - full)
         half = np.where(a < .5, smoothstep(0, .5, a), 1 - full)
         clav = .70 * smoothstep(20, 100, q[:, 0]) * smoothstep(1275, 1350, q[:, 2])
@@ -124,7 +126,7 @@ def jeans_weights(m):
     return norm4(smooth(leg_split(m.V / MM), m.V, m.F, 5), len(m.V))
 
 
-def arm_weights(m, shirt=None):
+def arm_weights(m):
     P = m.V / MM
     n = len(P)
     W = {}
@@ -159,29 +161,10 @@ def arm_weights(m, shirt=None):
             for k, v in ((1, e1 - e2), (2, e2 - e3), (3, e3)):
                 fing[f"{f}{k}"] = v * hand
             hand = hand * (1 - e1)
-        for k, v in dict(UpperArm=up, LowerArm=lo, Hand=hand, **fing).items():
+        fh = smoothstep(L[kE] + 30, L[kE] + .86 * np.linalg.norm(WRIST - ELBOW), pos)        # 手首へ近いほどひねりに付いていく
+        for k, v in dict(UpperArm=up, LowerArm=lo * (1 - fh), ForeHalf=lo * fh, Hand=hand, **fing).items():
             W[f"{k}_{t}"] = v * sel
     W = norm4(smooth(W, m.V, m.F, 2, .4), n)
-    if shirt is not None:                                                                 # 袖の中は袖と同じ動きにする
-        from scipy.spatial import cKDTree
-        on = np.where(shirt.srow >= 0)[0]
-        SP = shirt.V[on] / MM
-        k = np.zeros(n)
-        for s in (1, -1):
-            sel = np.where(P[:, 0] * s > 0)[0]
-            so = on[shirt.sside[on] == s]
-            d, j = cKDTree(shirt.V[so] / MM).query(P[sel], k=6)
-            w = 1 / (d + 1) ** 2; w /= w.sum(1, keepdims=True)
-            ax1 = unit(ELBOW - SHOULDER) * [s, 1, 1]; o = SHOULDER * [s, 1, 1]
-            cuff = shirt.V[on[(shirt.sside[on] == s) & (shirt.srow[on] >= shirt.srow.max())]].mean(0) / MM
-            end = (cuff - o) @ ax1
-            kk = smoothstep(end + 4, end - 34, (P[sel] - o) @ ax1)
-            for b, v in shirt.W.items():
-                W.setdefault(b, np.zeros(n))
-            for b in W:
-                sv = (shirt.W[b][so][j] * w).sum(1) if b in shirt.W else 0
-                W[b] = W[b].copy(); W[b][sel] = W[b][sel] * (1 - kk) + sv * kk
-        W = norm4(W, n)
     return W
 
 
@@ -261,7 +244,7 @@ def all_weights(face, parts):
         elif n == "Akane_Jeans":
             m.W = jeans_weights(m)
         elif n == "Akane_Arms":
-            m.W = arm_weights(m, parts.get("Akane_Shirt"))
+            m.W = arm_weights(m)
         elif n == "Akane_Shoes":
             P = m.V / MM
             toe = smoothstep(-48, -84, P[:, 1]) * smoothstep(75, 45, P[:, 2] - 20 * smoothstep(-60, -100, P[:, 1]))
@@ -312,6 +295,11 @@ class Pose:
         for t in "LR":
             for h, b in (("ArmHalf", "UpperArm"), ("LegHalf", "UpperLeg")):
                 self.R[f"{h}_{t}"] = blend(np.eye(3), self.R.get(f"{b}_{t}", np.eye(3)), .5)
+            R = self.R.get(f"Hand_{t}")
+            if R is not None:                                                # 手の回転から、前腕の軸まわりのひねりだけを取り出す
+                a = unit(self.B[f"Hand_{t}"][0] - self.B[f"LowerArm_{t}"][0])
+                v = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) @ a
+                self.R[f"ForeHalf_{t}"] = axis(a, np.degrees(np.arctan2(v, 1 + np.trace(R))) )
         return self
 
     def world(self):
@@ -403,6 +391,40 @@ class Pose:
         e = float(smoothstep(-.6, .95, up))
         if e > 0:
             self.R[f"Shoulder_{side}"] = rot("y", -30 * e * m[0]); solve()
+        return self
+
+    def reach(self, side, wrist, elbow, palm=None, fingers=None, e=1.0, pron=None, flex=0.0, dev=0.0):
+        """手首を wrist へ伸ばし、手のひらを palm、指先を fingers の向きへ、関節の可動域の中でできるだけ向ける。
+
+        値は左手で書き、右手は鏡像。pron（回内 +）, flex（掌屈 +）, dev（橈屈 +）で直接決めることもできる。
+        e (0..1) は今の姿勢からの割合"""
+        from .limbs import A_, B_, C_
+        if e <= 0:
+            return self
+        q = self.copy(); q.arm(side, wrist, elbow, None)
+        W = q.world(); M = np.diag([1.0 if side == "L" else -1.0, 1, 1])
+        o = lambda n: M @ W[f"{n}_{side}"][1]
+        u, l = unit(o("LowerArm") - o("UpperArm")), unit(o("Hand") - o("LowerArm"))
+        f = unit(l - u * (l @ u)); m = np.cross(u, f); c = l @ u
+        sup = -np.sqrt(max(1 - c * c, 0)) * u + c * f
+        if pron is None:
+            d = np.asarray(palm, float); pron = float(np.clip(np.degrees(np.arctan2(-(d @ sup), d @ m)), -80, 80))
+        a = np.radians(pron); p = np.cos(a) * m - np.sin(a) * sup
+        if fingers is not None:
+            d = unit(np.asarray(fingers, float)); flex, dev = (float(np.degrees(np.arcsin(np.clip(d @ v, -1, 1)))) for v in (p, np.cross(p, l)))
+        a, b = np.sin(np.radians(np.clip(flex, -60, 70))), np.sin(np.radians(np.clip(dev, -35, 20)))
+        fin = unit(np.sqrt(max(1 - a * a - b * b, .01)) * l + a * p + b * np.cross(p, l)); p = unit(p - fin * (p @ fin))
+        k = np.sign(np.cross(-C_, A_) @ B_)
+        H = np.stack([fin, p, k * np.cross(p, fin)], 1) @ np.stack([A_, -C_, B_], 1).T
+        q.R[f"Hand_{side}"] = W[f"LowerArm_{side}"][0].T @ (M @ H @ M)
+        for n in ("Shoulder", "UpperArm", "LowerArm", "Hand"):
+            n = f"{n}_{side}"; self.R[n] = blend(self.R.get(n, np.eye(3)), q.R.get(n, np.eye(3)), min(e, 1.0))
+        return self
+
+    def twist(self, side, deg):
+        """前腕をひねる。+ で回内"""
+        a = unit(self.B[f"Hand_{side}"][0] - self.B[f"LowerArm_{side}"][0])
+        self.R[f"Hand_{side}"] = axis(a, deg if side == "L" else -deg) @ self.R.get(f"Hand_{side}", np.eye(3))
         return self
 
     def copy(self):

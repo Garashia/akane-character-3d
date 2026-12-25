@@ -40,7 +40,7 @@ const STEPS = 90, foot = new THREE.InstancedMesh(new THREE.CircleGeometry(.06, 1
 foot.frustumCulled = false; scene.add(foot); let stepN = 0, lastHalf = 0;
 function clearSteps() { const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < STEPS; i++) foot.setMatrixAt(i, z); foot.instanceMatrix.needsUpdate = true; }
 function stamp() {
-  const half = Math.floor(ch.phase * 2); if (half === lastHalf || W.step === 'none' || P.air || P.vel.length() < .3) { lastHalf = half; return; } lastHalf = half;
+  const half = Math.floor(ch.phase * 2); if (half === lastHalf || W.step === 'none' || P.air || ch.speed < .3) { lastHalf = half; return; } lastHalf = half;
   const s = half ? 1 : -1, x = P.pos.x + Math.cos(P.yaw) * .075 * s, z = P.pos.z - Math.sin(P.yaw) * .075 * s, y = W.height(x, z); if (W.id === 'beach' && y < .06) return;
   const e = .12, n = new THREE.Vector3(W.height(x - e, z) - W.height(x + e, z), 2 * e, W.height(x, z - e) - W.height(x, z + e)).normalize();
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), P.yaw));
@@ -61,7 +61,7 @@ async function go(id, instant) {
   sun.color.set(W.light.sunCol); sun.intensity = W.light.sunI; hemi.color.set(W.light.skyCol); hemi.groundColor.set(W.light.gndCol); hemi.intensity = W.light.hemiI;
   toonLight.uSun.value.set(W.char.sun); toonLight.uAmb.value.set(W.char.amb); toonLight.uRimCol.value.set(W.char.rimCol); toonLight.uRimAdd.value = W.char.rim;
   foot.material.color.set(W.step === 'snow' ? '#7f92cf' : '#a9845a'); clearSteps();
-  P.pos.set(W.spawn[0], 0, W.spawn[1]); P.pos.y = W.height(P.pos.x, P.pos.z); P.yaw = W.spawn[2]; P.vel.set(0, 0, 0); P.vy = 0; P.air = false;
+  P.pos.set(W.spawn[0], 0, W.spawn[1]); P.pos.y = W.height(P.pos.x, P.pos.z); P.yaw = W.spawn[2]; P.vel.set(0, 0, 0); P.vy = 0; P.air = false; P.prep = 0;
   C.yaw = C.tYaw = P.yaw + (id === 'studio' ? 0 : .32); C.tPitch = C.pitch = .08; C.tDist = C.dist = innerWidth < innerHeight ? 3.9 : 3.3; C.h = 1.05;
   if (ch) { place(); ch.springs.wind.set(...W.wind); ch.reset(); }
   document.body.dataset.map = W.id; $('#mapname').innerHTML = `<b>${m.icon}</b>${m.label}`; document.querySelectorAll('.map').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === W.id));
@@ -120,7 +120,7 @@ function poke(x, y) {                                                // キャ�
 let sayT = 0, lineI = 0;
 function say(t, sec = 3) { if (!t) return; $('#say').textContent = t; sayT = sec; $('#say').classList.add('on'); ch?.talk(Math.min(sec - .6, t.length * .13)); }
 function chat() { const L = LINES[W.id]; say(L[lineI++ % L.length], 3.4); if (!ch.emote && ch.faceId === 'normal') { ch.tmpFace = ['smile', 'joy', 'surprise', 'smile'][lineI % 4]; ch.applyGoal(); clearTimeout(chat.t); chat.t = setTimeout(() => { if (!ch.emote) { ch.tmpFace = null; ch.applyGoal(); } }, 3400); } }
-function emote(id) { if (!ch || P.air) return; ch.doEmote(id); marks(); }
+function emote(id) { if (!ch || P.air || P.prep > 0) return; ch.doEmote(id); marks(); }
 function cycleFace(d) { const i = FACES.findIndex((f) => f.id === ch.faceId); setFace(FACES[(i + d + FACES.length) % FACES.length].id); }
 function setFace(id) { ch.setFace(id); marks(); }
 function marks() { document.querySelectorAll('.emo').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === ch.emote)); document.querySelectorAll('.fac').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === ch.faceId)); }
@@ -157,7 +157,7 @@ function photo() {
 function place() { ch.root.position.copy(P.pos); ch.root.rotation.y = P.yaw; ch.root.updateMatrixWorld(true); }
 function move(dt) {
   let x = (key.r || 0) - (key.l || 0) + stick.x, z = (key.u || 0) - (key.d || 0) - stick.y; const mag = Math.min(1, Math.hypot(x, z));
-  const go = mag > .12, run = (key.run || runLock || (stick.id !== null && mag > .96 && runLock)), max = run ? 4.1 : 1.45, sp = go ? max * (stick.id !== null ? sstep(mag, .1, .85) : 1) : 0;
+  const go = mag > .12, run = (key.run || runLock || (stick.id !== null && mag > .96 && runLock)), max = run ? 3.5 : 1.42, sp = go ? (P.prep > 0 && !run ? .35 : 1) * max * (stick.id !== null ? sstep(mag, .1, .85) : 1) : 0;
   if (go && ch.emote) { ch.stop(.18); marks(); }
   const a = Math.atan2(x, z), dir = C.yaw + Math.PI - a;                                  // カメラから見た奥が前
   const tx = go ? Math.sin(dir) * sp : 0, tz = go ? Math.cos(dir) * sp : 0, k = P.air ? 1.6 : go ? 9 : 12; P.vel.x = damp(P.vel.x, tx, k, dt); P.vel.z = damp(P.vel.z, tz, k, dt);
@@ -165,11 +165,12 @@ function move(dt) {
   let nx = P.pos.x + P.vel.x * dt, nz = P.pos.z + P.vel.z * dt;
   for (const [sx, sz, r] of W.solid) { const dx = nx - sx, dz = nz - sz, R = r + .20, d2 = dx * dx + dz * dz; if (d2 < R * R) { const d = Math.sqrt(d2) || 1e-3; nx = sx + dx / d * R; nz = sz + dz / d * R; } }
   const R = Math.hypot(nx, nz); if (R > W.bound) { nx *= W.bound / R; nz *= W.bound / R; } if (W.minZ !== undefined) nz = Math.max(nz, W.minZ);
-  P.pos.x = nx; P.pos.z = nz; const g = W.height(nx, nz);
-  if (jumpQ && !P.air) { P.air = true; P.vy = 3.35; if (ch.emote) ch.stop(.1); ch.play('Jump', .08); } jumpQ = false;
-  if (P.air) { P.vy -= 9.4 * dt; P.pos.y += P.vy * dt; if (P.vy < 0 && P.pos.y <= g) { P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .08); else ch.stop(.16); } } else P.pos.y = damp(P.pos.y, g, 24, dt);
+  const real = dt > 0 ? Math.hypot(nx - P.pos.x, nz - P.pos.z) / dt : 0; P.pos.x = nx; P.pos.z = nz; const g = W.height(nx, nz);
+  if (jumpQ && !P.air && !(P.prep > 0)) { const v = Math.hypot(P.vel.x, P.vel.z); P.prep = v > 1.8 ? .10 : .30; if (ch.emote) ch.stop(.1); ch.play('Jump', .08); ch.act.Jump.time = .30 - P.prep; } jumpQ = false;     // しゃがんで伸び上がってから離れる
+  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = 2.9; } }
+  if (P.air) { P.vy -= 9.8 * dt; P.pos.y += P.vy * dt; if (P.vy < 0 && P.pos.y <= g) { P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .08); else ch.stop(.16); } } else P.pos.y = damp(P.pos.y, g, 24, dt);
   if (!P.air && ch.cur === 'Land' && Math.hypot(P.vel.x, P.vel.z) > .8) ch.stop(.12);
-  ch.setSpeed(P.air ? 0 : Math.hypot(P.vel.x, P.vel.z));
+  ch.setSpeed(P.air ? 0 : damp(ch.speed || 0, Math.min(real, Math.hypot(P.vel.x, P.vel.z)), 18, dt));     // 壁に当たって進めないときは足踏みしない
 }
 const tgt = new THREE.Vector3(), tmp = new THREE.Vector3();
 function camera(dt) {

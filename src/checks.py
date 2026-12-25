@@ -5,6 +5,7 @@ import numpy as np
 import bpy  # noqa: F401  mathutils はこれで使えるようになる
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
+from akane.core import unit
 
 
 def bvh(V, F):
@@ -21,6 +22,14 @@ def depth(tree, P, reach=60.0):
     return out
 
 
+def normals(V, F):
+    N = np.zeros_like(V)
+    for f in F:
+        f = list(f); n = np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])
+        N[f] += n
+    return unit(N)
+
+
 def run(pose, parts, bones, clips, per=4, step=3):
     """parts: 名前 → Mesh。戻り値は {組: {clip: 最大の深さ, 頂点の割合}}"""
     A, J, S = parts["Akane_Arms"], parts["Akane_Jeans"], parts["Akane_Shirt"]
@@ -29,12 +38,18 @@ def run(pose, parts, bones, clips, per=4, step=3):
     hand = np.where((np.abs(A.V[:, 0]) / MM > 0) & (za < 1180))[0][::step]              # 袖の外に出ている腕
     waist = np.where((J.V[:, 2] / MM > 964) & (J.V[:, 2] / MM < 985))[0]                 # シャツに隠れるべき腰
     SF = [f for f in S.F if max(f) < S.tag["cloth"][1] and max(S.srow[list(f)]) < 0]     # 身頃だけ（袖と折り返しは除く）
-    R = {k: {} for k in ("腕→シャツ", "腕→ジーンズ", "腰→シャツの外")}
+    R = {k: {} for k in ("腕→シャツ", "腕→ジーンズ", "腰→シャツの外", "腕→袖の外")}
+    from akane.body import SHOULDER, ELBOW
+    ax = unit(ELBOW - SHOULDER); side = np.sign(A.V[:, 0]); pos = (np.abs(A.V / MM * [1, 0, 0]) + A.V / MM * [0, 1, 1] - SHOULDER) @ ax
+    under = {s: np.where((side == s) & (pos > 0) & (pos < 112))[0] for s in (1, -1)}      # 袖の中にある腕
+    AF = [f for f in A.F if max(pos[list(f)]) < 140 and min(np.abs(pos[list(f)])) > 0]
+    SL = {s: [f for f in S.F if max(f) < S.tag["cloth"][1] and min(S.srow[list(f)]) >= 1 and np.sign(S.V[f[0], 0]) == s] for s in (1, -1)}
+    RAYS = [unit(np.array([x, y, z], float)) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if x or y or z]
     for c in clips:
         for t in np.linspace(0, 1, per, endpoint=False) + .5 / per:
             P = pose(c, float(t), bones)
             a, j, s = (P.skin(m) for m in (A, J, S))
-            tj, ts = bvh(j, J.F), bvh(s, SF)
+            tj, ts, all_ = bvh(j, J.F), bvh(s, SF), bvh(s, S.F)
             for k, tree, q in (("腕→シャツ", ts, a[hand]), ("腕→ジーンズ", tj, a[hand])):
                 d = depth(tree, q)
                 o = R[k].setdefault(c, [0.0, 0.0])
@@ -44,9 +59,32 @@ def run(pose, parts, bones, clips, per=4, step=3):
                 q, n, _, dd = ts.find_nearest(Vector(p), 60)
                 if q is not None and (Vector(p) - q).dot(n) > 0:
                     d[i] = dd
+            o = R["腕→袖の外"].setdefault(c, [0.0, 0.0])
+            an = normals(a, AF)
+            for k, i in under.items():
+                T = bvh(s, SL[k]); e = np.zeros(len(i))
+                down = unit(a[(side == k) & (pos > 150) & (pos < 180)].mean(0) - a[(side == k) & (pos > 110) & (pos < 135)].mean(0))     # 袖口の開く向き
+                rays = [r for r in RAYS if r @ down < .05]                                # 開いた口からのぞく向きは除く
+                for m, p in enumerate(a[i]):
+                    q, n, fi, dd = T.find_nearest(Vector(p), 30)
+                    if q is not None and max(S.srow[list(SL[k][fi])]) < 12 and an[i[m]] @ np.array(n) > .2 and (Vector(p) - q).dot(n) > .6 * dd:              # 布の外（袖口の縁と、わきの折り返しは除く）
+                        o1 = Vector(p) + n * .05                                             # 外から見えるときだけ数える（身頃と袖の間に隠れるものは除く）
+                        b, bn, _, _ = ts.find_nearest(Vector(p), 200)
+                        inside = b is not None and (Vector(p) - b).dot(bn) < 0              # 身頃の内側（襟から抜ける光線を数えない）
+                        e[m] = dd if not inside and any(all_.ray_cast(o1, Vector(r))[0] is None for r in rays if r @ np.array(n) > .2) else 0
+                o[0] = max(o[0], round(float(e.max()), 1)); o[1] = max(o[1], round(float((e > 1).mean()), 3))
             o = R["腰→シャツの外"].setdefault(c, [0.0, 0.0])
             o[0] = max(o[0], round(float(d.max()), 1)); o[1] = max(o[1], round(float((d > 1).mean()), 3))
     return R
+
+
+def posture(pose, bones, clips):
+    """関節角と可動域、歩き・走りの足滑り。clips は anim.CLIPS"""
+    from akane import joints as J
+    R = J.survey(pose, clips, bones)
+    gait = {c: J.slip(pose, c, bones, clips[c][1], clips[c][3]) for c in ("Walk", "Run")}
+    ang = {c: {k: [round(a), round(b)] for k, (a, b) in sorted(r.items())} for c, r in R.items()}
+    return dict(over={c: {k: list(v) for k, v in o.items()} for c, o in J.over(R).items()}, gait=gait, angles=ang)
 
 
 def static(face, parts):

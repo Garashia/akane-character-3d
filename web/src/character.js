@@ -152,7 +152,7 @@ export class Character {
       const p = this.root.worldToLocal(this.lookTarget.clone()), h = this.root.worldToLocal(H.getWorldPosition(V()));
       p.sub(h); p.y -= 0.07;
       const y = Math.atan2(p.x, p.z), pt = Math.atan2(p.y, Math.hypot(p.x, p.z));
-      const f = Math.abs(y) > 1.9 ? 0 : 1;
+      const f = Math.abs(y) > 1.9 ? 0 : this.cur === 'Think' ? .25 : 1;            // あごに手を当てているときは首を大きく回さない
       yaw = clamp(y, -1.05, 1.05) * f; pitch = clamp(pt, -0.6, 0.6) * f;
     }
     this.look.x = damp(this.look.x, yaw, 6, dt); this.look.y = damp(this.look.y, pitch, 6, dt);
