@@ -5,3 +5,5 @@ __pycache__/
 refs/
 private_compare/
 node_modules/
+facelab/runs/*/private/
+facelab/sweeps/

@@ -233,6 +233,11 @@ def to_object(mesh, mats, coll, smooth=True, outline=None, line=None, normals=No
         s.material_offset = nm
         s.show_viewport = True
         ob["outline"] = outline
+        if getattr(mesh, "ow", None) is not None:             # 0 の頂点には輪郭線を出さない（目や口の穴の縁）
+            vg = ob.vertex_groups.new(name="OutlineW")
+            for w in (0.0, 1.0):
+                vg.add(np.where((mesh.ow > .5) == bool(w))[0].tolist(), w or .015, "REPLACE")
+            s.vertex_group = "OutlineW"
     if mesh.W:
         for b, w in mesh.W.items():
             vg = ob.vertex_groups.new(name=b)
@@ -318,7 +323,7 @@ def sheet(files, out, cols, bg=(255, 255, 255), labels=None):
 
 def hair_material(name="AK_Hair", tex=None, shade="#74222b", hl="#ffc2c0"):
     """髪: トゥーンに天使の輪を加える。輪の位置は UV2.x、筋は毛筋テクスチャのアルファ"""
-    m = material(name, tex=tex, color="#bf3f49", shade=shade, thr=-.02, soft=.38, rim=.05)
+    m = material(name, tex=tex, color="#bf3f49", shade=shade, thr=-.02, soft=.38, rim=0)
     N, L = m.node_tree.nodes, m.node_tree.links
     g = N["Toon"]
     src = g.inputs["Color"].links[0].from_socket

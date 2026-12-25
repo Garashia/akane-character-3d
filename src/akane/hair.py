@@ -175,8 +175,6 @@ FLY_SIDE = [
     ([(1030, 120), (965, 42), (800, 13), (600, 50), (400, 170), (200, 302), (92, 450), (62, 590), (86, 680)], 14),
     ([(1030, 120), (700, 88), (480, 170), (290, 280), (140, 470), (84, 690), (102, 830), (156, 880)], -12),
     ([(1030, 126), (1070, 92), (1115, 88), (1155, 112), (1178, 168)], 4),
-    ([(1172, 168), (1290, 262), (1390, 450), (1404, 600), (1380, 730), (1335, 790)], 22),
-    ([(1172, 168), (1255, 226), (1340, 360), (1385, 520), (1390, 640)], -26),
     ([(700, 120), (330, 270), (190, 480), (132, 680), (138, 830), (170, 930)], 40),
     ([(700, 120), (340, 260), (200, 460), (150, 660), (150, 800), (185, 900)], -44),
 ]
@@ -251,7 +249,7 @@ class Hair:
         val = val * lerp(1, .70, smoothstep(.16, .0, t)) * lerp(1, .82, smoothstep(.72, 1, t)) * lerp(1, .55, under)
         val = val * lerp(1, .88, np.abs(s) ** 2.5)
         z = V[:, 2]
-        val = np.maximum(val * lerp(.80, 1, smoothstep(1452, 1530, z)), .42)
+        val = np.maximum(val * lerp(.90, 1, smoothstep(1452, 1530, z)), .55)
         tint = np.array([1.0, lerp(.965, 1.035, RNG.random()), lerp(.965, 1.035, RNG.random())])
         col = np.clip(val[:, None] * tint, 0, 1.3)
         u0 = RNG.random()
@@ -272,7 +270,10 @@ class Hair:
     def strand(self, P, r, seg=26):
         P = spline(P, seg)
         t = np.linspace(0, 1, seg)
-        R = r * np.where(t < .5, .75 + .5 * t, 1) * np.clip((1 - t) / .55, 0, 1) ** .6 + .05
+        if np.ndim(r):                                         # 太さの列（直径 mm）を線形補間し、先端をとがらせる
+            R = np.interp(t, np.linspace(0, 1, len(r)), r) / 2 * np.clip((1 - t) / .12, 0, 1) ** .5 + .03
+        else:
+            R = r * np.where(t < .5, .75 + .5 * t, 1) * np.clip((1 - t) / .55, 0, 1) ** .6 + .05
         V, F, uv = tube(P, np.stack([R * 1.35, R * .8], 1), 5, up=unit(P - C))
         k = self.nc; self.nc += 1
         tt = uv[:, 1]
@@ -352,6 +353,12 @@ class Hair:
                                      (128, 1452, 20, 1.03, -9), (110, 1500, 9, 1.10, 8)):
                 L = self.over(sg * (a + RNG.uniform(-2, 2)), to_dir(sg * a, z + RNG.uniform(-4, 4)), .98, q, bend=sg * RNG.uniform(-.02, .02))
                 self.put(L, w, layer=3, shade=RNG.uniform(.92, 1.0), tip_out=curl)
+        # --- 襟足の外へはねる細い束（正面・斜めから見える）
+        for sg in (1, -1):
+            for k, a in enumerate(np.linspace(98, 158, 13)):
+                z = np.interp(a, [98, 125, 158], [1482, 1446, 1430]) + RNG.uniform(-9, 9)
+                L = self.over(sg * (a + RNG.uniform(-3, 3)), to_dir(sg * a, z), 1.0, RNG.uniform(1.02, 1.10), bend=sg * RNG.uniform(-.03, .05))
+                self.put(L, RNG.uniform(5, 9), layer=4, shade=RNG.uniform(1.0, 1.14), seg=22, tip_out=RNG.uniform(3, 16))
         # --- 側面図のトレース
         for sg in (1, -1):
             for k, (pts, W, (q0, q1), layer) in enumerate(SIDE):
@@ -371,7 +378,18 @@ class Hair:
             q = lerp(q0, q1, np.linspace(0, 1, 40))
             P = sh.cast(line, 1, -1, q)
             shd = {1: .74, 2: .95, 3: 1.02, 4: 1.06}[layer]
-            self.put(P, W, layer=layer, shade=shd, seg=17, sweep=RNG.uniform(-.15, .15), peak=.40)
+            if layer < 2 or W < 5:
+                self.put(P, W, layer=layer, shade=shd, seg=24, sweep=RNG.uniform(-.15, .15), peak=.40)
+                continue
+            # 太い束 1 本ではなく、根元を共有して毛先で分かれる細い束 3 本にする
+            t = np.linspace(0, 1, 40)
+            T = unit(np.gradient(P, axis=0)); S = unit(np.cross(T, self.shell.normal(P)))
+            for off, wk, ln, dq in ((0, .54, 1.0, 0), (-1, .32, RNG.uniform(.84, .97), .010), (1, .32, RNG.uniform(.82, .96), .014)):
+                o = off * W * (.24 + .12 * t + RNG.uniform(.02, .20) * smoothstep(.55, 1, t))
+                Q = resample(P + S * o[:, None], 80)[:max(int(80 * ln), 8)]
+                Q = Q + self.shell.normal(Q) * (dq * 100)
+                self.put(Q, W * wk, layer=layer, shade=shd * RNG.uniform(.95, 1.06), seg=24 if off == 0 else 20,
+                         sweep=RNG.uniform(-.12, .12), peak=.40)
         # --- 表面の細い毛束で流れを足す
         for k in range(30):
             sg = 1 if k % 2 else -1
@@ -393,6 +411,12 @@ class Hair:
             p = sx(np.array(pts, float))
             t = np.linspace(0, 1, len(p))
             self.strand(np.stack([x * smoothstep(0, .4, t), p[:, 0], p[:, 1]], 1), RNG.uniform(.85, 1.2))
+        # --- XY レイヤー（設定画の上で 2 次元に置き、奥行きを後から決めた細い束）
+        from . import xy
+        for name in xy.names():
+            if xy.load(name).get("kind") == "hair":
+                for P, w, _ in xy.paths(name, sh.sk, sh):
+                    self.strand(P, w, seg=22)
         for m, a in ((self.mesh, self.attr), (self.fly, self.fattr)):
             for k in a:
                 a[k] = np.concatenate(a[k])

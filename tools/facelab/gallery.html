@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>facelab 顔の試作と比較</title>
+<style>
+:root{--bg:#f4f1ef;--ink:#2b2226;--sub:#7d6d70;--line:#ddd3d0;--card:#fff;--red:#b8353f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1719;--ink:#f1e7e6;--sub:#a99599;--line:#3a3034;--card:#272023;--red:#ec7079;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px}h1{font-size:20px;margin:0 0 2px}p{margin:0 0 14px;color:var(--sub);max-width:62em}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}label{color:var(--sub);font-size:13px}
+select,button{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);max-width:100%}
+button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.ab{position:relative;aspect-ratio:1;background:#fff;border-radius:10px;overflow:hidden;touch-action:pan-y;user-select:none;cursor:ew-resize}
+.ab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.ab i{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #0004;transform:translateX(-1px)}
+.ab span{position:absolute;bottom:8px;background:#201a1ccc;color:#fff;font-size:12px;padding:2px 8px;border-radius:5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400;vertical-align:top}
+th{color:var(--sub)}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0003;vertical-align:-1px;margin-right:4px}
+h2{font-size:15px;margin:18px 0 6px}.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:8px}
+.list button{padding:0;overflow:hidden;text-align:left;border-radius:9px}.list img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#fff}.list b,.list small{display:block;padding:0 9px;font-weight:500;overflow-wrap:anywhere}.list b{padding-top:6px}.list small{padding-bottom:7px;color:var(--sub);font-size:12px}
+.on{color:var(--red)}
+</style></head><body><main>
+<h1>facelab 顔の試作と比較</h1>
+<p>数値を変えるたびに 1 フォルダができ、ここに並びます。画像を左右になぞると A と B を見比べられます。設定画は公開していないため、手元に原画がある環境でだけ選べます。</p>
+<div class="bar"><label>A <select id="a"></select></label><label>B <select id="b"></select></label><span id="views"></span></div>
+<div class="top"><div class="ab" id="ab"><img id="ia" alt=""><img id="ib" alt=""><i id="bar"></i><span id="la" style="left:8px"></span><span id="lb" style="right:8px"></span></div>
+<div><div id="note"></div><h2>A と B で違う値</h2><div id="diff"></div><h2>設定画との差</h2><div id="score"></div></div></div>
+<h2>試作の一覧</h2><div class="list" id="list"></div>
+</main><script>
+/*DATA*/
+const $=i=>document.getElementById(i),VN={front:"正面",q45:"斜め",side:"横",back45:"反対の斜め"};let view="front",pos=.5;
+const sel=k=>RUNS.find(r=>r.id===$(k).value);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fmt=v=>typeof v==="string"?`<span class="sw" style="background:${esc(v)}"></span>${esc(v)}`:+(+v).toFixed(2);
+RUNS.forEach(r=>["a","b"].forEach(k=>$(k).add(new Option(r.id+(r.adopted?"（採用）":""),r.id))));
+const best=RUNS.find(r=>r.adopted)||RUNS.at(-1);$("a").value=RUNS[0].id;$("b").value=best.id;
+const probe=new Image;probe.onload=()=>$("a").add(new Option("設定画（手元のみ）","ref"),0);probe.src=`runs/${best.id}/private/ref_front.jpg`;
+function draw(){const a=sel("a"),b=sel("b"),ref=$("a").value==="ref";
+ $("ia").src=ref?`runs/${b.id}/private/ref_${view}.jpg`:`runs/${a.id}/${view}.jpg`;$("ib").src=`runs/${b.id}/${view}.jpg`;$("la").textContent=ref?"設定画":a.id;$("lb").textContent=b.id;
+ $("ib").style.clipPath=`inset(0 0 0 ${pos*100}%)`;$("bar").style.left=pos*100+"%";$("note").textContent=b.note;
+ const keys=ref?[]:Object.keys(LABELS).filter(k=>a.params[k]!==b.params[k]);
+ $("diff").innerHTML=keys.length?"<table>"+keys.map(k=>`<tr><td>${LABELS[k][0]}</td><td class=n>${fmt(a.params[k])}</td><td class=n>${fmt(b.params[k])}</td></tr>`).join("")+"</table>":"<p>なし</p>";
+ const row=(n,f)=>`<tr><td>${n}</td><td class=n>${ref?"":f(a.score)}</td><td class=n>${f(b.score)}</td></tr>`;
+ $("score").innerHTML="<table><tr><th>部位</th><th>A</th><th>B</th></tr>"+Object.keys(b.score.mm).map(k=>row(k,s=>s.mm[k].rms+" mm")).join("")+row("色の差（平均 ΔE）",s=>s.color_total??"")+row("線の距離",s=>s.edge_mm?s.edge_mm+" mm":"")+"</table>";
+ $("views").innerHTML=b.views.map(v=>`<button aria-pressed="${v===view}" data-v="${v}">${VN[v]}</button>`).join(" ");}
+$("views").onclick=e=>{if(e.target.dataset.v){view=e.target.dataset.v;draw()}};$("a").onchange=$("b").onchange=draw;
+const mv=e=>{const r=$("ab").getBoundingClientRect();pos=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));draw()};
+$("ab").onpointerdown=e=>{$("ab").setPointerCapture(e.pointerId);mv(e)};$("ab").onpointermove=e=>{if(e.buttons)mv(e)};
+$("list").innerHTML=RUNS.map(r=>`<button data-id="${r.id}"><img loading="lazy" src="runs/${r.id}/front.jpg" alt=""><b class="${r.adopted?"on":""}">${r.id}${r.adopted?" 採用":""}</b><small>位置 ${r.score.mm_total} mm　色 ${r.score.color_total??"-"}</small></button>`).join("");
+$("list").onclick=e=>{const b=e.target.closest("button");if(b){$("b").value=b.dataset.id;draw();scrollTo({top:0,behavior:"smooth"})}};draw();
+</script></body></html>
