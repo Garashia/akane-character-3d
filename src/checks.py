@@ -65,6 +65,14 @@ def static(face, parts):
     sel = (np.abs(np.abs(Q[:, 0]) - 38) < 17) & (np.abs(Q[:, 2] - 1544) < 9) & (Q[:, 1] < -30)
     g = eye_ball(np.abs(Q[sel, 0]), Q[sel, 2]) - Q[sel, 1]
     out["まぶた→眼球"] = dict(max_mm=round(float(max((-g).max(), 0)), 2), clearance_min=round(float(g.min()), 2))
+    # 視線を左右 3.5mm・上下 1.6mm 動かしても虹彩が白目に沈まないか
+    from akane.face_parts import eye_meshes, eye_pivot
+    from akane.core import rot
+    p, I = eye_pivot(), eye_meshes(1)["Iris"][0]; R0 = np.linalg.norm(I.mean(0) - p); lo = 9.
+    for a in (-3.5, 0, 3.5):
+        for b in (-1.6, 0, 1.6):
+            W = (I - p) @ rot("z", np.degrees(a / R0)).T @ rot("x", np.degrees(b / R0)).T + p; lo = min(lo, float((eye_ball(W[:, 0], W[:, 2]) - W[:, 1]).min()))
+    out["虹彩→白目"] = dict(max_mm=round(max(-lo, 0), 2), clearance_min=round(lo, 2))
     N = Q[(Q[:, 2] < 1350)]
     out["首→シャツ"] = dict(max_mm=round(float(max(shirt_sdf(N).max(), 0)), 2))
     return out

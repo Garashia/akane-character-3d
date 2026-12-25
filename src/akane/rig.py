@@ -12,11 +12,13 @@ HAIR_G = {"F": 0, "FL": 46, "SL": 96, "BL": 140, "B": 180, "BR": -140, "SR": -96
 
 
 def bones(hair=None):
+    from .face_parts import eye_pivot, IRIS
+    EYE_P = eye_pivot()
     B = [("Hips", (0, 10, 930), (0, 8, 1010), None), ("Spine", (0, 8, 1010), (0, 4, 1130), "Hips"), ("Chest", (0, 4, 1130), (0, 22, 1345), "Spine"),
          ("Neck", (0, 32, 1372), (0, 22, 1468), "Chest"), ("Head", (0, 22, 1468), (0, 22, 1680), "Neck")]
     for s, t in ((1, "L"), (-1, "R")):
         m = np.array([s, 1, 1.0])
-        B += [(f"Eye_{t}", np.array([36, -28, 1546.6]) * m, np.array([36, -60, 1546.6]) * m, "Head"),
+        B += [(f"Eye_{t}", EYE_P * m, EYE_P * m + (np.array([IRIS["x"], -60, IRIS["z"]]) - EYE_P) * m * .5, "Head"),
               (f"Shoulder_{t}", np.array([22, 14, 1352]) * m, SHOULDER * m + [0, 0, -2], "Chest"),
               (f"UpperArm_{t}", SHOULDER * m, ELBOW * m, f"Shoulder_{t}"), (f"LowerArm_{t}", ELBOW * m, WRIST * m, f"UpperArm_{t}"),
               (f"Hand_{t}", WRIST * m, (WRIST + (JOINTS["Middle"][0] - WRIST) * .92) * m, f"LowerArm_{t}")]

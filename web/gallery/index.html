@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あかね 制作の記録</title><meta name="description" content="あかねの 3D モデルを、髪のない頭部から順に作った過程と、各方向のレンダリング、残っている課題。">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#46303a;--sub:#7f656f;--rose:#c03f5c;--line:#ecd8de;--bg:#fdf6f7;color:var(--ink);background:var(--bg);font:16px/1.85 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}a{color:var(--rose)}main{max-width:1120px;margin:auto;padding:28px 20px 72px}.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:40px;align-items:end;margin-bottom:56px}h1{font-size:clamp(28px,5vw,44px);line-height:1.3;margin-bottom:14px}h2{font-size:22px;margin-bottom:8px}p{max-width:42em;color:var(--sub)}p+p{margin-top:10px}.head img,figure img{width:100%;height:auto;display:block;border-radius:14px;background:#fff;border:1px solid var(--line)}
+section{margin-top:52px}figure{margin:18px 0 0;overflow-x:auto}.w img{min-width:900px}nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px}td,th{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);font-weight:400}th{color:var(--sub);font-size:13.5px}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}ul{padding-left:1.2em;margin-top:12px}li{margin:6px 0;max-width:46em}@media(max-width:760px){.head{grid-template-columns:1fr;gap:22px}.head img{max-height:70vh;object-fit:contain}}
+</style></head><body><main>
+<div class="head"><div><h1>あかねができるまで</h1><p>キャラクター設定画から寸法を測り、Python スクリプトだけで Blender のモデルを組み立てました。外部の 3D 生成サービスは使っていません。</p><nav><a href="../">3D デモで動かす</a><a href="../facelab/">顔の試作を見比べる</a><a href="../lab/">調整ラボ</a><a href="https://github.com/Garashia/akane-character-3d">ソースと .blend</a></nav></div><img src="img/hero_face.webp" alt="斜め前から見たあかねの顔" width="900" height="1200"></div>
+<section><h2>1. 髪のない頭部</h2><p>頭蓋の形を先に決めました。左右 5 方向 × 上下 5 方向の頭部図と輪郭を重ね、25 方向の平均で 95.3%、正面で 98.6% 重なるところまで合わせています。</p><figure class="w"><img src="img/stage_01_head.webp" alt="髪と目鼻のない頭部を 8 方向から見た図" loading="lazy"></figure></section>
+<section><h2>2. 目、鼻、口、輪郭</h2><p>目は独立した部品として先に置き、まぶたと顔の面をそこへ合わせています。口はあごの関節を軸に開きます。</p><figure class="w"><img src="img/stage_02_face.webp" alt="目鼻を付けた頭部を 8 方向から見た図" loading="lazy"></figure></section>
+<section><h2>3. 髪</h2><p>頭の形が決まってから、分け目を起点に毛束を 1 本ずつ流しました。</p><figure class="w"><img src="img/stage_03_hair.webp" alt="髪を付けた頭部を 8 方向から見た図" loading="lazy"></figure></section>
+<section><h2>4. 体と服</h2><figure class="w"><img src="img/turn.webp" alt="全身を 8 方向から見た図" loading="lazy"></figure></section>
+<section><h2>5. 表情</h2><p>24 種類の形を組み合わせて動かします。</p><figure><img src="img/stage_05_expressions.webp" alt="16 種類の表情" loading="lazy"></figure></section>
+<section><h2>6. 姿勢と動き</h2><figure class="w"><img src="img/stage_06_poses.webp" alt="歩く、走る、跳ぶ、座る、踊るなど 16 の姿勢" loading="lazy"></figure></section>
+<section><h2>大きな修正</h2><table><thead><tr><th>見つかったこと</th><th>直し方</th></tr></thead><tbody>
+<tr><td>頭が約 20mm 細く、約 20mm 前後に長かった</td><td>髪のない頭部図に合わせて頭蓋を作り直し、顎の輪郭のずれも 1.29mm から 0.54mm に減少</td></tr>
+<tr><td>横を見ると、遠い側の虹彩が白目に沈んで消えた</td><td>眼球面の曲率中心を求め、視線の回転中心をそこへ移動</td></tr>
+<tr><td>目が正面だけを向いた板のように見えた</td><td>正面からの光線で目の絵を顔の面へ投影し、目の面の角度を 22° から 28° に変更</td></tr>
+<tr><td>口が唇だけで開いていた</td><td>あごの関節を軸に下顎ごと回転</td></tr>
+<tr><td>書き出したモデルに動きが入っていなかった</td><td>13 種類の動きがそろわないと書き出しを失敗させる検査を追加</td></tr></tbody></table><p>細かい履歴は <a href="https://github.com/Garashia/akane-character-3d/blob/main/CHANGELOG.md">CHANGELOG</a> にあります。</p></section>
+<section><h2>残っている課題</h2><ul><li>「かんがえる」で前腕が胸に最大 36mm、「すわる」で前腕が腿に触れます。</li><li>斜め前（45° と 315°）の全身は、設定画との重なりが 81% と 75% にとどまります。</li><li>髪は 8 方向 2 段の骨でまとめて動かすため、細い毛束どうしの重なりは計算していません。</li></ul><p>一覧は <a href="https://github.com/Garashia/akane-character-3d/blob/main/ISSUES.md">ISSUES</a> にあります。</p></section>
+</main></body></html>

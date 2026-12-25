@@ -111,7 +111,7 @@ def mesh(side, na=84, nr=30):
     a = np.radians(FP.ear_open)
     # 局所 (後ろ, 上, 外) → 頭部。後ろ側が外へ開く
     B = np.array([[np.sin(a), np.cos(a), 0], unit(np.array([.10, -.06, .99])), [np.cos(a), -np.sin(a), 0]])
-    P = V @ B + np.array([72.0, 27.0, 1521.5])
+    P = V @ B + np.array([69.0, 27.0, 1521.5])
     P[:, 0] *= side
     N = vertex_normals(P, F)
     if (N[(len(rho) - 6) * na:(len(rho) - 5) * na, 0] * side).sum() < 0:

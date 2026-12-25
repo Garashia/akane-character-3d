@@ -1,0 +1,186 @@
+// Blender 側の材質 (src/akane/blend.py) と同じ式のトゥーンシェーダーと、反転ハルの輪郭線
+import * as THREE from 'three';
+
+// 全材質で共有する光。毎フレーム setLight で更新する
+export const light = {
+  uLight: { value: new THREE.Vector3(0.22, 0.6, 0.78) },     // ワールド座標での光の向き
+  uSun: { value: new THREE.Color(1, 1, 1) },                 // 明るい側に掛ける色
+  uAmb: { value: new THREE.Color(1, 1, 1) },                 // 影側に掛ける色
+  uRimCol: { value: new THREE.Color(1, 0.93, 0.92) },
+  uRimAdd: { value: 0 },                                     // 夜のマップなどで縁を光らせる量
+  uLine: { value: 1 },                                       // 輪郭線の太さの倍率
+  uShojo: { value: 1 },                                      // 少女漫画風の強さ 0..1
+  uPix: { value: 0.001 },                                    // 距離 1m での 1 画素の大きさ (m)
+  uDpr: { value: 1 },                                        // 網点の大きさを画面密度にそろえる
+};
+
+const VERT = /* glsl */`
+#include <common>
+#include <color_pars_vertex>
+#include <fog_pars_vertex>
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
+varying vec2 vUv0; varying vec2 vHair; varying vec3 vN; varying vec3 vP;
+#ifdef IS_HAIR
+attribute vec2 uv1;
+#endif
+void main() {
+  vUv0 = uv;
+  #ifdef IS_HAIR
+  vHair = uv1;
+  #endif
+  #include <color_vertex>
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  vN = normalize(mat3(modelMatrix) * objectNormal);
+  #include <begin_vertex>
+  #include <morphtarget_vertex>
+  #include <skinning_vertex>
+  vP = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  #include <project_vertex>
+  #include <fog_vertex>
+}`;
+
+const FRAG = /* glsl */`
+#include <common>
+#include <color_pars_fragment>
+#include <fog_pars_fragment>
+varying vec2 vUv0; varying vec2 vHair; varying vec3 vN; varying vec3 vP;
+uniform vec3 uColor, uShade, uLight, uSun, uAmb, uRimCol, uHl;
+uniform float uThr, uSoft, uRim, uSpec, uRimAdd, uNstr, uFlat, uShojo, uDpr, uSkin;
+#ifdef HAS_MAP
+uniform sampler2D uMap;
+#endif
+#ifdef HAS_NORMAL
+uniform sampler2D uNormal;
+vec3 bump(vec3 n) {                                       // 接線を画面微分から求める
+  vec3 q0 = dFdx(vP), q1 = dFdy(vP); vec2 s0 = dFdx(vUv0), s1 = dFdy(vUv0);
+  vec3 a = cross(q1, n), b = cross(n, q0);
+  vec3 T = a * s0.x + b * s1.x, B = a * s0.y + b * s1.y;
+  float d = max(dot(T, T), dot(B, B)), k = d == 0.0 ? 0.0 : inversesqrt(d);
+  vec3 m = texture2D(uNormal, vUv0).xyz * 2.0 - 1.0; m.xy *= uNstr; m.y = -m.y;
+  return normalize(T * k * m.x + B * k * m.y + n * m.z);
+}
+#endif
+float sm(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+void main() {
+  vec3 N = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
+  #ifdef HAS_NORMAL
+  N = bump(N);
+  #endif
+  vec3 V = normalize(cameraPosition - vP);
+  vec4 tex = vec4(uColor, 1.0);
+  #ifdef HAS_MAP
+  tex = texture2D(uMap, vUv0);
+  #endif
+  vec3 base = tex.rgb;
+  #ifdef USE_COLOR
+  base *= clamp(vColor.rgb, 0.0, 1.0);                      // 1 画素より細い面では補間値が範囲を外れるので収める
+  #endif
+  float ndv = dot(N, V);
+  #ifdef IS_HAIR
+  vec2 hv = clamp(vHair, 0.0, 1.0);
+  float h = clamp((ndv - 0.15) / 0.60, 0.0, 1.0) * hv.x + tex.a;
+  // 少女漫画風: 毛先へ向かって桃色に透け、光の輪がやわらかく広がる
+  float tip = hv.y * hv.y;
+  base = mix(base, base * vec3(1.16, 1.10, 1.22) + vec3(0.075, 0.020, 0.040), uShojo * tip * 0.75);
+  base = mix(base, uHl, max(sm(1.02, 1.62, h) * 0.80, uShojo * sm(0.75, 1.75, h) * 0.55));
+  #endif
+  float nl = dot(N, uLight), soft = uSoft * (1.0 + 0.35 * uShojo);
+  float r = sm(uThr - soft, uThr + soft, nl);
+  // 影は灰色へ沈めず、ローズからラベンダーへ転ばせる
+  vec3 sh = base * uShade;
+  vec3 rose = base * mix(vec3(0.80, 0.56, 0.66), vec3(0.97, 0.72, 0.73), uSkin) + vec3(0.012, 0.004, 0.018);
+  sh = mix(sh, rose, uShojo * (1.0 - uFlat) * 0.62);
+  vec3 col = mix(sh * uAmb, base * uSun, r);
+  float edge = 4.0 * r * (1.0 - r) * (1.0 - uFlat);
+  col *= mix(vec3(1.0), vec3(1.03, 0.90, 0.90), edge * uShojo * uSkin * 0.8);                 // 境目の血色
+  // 影だけに入る薄いスクリーントーン（45 度の網点）
+  vec2 g = mat2(0.7071, -0.7071, 0.7071, 0.7071) * gl_FragCoord.xy / (4.6 * uDpr);
+  float ds = length(fract(g) - 0.5), rad = 0.40 * sqrt(clamp(1.0 - r * 1.15, 0.0, 1.0));
+  float tone = (1.0 - smoothstep(rad - 0.10, rad + 0.10, ds)) * step(0.02, rad) * (1.0 - uFlat);
+  col *= mix(vec3(1.0), mix(vec3(0.90, 0.80, 0.90), vec3(0.965, 0.865, 0.885), uSkin), tone * uShojo * 0.62);
+  float t = sm(0.0, 1.0, clamp((0.45 - ndv) / 0.40, 0.0, 1.0));
+  float add = t * uRim + uSpec * sm(0.90, 0.985, dot(normalize(V + uLight), N));
+  col = mix(col, 1.0 - (1.0 - min(col, 1.0)) * (1.0 - vec3(1.0, 0.86, 0.84) * uSun), clamp(add, 0.0, 1.0));
+  col += uRimCol * uRimAdd * t * (1.0 - uFlat) * (0.35 + 0.65 * r);
+  col += vec3(1.0, 0.84, 0.88) * uSun * uShojo * t * (1.0 - uFlat) * r * 0.16;                  // 逆光の淡い縁
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`;
+
+const LVERT = /* glsl */`
+#include <common>
+#include <fog_pars_vertex>
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
+attribute float _ow;
+uniform float uWidth, uLine, uShojo, uPix;
+uniform vec3 uLight;
+varying float vLit, vFar;
+void main() {
+  #include <beginnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <begin_vertex>
+  #include <morphtarget_vertex>
+  #include <skinning_vertex>
+  vec4 c = modelViewMatrix * vec4(transformed, 1.0);
+  // 遠くでも線が消えず、近くでは太りすぎないようにする
+  float px = -c.z * uPix, rel = uWidth / 0.0008;
+  float hair = step(uWidth, 0.00038);                        // 髪は毛束が細かいので太らせず、遠くでは線の色を髪へなじませる
+  vFar = hair * smoothstep(0.5, 2.2, px / uWidth * 0.5);
+  float w = max(uWidth * clamp(-c.z * 0.55, 0.35, 1.5), min(px * 1.05, 0.006) * rel * (1.0 - hair)) * uLine * _ow;
+  // 光の側は細く、影の側は太い、ペンの入り抜き
+  float nl = dot(normalize(mat3(modelMatrix) * objectNormal), uLight); vLit = clamp(nl * 0.5 + 0.5, 0.0, 1.0);
+  w *= mix(1.0, mix(1.25, 0.45, vLit), uShojo);
+  transformed += normalize(objectNormal) * w;
+  #include <project_vertex>
+  gl_Position.z += 0.00002 * gl_Position.w;
+  #include <fog_vertex>
+}`;
+const LFRAG = /* glsl */`
+#include <common>
+#include <fog_pars_fragment>
+uniform vec3 uColor, uAmb;
+uniform float uShojo;
+varying float vLit, vFar;
+void main() {
+  vec3 c = mix(uColor, uColor * 1.5 + vec3(0.075, 0.010, 0.022), uShojo * (0.35 + 0.65 * vLit));   // 色トレス
+  c = mix(c, vec3(0.26, 0.030, 0.045), vFar * 0.85);
+  gl_FragColor = vec4(c * uAmb, 1.0);
+  #include <colorspace_fragment>
+  #include <fog_fragment>
+}`;
+
+const fogU = () => THREE.UniformsUtils.clone(THREE.UniformsLib.fog);
+
+export function toonMaterial(name, d, maps, vcol) {
+  const defs = {};
+  const hair = d.kind === 'hair';
+  if (d.map) defs.HAS_MAP = 1;
+  if (d.normalMap) defs.HAS_NORMAL = 1;
+  if (hair) defs.IS_HAIR = 1;
+  const flat = d.shade.every((x) => x === 1);
+  const m = new THREE.ShaderMaterial({
+    name, defines: defs, vertexShader: VERT, fragmentShader: FRAG, fog: true, vertexColors: vcol,
+    side: d.double ? THREE.DoubleSide : THREE.FrontSide,
+    uniforms: {
+      ...fogU(), ...light,
+      uColor: { value: new THREE.Color(d.color) }, uShade: { value: new THREE.Vector3(...d.shade) },
+      uThr: { value: d.thr }, uSoft: { value: d.soft }, uRim: { value: d.rim }, uSpec: { value: d.spec },
+      uNstr: { value: d.nstr ?? 1 }, uHl: { value: new THREE.Color(d.hl || '#ffffff') }, uFlat: { value: flat ? 1 : 0 }, uSkin: { value: /Skin|Ear$|LidWall|Nail/.test(name) ? 1 : 0 },
+      uMap: { value: d.map ? maps[d.map] : null }, uNormal: { value: d.normalMap ? maps[d.normalMap] : null },
+    },
+  });
+  return m;
+}
+
+export function outlineMaterial(o) {
+  return new THREE.ShaderMaterial({
+    name: o.mat, vertexShader: LVERT, fragmentShader: LFRAG, fog: true, side: THREE.BackSide,
+    uniforms: { ...fogU(), ...light, uWidth: { value: o.w }, uColor: { value: new THREE.Color().setRGB(...o.color) } },
+  });
+}

@@ -246,6 +246,18 @@ def fan(P):
     return np.vstack([P, P.mean(0)]), [(k, (k + 1) % n, n) for k in range(n)]
 
 
+def eye_pivot(side=1):
+    """視線を動かすときの回転中心 (mm)。眼球面は真球ではないので、虹彩が白目に沈まない曲率中心を最小二乗で求める"""
+    from scipy.optimize import least_squares
+    P = IRIS["r"] * ring_grid(np.array([.05, .5, .95]), 24)[0]; x, z = IRIS["x"] + P[:, 0], IRIS["z"] + P[:, 1]
+    V = np.stack([x, eye_ball(x, z), z], -1); c = np.array([IRIS["x"], eye_ball(IRIS["x"], IRIS["z"]), IRIS["z"]])
+    def res(p):
+        R = np.linalg.norm(c - p)
+        return np.concatenate([(lambda W: eye_ball(W[:, 0], W[:, 2]) - W[:, 1])((V - p) @ rot("z", np.degrees(a / R)).T @ rot("x", np.degrees(b / R)).T + p) for a in (-4, 0, 4) for b in (-2, 0, 2)])
+    p = least_squares(res, c + [-36, 71, -3]).x
+    return p * [side, 1, 1]
+
+
 def eye_meshes(side):
     """片目ぶんの {部品: (V, F, 頂点カラー)}"""
     top, mid, low, ring = map(srgb, (FP.iris_top, FP.iris_mid, FP.iris_low, FP.iris_ring))

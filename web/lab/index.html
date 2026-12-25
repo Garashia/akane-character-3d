@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>顔の比較・調整ラボ</title><meta name="description" content="手元の絵と 3D の顔を重ね、色の採取、点の配置、線形補間、奥行きの編集ができる道具。画像は端末の外へ送りません。">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="lab.css"></head><body>
+<header><h1>顔の比較・調整ラボ</h1><a href="../">3D デモ</a><a href="../facelab/">試作の比較</a></header>
+<main>
+<section id="stage">
+  <div class="bar" id="tools" role="toolbar" aria-label="道具">
+    <button data-tool="view">見る</button><button data-tool="pick">スポイト</button><button data-tool="add">点を置く</button><button data-tool="move">点を動かす</button><button data-tool="fit">絵を合わせる</button>
+    <span class="gap"></span><button id="undo">元に戻す</button><button id="zoomfit">全体</button>
+  </div>
+  <canvas id="xy" aria-label="正面図。選んだ道具で点を置いたり色を採ったりします"></canvas>
+  <p id="hint" role="status"></p>
+</section>
+<aside>
+  <section><h2>重ねる絵</h2><div class="row"><label class="btn">手元の絵を開く<input type="file" id="file" accept="image/*"></label><button id="two">2 点で位置を合わせる</button></div>
+    <label class="s">絵の濃さ<input type="range" id="op" min="0" max="1" step="0.01" value="0.5"></label><label class="c"><input type="checkbox" id="base" checked>モデルの画像</label><label class="c"><input type="checkbox" id="lines" checked>モデルの輪郭</label>
+    <p class="note">絵はこの端末の中だけで使います。送信も保存もしません。</p></section>
+  <section><h2>色</h2><div class="row"><label class="s">採る広さ<input type="range" id="rad" min="0" max="12" value="3"></label></div><div id="picks"></div><h3>色の線形補間</h3><div class="row"><input type="color" id="ca" value="#c94055" aria-label="補間のはじめの色"><input type="color" id="cb" value="#f3b7bd" aria-label="補間の終わりの色"><input type="number" id="cn" min="2" max="12" value="5" aria-label="段数">段</div><div id="ramp"></div></section>
+  <section><h2>線と点</h2><div class="row"><button id="newp">新しい線</button><button id="mir" aria-pressed="false">左右対称</button><button id="delp">線を消す</button><button id="delpt">点を消す</button></div><div id="paths"></div>
+    <h3>2 本の線の線形補間</h3><div class="row"><select id="la" aria-label="はじめの線"></select><select id="lb" aria-label="終わりの線"></select></div><label class="s">割合<input type="range" id="lt" min="0" max="1" step="0.01" value="0.5"></label><button id="ladd">この線を追加</button></section>
+  <section><h2>奥行き</h2><p class="note">横から見た図です。点を左右に動かすと奥行きが決まります。決めていない点は、決めた点のあいだを線形補間します。</p><canvas id="yz" aria-label="横から見た図。点を左右に動かして奥行きを決めます"></canvas><div class="row"><label class="s n">奥行き (mm)<input type="number" id="dep" step="0.1"></label><button id="onface">顔の面にのせる</button><label class="s n">浮かせる (mm)<input type="number" id="lift" step="0.1" value="1"></label></div></section>
+  <section><h2>立体で確認</h2><div id="v3"></div></section>
+  <section><h2>書き出し</h2><div class="row"><button id="save">JSON を保存</button><button id="copy">JSON をコピー</button><label class="btn">JSON を読み込む<input type="file" id="load" accept="application/json"></label></div><p class="note">保存したファイルを <code>src/akane/xy/</code> に置くと、Blender の生成スクリプトで同じ線を使えます。</p></section>
+</aside></main><script type="module" src="lab.js"></script></body></html>
