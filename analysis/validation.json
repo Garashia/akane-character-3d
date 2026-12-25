@@ -1,0 +1,38 @@
+{
+  "blender": "4.3.2",
+  "sha256_blend": "af24f655fa3e1ed99f69d886d6765d61a387614a8e332a4a55e50a625a569fef",
+  "sha256_glb": "3f6951333262e19156a4926f55f978127fa5056813f968770b820908cb34d137",
+  "rest": {
+    "extent_cm": [
+      [
+        -32.3558,
+        32.3558
+      ],
+      [
+        -18.6437,
+        12.1638
+      ],
+      [
+        -0.0,
+        169.6573
+      ]
+    ],
+    "vertices": 178484
+  },
+  "rigged_meshes": 197,
+  "bones": 30,
+  "max_vertex_weight_error": 1.0132789611816406e-06,
+  "shape_controls": [
+    "Blink",
+    "Brow",
+    "Lift_L",
+    "Lift_R",
+    "Open",
+    "Smile"
+  ],
+  "sampled_frames": 121,
+  "max_hand_movement_cm": 59.902,
+  "max_foot_movement_cm": 4.849,
+  "animation": "Demo",
+  "web_triangles": 182228
+}

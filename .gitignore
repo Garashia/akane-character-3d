@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.blend[0-9]*
+refs/
+versions/
+renders/
+analysis/*
+!analysis/05_renders.png
+!analysis/validation.json
+!analysis/intersections.json
+Akane.html
+*.zip
+*.pdf
+docs/.qa/

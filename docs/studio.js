@@ -1,7 +1,10 @@
 "use strict";
 (() => {
   const $=id=>document.getElementById(id), canvas=$('model'), time=$('time'), waiter=$('waiting');
-  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,powerPreference:'low-power'});
+  let gl=null;
+  try{gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,powerPreference:'low-power'});}
+  catch{/* Hardware acceleration can be blocked by the host browser. */}
+  const cpu=!gl&&canvas.getContext('2d',{alpha:true});
   const input={}, panel=$('inspector'), custom=Object.create(null);
   const clamp=(x,a,b)=>Math.min(Math.max(x,a),b);
   const deg=Math.PI/180, angles=['正面','右斜め前','右側面','右斜め後','背面','左斜め後','左側面','左斜め前'];
@@ -91,10 +94,12 @@
     const box=canvas.getBoundingClientRect(), prevH=h;
     w=Math.max(1,box.width);h=Math.max(1,box.height);
     dx*=h/prevH;dy*=h/prevH;
-    const ratio=Math.min(2.5,window.devicePixelRatio||1,Math.sqrt(2900000/(w*h)));
-    const ww=Math.round(w*ratio),hh=Math.round(h*ratio);
-    if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;}
+    if(gl)resolution(Math.min(2.5,window.devicePixelRatio||1,Math.sqrt(2900000/(w*h))));
     invalidate();
+  }
+  function resolution(ratio){
+    const ww=Math.max(1,Math.round(w*ratio)),hh=Math.max(1,Math.round(h*ratio));
+    if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;}
   }
   window.addEventListener('resize',resize);
   if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);
@@ -125,7 +130,12 @@
   }
   function tick(t){
     pending=false;
-    if(!model||gl.isContextLost())return;
+    if(!model||gl?.isContextLost())return;
+    if(cpu){
+      // Supersample static shots. Bound the live pixel budget during camera and rig movement.
+      const live=playing||turn||pts.size>0;
+      resolution(Math.min(live?1.1:2,Math.sqrt((live?620000:2048000)/(w*h))));
+    }
     const dt=clock?Math.min((t-clock)/1000,.15):0;
     if(playing)frame=(frame+dt)%model.duration;
     if(turn)yaw=(yaw+dt*23)%360;
@@ -170,7 +180,9 @@
     }
     invalidate();
   };
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pts.delete(e.pointerId);
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(pts.delete(e.pointerId)&&cpu)invalidate();
+  };
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
     scale(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1)*.0014,-.45,.45)),{x:e.clientX,y:e.clientY});
@@ -200,7 +212,7 @@
   }
   function start(bytes){
     try{
-      const next=AkaneModel.setup(gl,bytes);
+      const next=gl?AkaneModel.setup(gl,bytes):AkaneModel.software(cpu,bytes);
       if(model)model.destroy();
       buffer=bytes;model=next;
       loadSliders();waiter.hidden=true;$('ground').hidden=false;
@@ -214,7 +226,7 @@
     const file=e.target.files[0];if(file)start(await file.arrayBuffer());
   };
   async function init(){
-    if(!gl){error('3D表示には WebGL 2 対応のブラウザーが必要です。');return;}
+    if(!gl&&!cpu){error('3D表示には Canvas または WebGL 2 対応のブラウザーが必要です。');return;}
     if(window.inlineAkane){
       const src=atob(window.inlineAkane);window.inlineAkane=null;
       const bytes=new Uint8Array(src.length);

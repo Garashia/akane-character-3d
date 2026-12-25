@@ -260,8 +260,7 @@ const AkaneModel = (() => {
     for(const s of data.skins)s.tex=palette(s.palette);
     for(const p of data.parts){
       p.vao=gl.createVertexArray();gl.bindVertexArray(p.vao);
-      p.surface=/^Skin/.test(p.label)?1:/^(Red velvet|Lacquer|Crimson|Cinnabar|Roots|Silk|Parting)/.test(p.label)?2:
-                /^(Cotton|Rib knit|Piping|Sneaker)/.test(p.label)?3:/^Glint/.test(p.label)?4:0;
+      p.surface=surfaceID(p.label);
       const morph=p.targets.length>0;
       p.posBuffer=upload(f32(p.vertices),0,3,morph);
       if(p.normals)p.nrmBuffer=upload(f32(p.normals),1,3,morph);
@@ -338,5 +337,179 @@ const AkaneModel = (() => {
     }
     return {draw,destroy,duration:data.clip?.length||0,names:data.names};
   }
-  return {setup,prepare};
+  function surfaceID(label){
+    return /^Skin/.test(label)?1:/^(Red velvet|Lacquer|Crimson|Cinnabar|Roots|Silk|Parting)/.test(label)?2:
+                /^(Cotton|Rib knit|Piping|Sneaker)/.test(label)?3:/^Glint/.test(label)?4:0;
+  }
+  // Same GLB, rig and camera on systems where WebGL 2 is disabled. Skin first,
+  // then orthographically project and z-test Gouraud-shaded triangles on Canvas.
+  function software(ctx,buffer){
+    const data=prepare(buffer);
+    let width=0,height=0,frame,depth,pixels,time;
+    const srgb=new Uint8ClampedArray(4097);
+    for(let i=0;i<=4096;i++){
+      const x=i/4096;
+      srgb[i]=255*(x<=.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055);
+    }
+    const gamma=x=>srgb[Math.max(0,Math.min(4096,Math.round(x*4096)))];
+    const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+
+    for(const p of data.parts){
+      const len=p.vertices.length;
+      p.surface=surfaceID(p.label);
+      p.screen=new Float32Array(len*2);
+      p.rest=p.vertices;p.shading=p.normals;
+      p.worldPositions=new Float32Array(len);p.worldNormals=new Float32Array(len);
+      if(!p.indices)p.indices=Uint32Array.from({length:len/3},(_,i)=>i);
+      if(p.targets.length){
+        p.rest=p.vertices.slice();p.shading=p.normals?.slice();
+        p.amount=new Float32Array(p.targets.length);
+      }
+      // Precompute the rest-space blush, chin shadow and hair band once.
+      p.effects=new Float32Array(len/3);
+      for(let i=0;i<len;i+=3){
+        const x=Math.abs(p.vertices[i]),y=p.vertices[i+1],z=p.vertices[i+2];
+        if(p.surface===1){
+          const blush=Math.exp(-(((x-.044)/.024)**2+((y-1.534)/.014)**2))*smooth((z-.025)/.035);
+          const chin=Math.exp(-(((y-1.437)/.035)**2))*smooth((z+.025)/.065);
+          p.effects[i/3]=blush-.45*chin;
+        }
+        if(p.surface===2){
+          const bend=(y+.06*x+.003*Math.sin(180*p.vertices[i])-1.627)/.012;
+          p.effects[i/3]=.04+.23*Math.exp(-bend*bend);
+        }
+      }
+    }
+    function morph(p,custom){
+      if(!p.amount)return false;
+      let dirty=false;
+      for(let i=0;i<p.targets.length;i++){
+        const v=custom[p.keys[i]]??p.node.weights?.[i]??p.defaults?.[i]??0;
+        if(Math.abs(p.amount[i]-v)>1e-5){dirty=true;p.amount[i]=v;}
+      }
+      if(!dirty)return false;
+      p.rest.set(p.vertices);if(p.shading)p.shading.set(p.normals);
+      for(let i=0;i<p.targets.length;i++){
+        const a=p.amount[i],{position,normal}=p.targets[i];
+        if(!a)continue;
+        if(position)for(let j=0;j<position.length;j++)p.rest[j]+=a*position[j];
+        if(normal&&p.shading)for(let j=0;j<normal.length;j++)p.shading[j]+=a*normal[j];
+      }
+      return true;
+    }
+    function deform(p){
+      const V=p.rest,N=p.shading,P=p.worldPositions,D=p.worldNormals,W=p.weights,J=p.joints;
+      const M=p.skin?p.skin.palette:p.node.world;
+      for(let i=0,r=0;i<V.length;i+=3,r+=4){
+        const x=V[i],y=V[i+1],z=V[i+2],a=N?N[i]:0,b=N?N[i+1]:0,c=N?N[i+2]:1;
+        let u=0,v=0,w=0,nx=0,ny=0,nz=0;
+        const count=p.skin?4:1;
+        for(let k=0;k<count;k++){
+          const amt=p.skin?W[r+k]:1;
+          if(!amt)continue;
+          const j=p.skin?16*J[r+k]:0;
+          u+=amt*(M[j]*x+M[j+4]*y+M[j+8]*z+M[j+12]);
+          v+=amt*(M[j+1]*x+M[j+5]*y+M[j+9]*z+M[j+13]);
+          w+=amt*(M[j+2]*x+M[j+6]*y+M[j+10]*z+M[j+14]);
+          nx+=amt*(M[j]*a+M[j+4]*b+M[j+8]*c);
+          ny+=amt*(M[j+1]*a+M[j+5]*b+M[j+9]*c);
+          nz+=amt*(M[j+2]*a+M[j+6]*b+M[j+10]*c);
+        }
+        const inv=1/Math.sqrt(nx*nx+ny*ny+nz*nz+1e-18);
+        P[i]=u;P[i+1]=v;P[i+2]=w;
+        D[i]=nx*inv;D[i+1]=ny*inv;D[i+2]=nz*inv;
+      }
+    }
+    function project(p,cam,night){
+      const P=p.worldPositions,D=p.worldNormals,A=p.screen,M=cam.projection;
+      const [ex,ey,ez]=cam.eye,[lx,ly,lz]=cam.key,[red,green,blue]=p.color;
+      const gloss=1-p.rough,shine=gloss*gloss*.16+p.metal*.48;
+      const sunR=night?.81:1,sunG=night?.79:.987,sunB=night?.99:.982;
+      const rimR=night?.155:.018,rimG=night?.12:.019,rimB=night?.24:.024;
+      const s=p.surface;
+      let x0=width,x1=0,y0=height,y1=0;
+      for(let i=0,j=0;i<P.length;i+=3,j+=6){
+        const x=P[i],y=P[i+1],z=P[i+2];
+        const u=(M[0]*x+M[4]*y+M[8]*z+M[12]+1)*width*.5-.5;
+        const v=(1-M[1]*x-M[5]*y-M[9]*z-M[13])*height*.5-.5;
+        A[j]=u;A[j+1]=v;A[j+2]=ex*x+ey*y+ez*z;
+        x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v);
+        const nx=D[i],ny=D[i+1],nz=D[i+2];
+        const ev=nx*ex+ny*ey+nz*ez, side=ev<0?-1:1;
+        const light=(nx*lx+ny*ly+nz*lz)*side;
+        const edge=1-Math.abs(ev), rim=edge*edge*edge, edgeL=rim*(.65+.46*side*ny+gloss);
+        const d=.48+.16*smooth((light+.28)/.53)+.36*Math.max(0,light)+.074*ny*side;
+        const half=Math.max(0,(Math.abs(ev)+light)*.555);
+        const spec=half>.7?Math.pow(half,20+100*gloss)*shine:0;
+        const back=Math.max(-light,0);
+        let r=red*(d*sunR+back*.12)+spec+rimR*edgeL;
+        let g=green*(d*sunG+back*.055)+spec*.89+rimG*edgeL;
+        let b=blue*(d*sunB+back*.06)+spec*.85+rimB*edgeL;
+        if(s===1){
+          const a=p.effects[i/3], blush=Math.max(0,a),shadow=1+.31*Math.min(0,a);
+          const wrap=1-smooth((light+.44)/.92);
+          r=r*1.08*shadow+red*.113*wrap;
+          g=g*(1.046-.306*blush)*shadow+green*.061*wrap;
+          b=b*(1.031-.286*blush)*shadow+blue*.067*wrap;
+        }else if(s===2){
+          const k=.80+.32*Math.max(0,light),h=half*half,f=h*h*h*p.effects[i/3];
+          r=r*k+f+rim*.12;g=g*k+f*.46+rim*.018;b=b*k+f*.33+rim*.017;
+        }else if(s===3){
+          const k=.936-.11*rim;r*=k;g*=k;b*=k;
+        }else if(s===4){r=.99;g=.98;b=.97;}
+        A[j+3]=gamma(r);A[j+4]=gamma(g);A[j+5]=gamma(b);
+      }
+      return x1>=0&&x0<width&&y1>=0&&y0<height;
+    }
+
+    // Orthographic projection permits screen-space barycentric interpolation.
+    function raster(A,I,w,h,Z,C){
+      for(let i=0;i<I.length;i+=3){
+        const a=I[i]*6,b=I[i+1]*6,c=I[i+2]*6;
+        const ax=A[a],ay=A[a+1],bx=A[b],by=A[b+1],cx=A[c],cy=A[c+1];
+        const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(w-1,Math.max(ax,bx,cx));
+        if(x0>x1)continue;
+        const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(h-1,Math.max(ay,by,cy));
+        if(y0>y1)continue;
+        const ux=bx-ax,uy=by-ay,vx=cx-ax,vy=cy-ay,det=ux*vy-uy*vx;
+        if(Math.abs(det)<1e-9)continue;
+        const du=vy/det,dv=-uy/det,fu=-vx/det,fv=ux/det;
+        const az=A[a+2],bz=A[b+2]-az,cz=A[c+2]-az;
+        const r=A[a+3],g=A[a+4],l=A[a+5];
+        for(let y=y0;y<=y1;y++){
+          let u=(x0-ax)*du+(y-ay)*fu,v=(x0-ax)*dv+(y-ay)*fv;
+          for(let x=x0,p=y*w+x0;x<=x1;x++,p++,u+=du,v+=dv){
+            if(u<-.000001||v<-.000001||u+v>1.000001)continue;
+            const z=az+u*bz+v*cz;
+            if(z<Z[p])continue;
+            Z[p]=z;
+            const t=p*4;
+            C[t]=r+u*(A[b+3]-r)+v*(A[c+3]-r);
+            C[t+1]=g+u*(A[b+4]-g)+v*(A[c+4]-g);
+            C[t+2]=l+u*(A[b+5]-l)+v*(A[c+5]-l);
+            C[t+3]=255;
+          }
+        }
+      }
+    }
+
+    function draw(cam,t,custom,isNight){
+      if(width!==ctx.canvas.width||height!==ctx.canvas.height){
+        width=ctx.canvas.width;height=ctx.canvas.height;
+        frame=ctx.createImageData(width,height);pixels=frame.data;
+        depth=new Float32Array(width*height);
+      }
+      pixels.fill(0);depth.fill(-Infinity);
+      const changed=t!==time;
+      if(changed){data.pose(t);time=t;}
+      for(const p of data.parts){
+        if(morph(p,custom)||changed)deform(p);
+        if(project(p,cam,isNight))raster(p.screen,p.indices,width,height,depth,pixels);
+      }
+      ctx.putImageData(frame,0,0);
+    }
+    function destroy(){frame=depth=pixels=null;}
+    return {draw,destroy,duration:data.clip?.length||0,names:data.names};
+  }
+  return {setup,prepare,software};
 })();

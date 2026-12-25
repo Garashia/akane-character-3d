@@ -1,0 +1,8283 @@
+{
+  "source": "Akane.blend",
+  "sha256": "af24f655fa3e1ed99f69d886d6765d61a387614a8e332a4a55e50a625a569fef",
+  "blender": "4.3.2",
+  "rigged": true,
+  "mesh_count": 197,
+  "method": "Evaluated world-space triangle BVHs. Zero tolerance. Collision bounds are conservative AABBs in mm. Triangle IDs refer to evaluated geometry.",
+  "limitations": [
+    "Only the listed group pairs and sampled poses are checked.",
+    "This is a surface intersection test. Full enclosure, proximity, self-contact and untested frames are not assessed.",
+    "Attachment classifications describe expected joins. They do not exclude local clipping. Inspect visually."
+  ],
+  "attachment_rationale": {
+    "torso_sleeves": "Sleeve roots sit inside the main shirt. Inspect underarm openings.",
+    "head_neck": "Neck joins the underside of the jaw.",
+    "neck_tee": "Neck exits through the collar. Check the neckline.",
+    "torso_jeans": "Hidden foundation meets the waistband.",
+    "sleeves_tee": "Sleeves are inset into the shirt at each shoulder.",
+    "upper_arms_tee": "Arm roots extend to the shoulders under the sleeves.",
+    "earrings_head": "Stud lies inside the ear.",
+    "shoes_ankles": "Ankles meet the footwear inside its opening."
+  },
+  "groups": {
+    "SkinLegs": [
+      "Ankle.L",
+      "Ankle.R"
+    ],
+    "Brows": [
+      "Arch.L",
+      "Arch.R"
+    ],
+    "Arms": [
+      "Arm.L",
+      "Arm.R",
+      "Finger0.L",
+      "Finger0.R",
+      "Finger1.L",
+      "Finger1.R",
+      "Finger2.L",
+      "Finger2.R",
+      "Finger3.L",
+      "Finger3.R",
+      "Thumb.L",
+      "Thumb.R"
+    ],
+    "Hair": [
+      "Bob.00",
+      "Bob.01",
+      "Bob.02",
+      "Bob.03",
+      "Bob.04",
+      "Bob.04 • glint",
+      "Bob.05",
+      "Bob.05 • glint",
+      "Bob.06",
+      "Bob.06 • glint",
+      "Bob.07",
+      "Bob.07 • glint",
+      "Bob.08",
+      "Bob.08 • glint",
+      "Bob.09",
+      "Bob.09 • glint",
+      "Bob.10",
+      "Bob.11",
+      "Bob.12",
+      "Bob.12 • glint",
+      "Bob.13",
+      "Bob.13 • glint",
+      "Bob.14",
+      "Bob.15",
+      "Bob.16",
+      "Bob.16 • glint",
+      "Bob.17",
+      "Bob.18",
+      "Bob.18 • glint",
+      "Bob.19",
+      "Bob.20",
+      "Bob.21",
+      "Bob.21 • glint",
+      "Bob.22",
+      "Bob.23",
+      "Bob.23 • glint",
+      "Bob.24",
+      "Bob.24 • glint",
+      "Bob.25",
+      "Bob.25 • glint",
+      "Bob.26",
+      "Bob.27",
+      "Bob.27 • glint",
+      "Bob.28",
+      "Bob.28 • glint",
+      "Fringe.00",
+      "Fringe.00 • glint",
+      "Fringe.01",
+      "Fringe.01 • glint",
+      "Fringe.02",
+      "Fringe.02 • glint",
+      "Fringe.03",
+      "Fringe.03 • glint",
+      "Fringe.04",
+      "Fringe.04 • glint",
+      "Fringe.05",
+      "Fringe.05 • glint",
+      "Fringe.06",
+      "Fringe.06 • glint",
+      "Fringe.07",
+      "Fringe.07 • glint",
+      "Fringe.08",
+      "Fringe.08 • glint",
+      "Fringe.09",
+      "Fringe.09 • glint",
+      "Fringe.10",
+      "Fringe.10 • glint",
+      "Fringe.11",
+      "Fringe.11 • glint",
+      "Fringe.12",
+      "Fringe.12 • glint",
+      "Fringe.13",
+      "Fringe.13 • glint",
+      "Scalp • lining",
+      "Temple.-1.0",
+      "Temple.-1.1",
+      "Temple.-1.1 • glint",
+      "Temple.-1.2",
+      "Temple.1.0",
+      "Temple.1.1",
+      "Temple.1.1 • glint",
+      "Temple.1.2",
+      "Wisp.-1.0",
+      "Wisp.-1.1",
+      "Wisp.-1.2",
+      "Wisp.-1.3",
+      "Wisp.-1.4",
+      "Wisp.-1.5",
+      "Wisp.1.0",
+      "Wisp.1.1",
+      "Wisp.1.2",
+      "Wisp.1.3",
+      "Wisp.1.4",
+      "Wisp.1.5"
+    ],
+    "Eyes": [
+      "Catch.L",
+      "Catch.R",
+      "Core.L",
+      "Core.R",
+      "Eyelash0.L",
+      "Eyelash0.R",
+      "Eyelash1.L",
+      "Eyelash1.R",
+      "Eyelash2.L",
+      "Eyelash2.R",
+      "Eyelash3.L",
+      "Eyelash3.R",
+      "Iris.L",
+      "Iris.R",
+      "Light.L",
+      "Light.R",
+      "Limbus.L",
+      "Limbus.R",
+      "Lower.L",
+      "Lower.R",
+      "Porcelain.L",
+      "Porcelain.R",
+      "Pupil.L",
+      "Pupil.R",
+      "Spark.L",
+      "Spark.R",
+      "Upper.L",
+      "Upper.R"
+    ],
+    "Head": [
+      "Concha.L",
+      "Concha.R",
+      "Head • contour",
+      "Helix.L",
+      "Helix.R",
+      "Naris.L",
+      "Naris.R",
+      "Pinna.L",
+      "Pinna.R"
+    ],
+    "Jewels": [
+      "Cradle.L-1",
+      "Cradle.L1",
+      "Cradle.R-1",
+      "Cradle.R1",
+      "Filigree.L0",
+      "Filigree.L1",
+      "Filigree.R0",
+      "Filigree.R1",
+      "Pendant.L",
+      "Pendant.R",
+      "Stud.L",
+      "Stud.R"
+    ],
+    "Shoes": [
+      "Foxing • line.L",
+      "Foxing • line.R",
+      "Outsole.L",
+      "Outsole.R",
+      "Rubber • midsole.L",
+      "Rubber • midsole.R",
+      "Sneaker • cross laces.L",
+      "Sneaker • cross laces.R",
+      "Sneaker • eyelets.L",
+      "Sneaker • eyelets.R",
+      "Sneaker • panel seams.L",
+      "Sneaker • panel seams.R",
+      "Sneaker • upper.L",
+      "Sneaker • upper.R",
+      "Vamp inner.L",
+      "Vamp inner.R",
+      "Vamp outer.L",
+      "Vamp outer.R"
+    ],
+    "Denim": [
+      "Jeans • fitted indigo",
+      "Jeans • ochre topstitching",
+      "Jeans • pocket welts",
+      "Jeans • rise & side welts",
+      "Patch pocket.L",
+      "Patch pocket.R"
+    ],
+    "Lips": [
+      "Lip glint",
+      "Lip • lower",
+      "Lip • upper",
+      "Mouth"
+    ],
+    "Body": [
+      "Neck",
+      "Torso • foundation"
+    ],
+    "Outfit": [
+      "Tee • body",
+      "Tee • rib 138.63",
+      "Tee • rib 94.24",
+      "Tee • rib 95.13"
+    ],
+    "Sleeves": [
+      "Tee • sleeve.L",
+      "Tee • sleeve.R",
+      "Tee • welt.L",
+      "Tee • welt.R"
+    ]
+  },
+  "runs": [
+    {
+      "frame": 1,
+      "target": null,
+      "values": {
+        "Key/Lift_L": 0.0,
+        "Key/Lift_R": 0.0,
+        "Key.001/Lift_L": 0.0,
+        "Key.001/Lift_R": 0.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 541,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 247,
+              "bounds_mm": [
+                [
+                  84.352,
+                  -51.266,
+                  1241.834
+                ],
+                [
+                  125.612,
+                  31.843,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  1134
+                ],
+                [
+                  6422,
+                  1135
+                ],
+                [
+                  6422,
+                  1136
+                ],
+                [
+                  6422,
+                  1137
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 239,
+              "bounds_mm": [
+                [
+                  -125.612,
+                  -51.266,
+                  1241.834
+                ],
+                [
+                  -84.352,
+                  31.843,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  1141
+                ],
+                [
+                  6513,
+                  1142
+                ],
+                [
+                  6513,
+                  1143
+                ],
+                [
+                  6513,
+                  1144
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  104.329,
+                  -44.361,
+                  1241.735
+                ],
+                [
+                  124.642,
+                  13.092,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  285
+                ],
+                [
+                  6422,
+                  286
+                ],
+                [
+                  6422,
+                  287
+                ],
+                [
+                  6423,
+                  284
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.R"
+              ],
+              "triangle_pairs": 28,
+              "bounds_mm": [
+                [
+                  -124.642,
+                  -44.361,
+                  1241.735
+                ],
+                [
+                  -104.329,
+                  13.092,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  282
+                ],
+                [
+                  6513,
+                  283
+                ],
+                [
+                  6513,
+                  284
+                ],
+                [
+                  6513,
+                  285
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 730,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 730,
+              "bounds_mm": [
+                [
+                  -38.916,
+                  -52.375,
+                  1455.094
+                ],
+                [
+                  38.832,
+                  39.959,
+                  1487.845
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6201
+                ],
+                [
+                  1300,
+                  6202
+                ],
+                [
+                  1301,
+                  6201
+                ],
+                [
+                  1308,
+                  6164
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 196,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 150,
+              "bounds_mm": [
+                [
+                  -40.278,
+                  -66.464,
+                  1367.042
+                ],
+                [
+                  38.939,
+                  -45.102,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -27.771,
+                  -63.949,
+                  1370.379
+                ],
+                [
+                  26.852,
+                  -56.92,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.958
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 855,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 402,
+              "bounds_mm": [
+                [
+                  97.665,
+                  -52.481,
+                  1238.778
+                ],
+                [
+                  142.274,
+                  43.335,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  9971
+                ],
+                [
+                  865,
+                  9971
+                ],
+                [
+                  868,
+                  9971
+                ],
+                [
+                  869,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 394,
+              "bounds_mm": [
+                [
+                  -142.274,
+                  -52.481,
+                  1238.778
+                ],
+                [
+                  -97.665,
+                  43.335,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  10021
+                ],
+                [
+                  865,
+                  10021
+                ],
+                [
+                  866,
+                  10021
+                ],
+                [
+                  866,
+                  10188
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 30,
+              "bounds_mm": [
+                [
+                  107.365,
+                  -50.589,
+                  1238.209
+                ],
+                [
+                  137.332,
+                  24.775,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  9971
+                ],
+                [
+                  217,
+                  9971
+                ],
+                [
+                  218,
+                  9971
+                ],
+                [
+                  218,
+                  10138
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  -137.065,
+                  -50.589,
+                  1238.209
+                ],
+                [
+                  -107.283,
+                  24.741,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  10021
+                ],
+                [
+                  217,
+                  10021
+                ],
+                [
+                  222,
+                  10021
+                ],
+                [
+                  223,
+                  10021
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 870,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 434,
+              "bounds_mm": [
+                [
+                  104.68,
+                  -38.652,
+                  1206.618
+                ],
+                [
+                  146.8,
+                  36.42,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13012,
+                  9294
+                ],
+                [
+                  13013,
+                  9294
+                ],
+                [
+                  13013,
+                  9297
+                ],
+                [
+                  13013,
+                  9464
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 436,
+              "bounds_mm": [
+                [
+                  -146.8,
+                  -38.717,
+                  1206.618
+                ],
+                [
+                  -105.888,
+                  35.463,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  12372,
+                  9364
+                ],
+                [
+                  12373,
+                  9364
+                ],
+                [
+                  12373,
+                  9365
+                ],
+                [
+                  12374,
+                  9365
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  74.661,
+                  -9.497,
+                  1512.169
+                ],
+                [
+                  80.11,
+                  -5.4,
+                  1517.0
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -79.675,
+                  -9.869,
+                  1512.169
+                ],
+                [
+                  -74.6,
+                  -5.461,
+                  1517.0
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  115.554,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  4
+                ],
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 32,
+      "target": null,
+      "values": {
+        "Key/Lift_L": 0.0,
+        "Key/Lift_R": 0.0,
+        "Key.001/Lift_L": 0.0,
+        "Key.001/Lift_R": 0.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 551,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 261,
+              "bounds_mm": [
+                [
+                  86.516,
+                  -60.423,
+                  1243.347
+                ],
+                [
+                  124.371,
+                  24.321,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6425,
+                  1090
+                ],
+                [
+                  6425,
+                  1091
+                ],
+                [
+                  6425,
+                  1094
+                ],
+                [
+                  6425,
+                  1100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 261,
+              "bounds_mm": [
+                [
+                  -127.585,
+                  -44.886,
+                  1274.933
+                ],
+                [
+                  -81.377,
+                  38.38,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  7340,
+                  3478
+                ],
+                [
+                  7340,
+                  3479
+                ],
+                [
+                  7340,
+                  3500
+                ],
+                [
+                  7341,
+                  3475
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  110.971,
+                  -49.033,
+                  1242.96
+                ],
+                [
+                  123.066,
+                  0.426,
+                  1252.757
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6425,
+                  277
+                ],
+                [
+                  6425,
+                  278
+                ],
+                [
+                  6425,
+                  279
+                ],
+                [
+                  6592,
+                  276
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 733,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 733,
+              "bounds_mm": [
+                [
+                  -39.295,
+                  -52.18,
+                  1454.725
+                ],
+                [
+                  37.959,
+                  40.146,
+                  1489.105
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6203
+                ],
+                [
+                  1301,
+                  6202
+                ],
+                [
+                  1301,
+                  6203
+                ],
+                [
+                  1308,
+                  6165
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 197,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 151,
+              "bounds_mm": [
+                [
+                  -42.169,
+                  -66.471,
+                  1367.043
+                ],
+                [
+                  36.716,
+                  -42.062,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -30.547,
+                  -64.96,
+                  1370.379
+                ],
+                [
+                  24.005,
+                  -54.875,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.958
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 937,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 417,
+              "bounds_mm": [
+                [
+                  101.934,
+                  -63.114,
+                  1240.712
+                ],
+                [
+                  139.729,
+                  35.565,
+                  1374.291
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  882,
+                  9969
+                ],
+                [
+                  883,
+                  9969
+                ],
+                [
+                  884,
+                  9969
+                ],
+                [
+                  884,
+                  10136
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 488,
+              "bounds_mm": [
+                [
+                  -144.146,
+                  -51.169,
+                  1268.145
+                ],
+                [
+                  -93.52,
+                  50.791,
+                  1370.32
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  2318,
+                  10879
+                ],
+                [
+                  2318,
+                  11046
+                ],
+                [
+                  2319,
+                  11046
+                ],
+                [
+                  2320,
+                  11046
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 32,
+              "bounds_mm": [
+                [
+                  114.055,
+                  -58.731,
+                  1240.594
+                ],
+                [
+                  135.105,
+                  12.081,
+                  1252.326
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  220,
+                  9968
+                ],
+                [
+                  220,
+                  9969
+                ],
+                [
+                  221,
+                  9968
+                ],
+                [
+                  222,
+                  9968
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 798,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 424,
+              "bounds_mm": [
+                [
+                  109.949,
+                  -49.648,
+                  1216.873
+                ],
+                [
+                  146.936,
+                  27.588,
+                  1345.319
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13044,
+                  9293
+                ],
+                [
+                  13045,
+                  9293
+                ],
+                [
+                  13045,
+                  9460
+                ],
+                [
+                  13046,
+                  9460
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 374,
+              "bounds_mm": [
+                [
+                  -144.146,
+                  -40.212,
+                  1268.145
+                ],
+                [
+                  -111.343,
+                  40.481,
+                  1352.745
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13460,
+                  11049
+                ],
+                [
+                  13460,
+                  11216
+                ],
+                [
+                  13461,
+                  11216
+                ],
+                [
+                  13461,
+                  11217
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  69.426,
+                  -22.446,
+                  1518.568
+                ],
+                [
+                  75.078,
+                  -18.641,
+                  1523.566
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -81.655,
+                  4.76,
+                  1505.189
+                ],
+                [
+                  -76.723,
+                  9.383,
+                  1510.004
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  115.554,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  4
+                ],
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 48,
+      "target": null,
+      "values": {
+        "Key/Lift_L": 0.0,
+        "Key/Lift_R": 0.0,
+        "Key.001/Lift_L": 0.0,
+        "Key.001/Lift_R": 0.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 551,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 261,
+              "bounds_mm": [
+                [
+                  86.516,
+                  -60.423,
+                  1243.347
+                ],
+                [
+                  124.371,
+                  24.321,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6425,
+                  1090
+                ],
+                [
+                  6425,
+                  1091
+                ],
+                [
+                  6425,
+                  1094
+                ],
+                [
+                  6425,
+                  1100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 261,
+              "bounds_mm": [
+                [
+                  -127.585,
+                  -44.886,
+                  1274.933
+                ],
+                [
+                  -81.377,
+                  38.38,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  7340,
+                  3478
+                ],
+                [
+                  7340,
+                  3479
+                ],
+                [
+                  7340,
+                  3500
+                ],
+                [
+                  7341,
+                  3475
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  110.971,
+                  -49.033,
+                  1242.96
+                ],
+                [
+                  123.066,
+                  0.426,
+                  1252.757
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6425,
+                  277
+                ],
+                [
+                  6425,
+                  278
+                ],
+                [
+                  6425,
+                  279
+                ],
+                [
+                  6592,
+                  276
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 734,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 734,
+              "bounds_mm": [
+                [
+                  -39.742,
+                  -52.362,
+                  1455.494
+                ],
+                [
+                  37.877,
+                  40.59,
+                  1488.287
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6201
+                ],
+                [
+                  1301,
+                  6201
+                ],
+                [
+                  1308,
+                  6203
+                ],
+                [
+                  1309,
+                  6203
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 197,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 151,
+              "bounds_mm": [
+                [
+                  -42.169,
+                  -66.471,
+                  1367.043
+                ],
+                [
+                  36.716,
+                  -42.062,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -30.547,
+                  -64.96,
+                  1370.379
+                ],
+                [
+                  24.005,
+                  -54.875,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.958
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 937,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 417,
+              "bounds_mm": [
+                [
+                  101.934,
+                  -63.114,
+                  1240.712
+                ],
+                [
+                  139.729,
+                  35.565,
+                  1374.291
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  882,
+                  9969
+                ],
+                [
+                  883,
+                  9969
+                ],
+                [
+                  884,
+                  9969
+                ],
+                [
+                  884,
+                  10136
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 488,
+              "bounds_mm": [
+                [
+                  -144.146,
+                  -51.169,
+                  1268.145
+                ],
+                [
+                  -93.52,
+                  50.791,
+                  1370.32
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  2318,
+                  10879
+                ],
+                [
+                  2318,
+                  11046
+                ],
+                [
+                  2319,
+                  11046
+                ],
+                [
+                  2320,
+                  11046
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 32,
+              "bounds_mm": [
+                [
+                  114.055,
+                  -58.731,
+                  1240.594
+                ],
+                [
+                  135.105,
+                  12.081,
+                  1252.326
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  220,
+                  9968
+                ],
+                [
+                  220,
+                  9969
+                ],
+                [
+                  221,
+                  9968
+                ],
+                [
+                  222,
+                  9968
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 798,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 424,
+              "bounds_mm": [
+                [
+                  109.949,
+                  -49.648,
+                  1216.873
+                ],
+                [
+                  146.936,
+                  27.588,
+                  1345.319
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13044,
+                  9293
+                ],
+                [
+                  13045,
+                  9293
+                ],
+                [
+                  13045,
+                  9460
+                ],
+                [
+                  13046,
+                  9460
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 374,
+              "bounds_mm": [
+                [
+                  -144.146,
+                  -40.212,
+                  1268.145
+                ],
+                [
+                  -111.343,
+                  40.481,
+                  1352.745
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13460,
+                  11049
+                ],
+                [
+                  13460,
+                  11216
+                ],
+                [
+                  13461,
+                  11216
+                ],
+                [
+                  13461,
+                  11217
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  70.398,
+                  -14.025,
+                  1518.517
+                ],
+                [
+                  75.894,
+                  -10.101,
+                  1523.551
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -82.922,
+                  -2.691,
+                  1505.123
+                ],
+                [
+                  -77.799,
+                  1.745,
+                  1509.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  115.554,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  4
+                ],
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 80,
+      "target": null,
+      "values": {
+        "Key/Lift_L": 0.0,
+        "Key/Lift_R": 0.0,
+        "Key.001/Lift_L": 0.0,
+        "Key.001/Lift_R": 0.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 541,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 245,
+              "bounds_mm": [
+                [
+                  84.096,
+                  -50.536,
+                  1242.338
+                ],
+                [
+                  125.762,
+                  32.449,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  1134
+                ],
+                [
+                  6422,
+                  1135
+                ],
+                [
+                  6423,
+                  1135
+                ],
+                [
+                  6423,
+                  1136
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 239,
+              "bounds_mm": [
+                [
+                  -125.455,
+                  -52.14,
+                  1241.834
+                ],
+                [
+                  -84.592,
+                  31.16,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  1141
+                ],
+                [
+                  6513,
+                  1142
+                ],
+                [
+                  6513,
+                  1143
+                ],
+                [
+                  6513,
+                  1144
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  104.371,
+                  -44.491,
+                  1242.245
+                ],
+                [
+                  124.773,
+                  16.818,
+                  1253.664
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6423,
+                  284
+                ],
+                [
+                  6423,
+                  285
+                ],
+                [
+                  6423,
+                  286
+                ],
+                [
+                  6423,
+                  287
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.R"
+              ],
+              "triangle_pairs": 28,
+              "bounds_mm": [
+                [
+                  -124.506,
+                  -45.267,
+                  1241.735
+                ],
+                [
+                  -104.533,
+                  12.329,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  282
+                ],
+                [
+                  6513,
+                  283
+                ],
+                [
+                  6513,
+                  284
+                ],
+                [
+                  6513,
+                  285
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 731,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 731,
+              "bounds_mm": [
+                [
+                  -39.569,
+                  -52.119,
+                  1458.151
+                ],
+                [
+                  38.312,
+                  41.747,
+                  1484.734
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6200
+                ],
+                [
+                  1301,
+                  6199
+                ],
+                [
+                  1301,
+                  6200
+                ],
+                [
+                  1308,
+                  6202
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 196,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 150,
+              "bounds_mm": [
+                [
+                  -40.09,
+                  -66.463,
+                  1367.042
+                ],
+                [
+                  39.135,
+                  -44.825,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -27.503,
+                  -64.054,
+                  1370.379
+                ],
+                [
+                  27.109,
+                  -56.714,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.952
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 854,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 402,
+              "bounds_mm": [
+                [
+                  97.244,
+                  -51.904,
+                  1239.354
+                ],
+                [
+                  142.471,
+                  44.043,
+                  1374.541
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  9971
+                ],
+                [
+                  865,
+                  9971
+                ],
+                [
+                  868,
+                  9971
+                ],
+                [
+                  869,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 394,
+              "bounds_mm": [
+                [
+                  -142.069,
+                  -53.451,
+                  1238.778
+                ],
+                [
+                  -98.085,
+                  42.624,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  10021
+                ],
+                [
+                  865,
+                  10021
+                ],
+                [
+                  866,
+                  10021
+                ],
+                [
+                  866,
+                  10188
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  107.06,
+                  -50.658,
+                  1238.8
+                ],
+                [
+                  137.499,
+                  24.565,
+                  1252.764
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  9971
+                ],
+                [
+                  217,
+                  9971
+                ],
+                [
+                  218,
+                  9971
+                ],
+                [
+                  219,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  -136.814,
+                  -51.588,
+                  1238.209
+                ],
+                [
+                  -107.573,
+                  23.954,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  10021
+                ],
+                [
+                  217,
+                  10021
+                ],
+                [
+                  222,
+                  10021
+                ],
+                [
+                  223,
+                  10021
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 870,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 434,
+              "bounds_mm": [
+                [
+                  104.319,
+                  -38.635,
+                  1206.618
+                ],
+                [
+                  146.741,
+                  37.078,
+                  1344.974
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13012,
+                  9294
+                ],
+                [
+                  13013,
+                  9294
+                ],
+                [
+                  13014,
+                  9294
+                ],
+                [
+                  13015,
+                  9294
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 436,
+              "bounds_mm": [
+                [
+                  -146.851,
+                  -39.699,
+                  1206.618
+                ],
+                [
+                  -106.256,
+                  34.67,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  12372,
+                  9364
+                ],
+                [
+                  12373,
+                  9364
+                ],
+                [
+                  12373,
+                  9365
+                ],
+                [
+                  12374,
+                  9365
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  73.011,
+                  6.142,
+                  1511.754
+                ],
+                [
+                  78.248,
+                  10.275,
+                  1516.773
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -79.807,
+                  -18.148,
+                  1511.908
+                ],
+                [
+                  -74.324,
+                  -14.215,
+                  1516.927
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -14.538,
+                  79.551
+                ],
+                [
+                  115.554,
+                  61.547,
+                  93.191
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  4
+                ],
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 85,
+      "target": null,
+      "values": {
+        "Key/Lift_L": 0.0,
+        "Key/Lift_R": 0.0,
+        "Key.001/Lift_L": 0.0,
+        "Key.001/Lift_R": 0.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 535,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 241,
+              "bounds_mm": [
+                [
+                  83.679,
+                  -49.596,
+                  1243.866
+                ],
+                [
+                  125.991,
+                  33.265,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6423,
+                  1134
+                ],
+                [
+                  6423,
+                  1135
+                ],
+                [
+                  6423,
+                  1136
+                ],
+                [
+                  6590,
+                  1136
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 239,
+              "bounds_mm": [
+                [
+                  -125.192,
+                  -53.531,
+                  1241.834
+                ],
+                [
+                  -84.937,
+                  30.067,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  1141
+                ],
+                [
+                  6513,
+                  1142
+                ],
+                [
+                  6513,
+                  1143
+                ],
+                [
+                  6513,
+                  1144
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  104.475,
+                  -46.004,
+                  1243.792
+                ],
+                [
+                  124.967,
+                  15.273,
+                  1253.28
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6423,
+                  286
+                ],
+                [
+                  6423,
+                  287
+                ],
+                [
+                  6590,
+                  284
+                ],
+                [
+                  6590,
+                  285
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.R"
+              ],
+              "triangle_pairs": 28,
+              "bounds_mm": [
+                [
+                  -124.275,
+                  -46.708,
+                  1241.734
+                ],
+                [
+                  -104.848,
+                  11.11,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  282
+                ],
+                [
+                  6513,
+                  283
+                ],
+                [
+                  6513,
+                  284
+                ],
+                [
+                  6513,
+                  285
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 733,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 733,
+              "bounds_mm": [
+                [
+                  -39.711,
+                  -51.805,
+                  1462.338
+                ],
+                [
+                  38.039,
+                  44.135,
+                  1480.268
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6200
+                ],
+                [
+                  1301,
+                  6200
+                ],
+                [
+                  1308,
+                  6202
+                ],
+                [
+                  1309,
+                  6201
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 196,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 150,
+              "bounds_mm": [
+                [
+                  -39.785,
+                  -66.456,
+                  1367.043
+                ],
+                [
+                  39.442,
+                  -44.38,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -27.074,
+                  -64.217,
+                  1370.379
+                ],
+                [
+                  27.517,
+                  -56.382,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.925
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 852,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 399,
+              "bounds_mm": [
+                [
+                  96.552,
+                  -52.288,
+                  1241.127
+                ],
+                [
+                  142.772,
+                  45.164,
+                  1374.327
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  852,
+                  9971
+                ],
+                [
+                  852,
+                  10138
+                ],
+                [
+                  853,
+                  10138
+                ],
+                [
+                  872,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 394,
+              "bounds_mm": [
+                [
+                  -141.728,
+                  -54.994,
+                  1238.778
+                ],
+                [
+                  -98.744,
+                  41.486,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  10021
+                ],
+                [
+                  865,
+                  10021
+                ],
+                [
+                  866,
+                  10021
+                ],
+                [
+                  866,
+                  10188
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 30,
+              "bounds_mm": [
+                [
+                  107.555,
+                  -52.244,
+                  1240.62
+                ],
+                [
+                  137.75,
+                  26.526,
+                  1251.713
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  212,
+                  9971
+                ],
+                [
+                  213,
+                  9971
+                ],
+                [
+                  216,
+                  9971
+                ],
+                [
+                  217,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  -136.4,
+                  -53.177,
+                  1238.208
+                ],
+                [
+                  -108.023,
+                  22.695,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  10021
+                ],
+                [
+                  217,
+                  10021
+                ],
+                [
+                  222,
+                  10021
+                ],
+                [
+                  223,
+                  10021
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 870,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 434,
+              "bounds_mm": [
+                [
+                  104.936,
+                  -39.715,
+                  1206.618
+                ],
+                [
+                  146.63,
+                  37.868,
+                  1344.751
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13010,
+                  9124
+                ],
+                [
+                  13011,
+                  9124
+                ],
+                [
+                  13011,
+                  9127
+                ],
+                [
+                  13012,
+                  9127
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 436,
+              "bounds_mm": [
+                [
+                  -146.932,
+                  -41.305,
+                  1206.618
+                ],
+                [
+                  -106.829,
+                  33.4,
+                  1345.055
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  12372,
+                  9364
+                ],
+                [
+                  12373,
+                  9364
+                ],
+                [
+                  12373,
+                  9365
+                ],
+                [
+                  12374,
+                  9365
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  72.422,
+                  9.852,
+                  1511.001
+                ],
+                [
+                  77.657,
+                  13.774,
+                  1516.265
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -80.717,
+                  -11.852,
+                  1511.001
+                ],
+                [
+                  -75.296,
+                  -8.264,
+                  1516.265
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -26.124,
+                  83.635
+                ],
+                [
+                  115.554,
+                  49.913,
+                  97.247
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  4
+                ],
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 94,
+      "target": null,
+      "values": {
+        "Key/Lift_L": 0.0,
+        "Key/Lift_R": 0.0,
+        "Key.001/Lift_L": 0.0,
+        "Key.001/Lift_R": 0.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 529,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 234,
+              "bounds_mm": [
+                [
+                  82.519,
+                  -48.791,
+                  1244.627
+                ],
+                [
+                  126.559,
+                  35.8,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6588,
+                  1134
+                ],
+                [
+                  6588,
+                  1135
+                ],
+                [
+                  6588,
+                  1136
+                ],
+                [
+                  6588,
+                  1137
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 239,
+              "bounds_mm": [
+                [
+                  -124.413,
+                  -57.202,
+                  1241.834
+                ],
+                [
+                  -85.799,
+                  27.132,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  1141
+                ],
+                [
+                  6513,
+                  1142
+                ],
+                [
+                  6513,
+                  1143
+                ],
+                [
+                  6513,
+                  1144
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 28,
+              "bounds_mm": [
+                [
+                  104.566,
+                  -48.431,
+                  1244.065
+                ],
+                [
+                  126.044,
+                  16.292,
+                  1254.659
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6439,
+                  223
+                ],
+                [
+                  6588,
+                  285
+                ],
+                [
+                  6588,
+                  286
+                ],
+                [
+                  6588,
+                  287
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.R"
+              ],
+              "triangle_pairs": 28,
+              "bounds_mm": [
+                [
+                  -123.584,
+                  -50.517,
+                  1241.735
+                ],
+                [
+                  -105.618,
+                  7.855,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  282
+                ],
+                [
+                  6513,
+                  283
+                ],
+                [
+                  6513,
+                  284
+                ],
+                [
+                  6513,
+                  285
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 731,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 731,
+              "bounds_mm": [
+                [
+                  -39.4,
+                  -52.327,
+                  1456.7
+                ],
+                [
+                  38.023,
+                  40.92,
+                  1486.214
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6201
+                ],
+                [
+                  1301,
+                  6201
+                ],
+                [
+                  1308,
+                  6203
+                ],
+                [
+                  1309,
+                  6202
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 196,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 150,
+              "bounds_mm": [
+                [
+                  -38.951,
+                  -66.445,
+                  1367.042
+                ],
+                [
+                  40.235,
+                  -43.184,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -25.918,
+                  -64.622,
+                  1370.379
+                ],
+                [
+                  28.582,
+                  -55.478,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.863
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 848,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 392,
+              "bounds_mm": [
+                [
+                  94.669,
+                  -53.487,
+                  1242.509
+                ],
+                [
+                  143.48,
+                  48.113,
+                  1374.174
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  834,
+                  9968
+                ],
+                [
+                  835,
+                  9968
+                ],
+                [
+                  836,
+                  9968
+                ],
+                [
+                  837,
+                  9968
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 394,
+              "bounds_mm": [
+                [
+                  -140.732,
+                  -59.131,
+                  1238.778
+                ],
+                [
+                  -100.432,
+                  38.423,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  10021
+                ],
+                [
+                  865,
+                  10021
+                ],
+                [
+                  866,
+                  10021
+                ],
+                [
+                  866,
+                  10188
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 33,
+              "bounds_mm": [
+                [
+                  107.992,
+                  -54.206,
+                  1242.267
+                ],
+                [
+                  138.655,
+                  27.08,
+                  1252.071
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  210,
+                  9971
+                ],
+                [
+                  211,
+                  9971
+                ],
+                [
+                  212,
+                  9971
+                ],
+                [
+                  213,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  -135.212,
+                  -57.374,
+                  1238.209
+                ],
+                [
+                  -109.15,
+                  19.324,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  10021
+                ],
+                [
+                  217,
+                  10021
+                ],
+                [
+                  222,
+                  10021
+                ],
+                [
+                  223,
+                  10021
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 874,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 438,
+              "bounds_mm": [
+                [
+                  105.452,
+                  -42.603,
+                  1201.491
+                ],
+                [
+                  146.376,
+                  40.218,
+                  1344.248
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  12980,
+                  9124
+                ],
+                [
+                  12980,
+                  9125
+                ],
+                [
+                  12980,
+                  9292
+                ],
+                [
+                  12980,
+                  9295
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 436,
+              "bounds_mm": [
+                [
+                  -147.216,
+                  -45.557,
+                  1206.618
+                ],
+                [
+                  -108.277,
+                  29.994,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  12372,
+                  9364
+                ],
+                [
+                  12373,
+                  9364
+                ],
+                [
+                  12373,
+                  9365
+                ],
+                [
+                  12374,
+                  9365
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  73.651,
+                  -1.167,
+                  1512.02
+                ],
+                [
+                  78.985,
+                  2.943,
+                  1516.952
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -80.295,
+                  -14.321,
+                  1512.02
+                ],
+                [
+                  -75.065,
+                  -10.162,
+                  1516.952
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -48.726,
+                  106.52
+                ],
+                [
+                  115.554,
+                  27.171,
+                  121.462
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ],
+                [
+                  4997,
+                  15
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 109,
+      "target": null,
+      "values": {
+        "Key/Lift_L": 0.0,
+        "Key/Lift_R": 0.0,
+        "Key.001/Lift_L": 0.0,
+        "Key.001/Lift_R": 0.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 245,
+              "bounds_mm": [
+                [
+                  84.192,
+                  -50.854,
+                  1242.31
+                ],
+                [
+                  125.708,
+                  32.192,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  1134
+                ],
+                [
+                  6422,
+                  1135
+                ],
+                [
+                  6423,
+                  1135
+                ],
+                [
+                  6423,
+                  1136
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 239,
+              "bounds_mm": [
+                [
+                  -125.514,
+                  -51.816,
+                  1241.834
+                ],
+                [
+                  -84.51,
+                  31.414,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  1141
+                ],
+                [
+                  6513,
+                  1142
+                ],
+                [
+                  6513,
+                  1143
+                ],
+                [
+                  6513,
+                  1144
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 30,
+              "bounds_mm": [
+                [
+                  104.5,
+                  -44.77,
+                  1242.216
+                ],
+                [
+                  124.725,
+                  16.575,
+                  1253.657
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  287
+                ],
+                [
+                  6423,
+                  284
+                ],
+                [
+                  6423,
+                  285
+                ],
+                [
+                  6423,
+                  286
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.R"
+              ],
+              "triangle_pairs": 28,
+              "bounds_mm": [
+                [
+                  -124.557,
+                  -44.931,
+                  1241.735
+                ],
+                [
+                  -104.458,
+                  12.612,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  282
+                ],
+                [
+                  6513,
+                  283
+                ],
+                [
+                  6513,
+                  284
+                ],
+                [
+                  6513,
+                  285
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 731,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 731,
+              "bounds_mm": [
+                [
+                  -38.998,
+                  -52.349,
+                  1453.797
+                ],
+                [
+                  38.784,
+                  39.044,
+                  1489.209
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6202
+                ],
+                [
+                  1301,
+                  6202
+                ],
+                [
+                  1308,
+                  6164
+                ],
+                [
+                  1309,
+                  6164
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 196,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 150,
+              "bounds_mm": [
+                [
+                  -40.16,
+                  -66.464,
+                  1367.042
+                ],
+                [
+                  39.062,
+                  -44.928,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -27.602,
+                  -64.015,
+                  1370.379
+                ],
+                [
+                  27.014,
+                  -56.791,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.951
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 854,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 402,
+              "bounds_mm": [
+                [
+                  97.398,
+                  -52.237,
+                  1239.329
+                ],
+                [
+                  142.4,
+                  43.781,
+                  1374.542
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  9971
+                ],
+                [
+                  865,
+                  9971
+                ],
+                [
+                  868,
+                  9971
+                ],
+                [
+                  869,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 394,
+              "bounds_mm": [
+                [
+                  -142.146,
+                  -53.092,
+                  1238.778
+                ],
+                [
+                  -97.93,
+                  42.888,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  10021
+                ],
+                [
+                  865,
+                  10021
+                ],
+                [
+                  866,
+                  10021
+                ],
+                [
+                  866,
+                  10188
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  107.212,
+                  -50.961,
+                  1238.775
+                ],
+                [
+                  137.438,
+                  24.319,
+                  1252.764
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  9971
+                ],
+                [
+                  217,
+                  9971
+                ],
+                [
+                  218,
+                  9971
+                ],
+                [
+                  219,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  -136.908,
+                  -51.218,
+                  1238.209
+                ],
+                [
+                  -107.466,
+                  24.246,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  10021
+                ],
+                [
+                  217,
+                  10021
+                ],
+                [
+                  222,
+                  10021
+                ],
+                [
+                  223,
+                  10021
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 870,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 434,
+              "bounds_mm": [
+                [
+                  104.454,
+                  -38.947,
+                  1206.618
+                ],
+                [
+                  146.764,
+                  36.781,
+                  1344.982
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13012,
+                  9294
+                ],
+                [
+                  13013,
+                  9294
+                ],
+                [
+                  13014,
+                  9294
+                ],
+                [
+                  13015,
+                  9294
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 436,
+              "bounds_mm": [
+                [
+                  -146.833,
+                  -39.325,
+                  1206.618
+                ],
+                [
+                  -106.12,
+                  34.964,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  12372,
+                  9364
+                ],
+                [
+                  12373,
+                  9364
+                ],
+                [
+                  12373,
+                  9365
+                ],
+                [
+                  12374,
+                  9365
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  74.591,
+                  -12.054,
+                  1512.216
+                ],
+                [
+                  80.057,
+                  -7.896,
+                  1516.988
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -79.711,
+                  -10.445,
+                  1512.202
+                ],
+                [
+                  -74.656,
+                  -5.923,
+                  1516.99
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -15.203,
+                  79.643
+                ],
+                [
+                  115.554,
+                  60.879,
+                  93.287
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  4
+                ],
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "target": "Lift_L",
+      "values": {
+        "Key/Lift_L": 1.0,
+        "Key/Lift_R": 0.0,
+        "Key.001/Lift_L": 1.0,
+        "Key.001/Lift_R": 0.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 543,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 249,
+              "bounds_mm": [
+                [
+                  84.352,
+                  -51.435,
+                  1242.23
+                ],
+                [
+                  125.612,
+                  31.843,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  1132
+                ],
+                [
+                  6422,
+                  1135
+                ],
+                [
+                  6422,
+                  1136
+                ],
+                [
+                  6422,
+                  1137
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 239,
+              "bounds_mm": [
+                [
+                  -125.612,
+                  -51.266,
+                  1241.834
+                ],
+                [
+                  -84.352,
+                  31.843,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  1141
+                ],
+                [
+                  6513,
+                  1142
+                ],
+                [
+                  6513,
+                  1143
+                ],
+                [
+                  6513,
+                  1144
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  104.329,
+                  -44.361,
+                  1241.735
+                ],
+                [
+                  124.642,
+                  13.092,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  284
+                ],
+                [
+                  6422,
+                  285
+                ],
+                [
+                  6422,
+                  286
+                ],
+                [
+                  6422,
+                  287
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.R"
+              ],
+              "triangle_pairs": 28,
+              "bounds_mm": [
+                [
+                  -124.642,
+                  -44.361,
+                  1241.735
+                ],
+                [
+                  -104.329,
+                  13.092,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  282
+                ],
+                [
+                  6513,
+                  283
+                ],
+                [
+                  6513,
+                  284
+                ],
+                [
+                  6513,
+                  285
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 730,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 730,
+              "bounds_mm": [
+                [
+                  -38.916,
+                  -52.375,
+                  1455.094
+                ],
+                [
+                  38.832,
+                  39.959,
+                  1487.845
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6201
+                ],
+                [
+                  1300,
+                  6202
+                ],
+                [
+                  1301,
+                  6201
+                ],
+                [
+                  1308,
+                  6164
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 196,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 150,
+              "bounds_mm": [
+                [
+                  -40.278,
+                  -66.464,
+                  1367.042
+                ],
+                [
+                  38.939,
+                  -45.102,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -27.771,
+                  -63.949,
+                  1370.379
+                ],
+                [
+                  26.852,
+                  -56.92,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.958
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 857,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 404,
+              "bounds_mm": [
+                [
+                  97.665,
+                  -52.44,
+                  1238.778
+                ],
+                [
+                  142.274,
+                  43.335,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  9971
+                ],
+                [
+                  865,
+                  9971
+                ],
+                [
+                  868,
+                  9971
+                ],
+                [
+                  869,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 394,
+              "bounds_mm": [
+                [
+                  -142.274,
+                  -52.481,
+                  1238.778
+                ],
+                [
+                  -97.665,
+                  43.335,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  10021
+                ],
+                [
+                  865,
+                  10021
+                ],
+                [
+                  866,
+                  10021
+                ],
+                [
+                  866,
+                  10188
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 30,
+              "bounds_mm": [
+                [
+                  107.365,
+                  -50.496,
+                  1238.209
+                ],
+                [
+                  136.426,
+                  24.775,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  9971
+                ],
+                [
+                  217,
+                  9971
+                ],
+                [
+                  218,
+                  9971
+                ],
+                [
+                  218,
+                  10138
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  -137.065,
+                  -50.589,
+                  1238.209
+                ],
+                [
+                  -107.283,
+                  24.741,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  10021
+                ],
+                [
+                  217,
+                  10021
+                ],
+                [
+                  222,
+                  10021
+                ],
+                [
+                  223,
+                  10021
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 870,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 434,
+              "bounds_mm": [
+                [
+                  104.68,
+                  -38.652,
+                  1206.618
+                ],
+                [
+                  146.8,
+                  36.42,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13012,
+                  9294
+                ],
+                [
+                  13013,
+                  9294
+                ],
+                [
+                  13013,
+                  9297
+                ],
+                [
+                  13013,
+                  9464
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 436,
+              "bounds_mm": [
+                [
+                  -146.8,
+                  -38.717,
+                  1206.618
+                ],
+                [
+                  -105.888,
+                  35.463,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  12372,
+                  9364
+                ],
+                [
+                  12373,
+                  9364
+                ],
+                [
+                  12373,
+                  9365
+                ],
+                [
+                  12374,
+                  9365
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  74.661,
+                  -9.497,
+                  1512.169
+                ],
+                [
+                  80.11,
+                  -5.4,
+                  1517.0
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -79.675,
+                  -9.869,
+                  1512.169
+                ],
+                [
+                  -74.6,
+                  -5.461,
+                  1517.0
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  115.554,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  4
+                ],
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "target": "Lift_R",
+      "values": {
+        "Key/Lift_L": 0.0,
+        "Key/Lift_R": 1.0,
+        "Key.001/Lift_L": 0.0,
+        "Key.001/Lift_R": 1.0
+      },
+      "review": [],
+      "attachments": [
+        "torso_sleeves",
+        "head_neck",
+        "neck_tee",
+        "torso_jeans",
+        "sleeves_tee",
+        "upper_arms_tee",
+        "earrings_head",
+        "shoes_ankles"
+      ],
+      "checks": {
+        "hair_head": {
+          "state": "clear",
+          "object_pairs": 846,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_eyes_brows_lips": {
+          "state": "clear",
+          "object_pairs": 3196,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_outfit": {
+          "state": "clear",
+          "object_pairs": 1316,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_body": {
+          "state": "clear",
+          "object_pairs": 188,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "hair_earrings": {
+          "state": "clear",
+          "object_pairs": 1128,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_outfit": {
+          "state": "clear",
+          "object_pairs": 602,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "earrings_outfit": {
+          "state": "clear",
+          "object_pairs": 96,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_tee": {
+          "state": "clear",
+          "object_pairs": 4,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "torso_sleeves": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.L"
+              ],
+              "triangle_pairs": 247,
+              "bounds_mm": [
+                [
+                  84.352,
+                  -51.266,
+                  1241.834
+                ],
+                [
+                  125.612,
+                  31.843,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  1134
+                ],
+                [
+                  6422,
+                  1135
+                ],
+                [
+                  6422,
+                  1136
+                ],
+                [
+                  6422,
+                  1137
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • sleeve.R"
+              ],
+              "triangle_pairs": 241,
+              "bounds_mm": [
+                [
+                  -125.612,
+                  -51.435,
+                  1242.23
+                ],
+                [
+                  -84.352,
+                  31.843,
+                  1365.5
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  1140
+                ],
+                [
+                  6513,
+                  1141
+                ],
+                [
+                  6513,
+                  1142
+                ],
+                [
+                  6513,
+                  1143
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.L"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  104.329,
+                  -44.361,
+                  1241.735
+                ],
+                [
+                  124.642,
+                  13.092,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6422,
+                  285
+                ],
+                [
+                  6422,
+                  286
+                ],
+                [
+                  6422,
+                  287
+                ],
+                [
+                  6423,
+                  284
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Tee • welt.R"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -124.419,
+                  -44.361,
+                  1241.735
+                ],
+                [
+                  -104.329,
+                  13.092,
+                  1253.992
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  6513,
+                  282
+                ],
+                [
+                  6513,
+                  283
+                ],
+                [
+                  6513,
+                  284
+                ],
+                [
+                  6513,
+                  285
+                ]
+              ]
+            }
+          ]
+        },
+        "tee_jeans": {
+          "state": "clear",
+          "object_pairs": 24,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "sleeves_arms": {
+          "state": "clear",
+          "object_pairs": 8,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_hair_head": {
+          "state": "clear",
+          "object_pairs": 1788,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "digits_shirt": {
+          "state": "clear",
+          "object_pairs": 80,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "arms_jeans": {
+          "state": "clear",
+          "object_pairs": 72,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "jeans_ankles": {
+          "state": "clear",
+          "object_pairs": 12,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "shoes_jeans": {
+          "state": "clear",
+          "object_pairs": 108,
+          "triangle_pairs": 0,
+          "collisions": []
+        },
+        "head_neck": {
+          "state": "attachment",
+          "object_pairs": 9,
+          "triangle_pairs": 730,
+          "collisions": [
+            {
+              "objects": [
+                "Head • contour",
+                "Neck"
+              ],
+              "triangle_pairs": 730,
+              "bounds_mm": [
+                [
+                  -38.916,
+                  -52.375,
+                  1455.094
+                ],
+                [
+                  38.832,
+                  39.959,
+                  1487.845
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  1300,
+                  6201
+                ],
+                [
+                  1300,
+                  6202
+                ],
+                [
+                  1301,
+                  6201
+                ],
+                [
+                  1308,
+                  6164
+                ]
+              ]
+            }
+          ]
+        },
+        "neck_tee": {
+          "state": "attachment",
+          "object_pairs": 4,
+          "triangle_pairs": 196,
+          "collisions": [
+            {
+              "objects": [
+                "Neck",
+                "Tee • body"
+              ],
+              "triangle_pairs": 150,
+              "bounds_mm": [
+                [
+                  -40.278,
+                  -66.464,
+                  1367.042
+                ],
+                [
+                  38.939,
+                  -45.102,
+                  1385.989
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4,
+                  14113
+                ],
+                [
+                  5,
+                  14113
+                ],
+                [
+                  6,
+                  14113
+                ],
+                [
+                  7,
+                  14113
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Neck",
+                "Tee • rib 138.63"
+              ],
+              "triangle_pairs": 46,
+              "bounds_mm": [
+                [
+                  -27.771,
+                  -63.949,
+                  1370.379
+                ],
+                [
+                  26.852,
+                  -56.92,
+                  1378.085
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  89,
+                  5
+                ],
+                [
+                  90,
+                  5
+                ],
+                [
+                  91,
+                  4
+                ],
+                [
+                  91,
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        "torso_jeans": {
+          "state": "attachment",
+          "object_pairs": 6,
+          "triangle_pairs": 542,
+          "collisions": [
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • fitted indigo"
+              ],
+              "triangle_pairs": 468,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -106.746,
+                  965.958
+                ],
+                [
+                  145.195,
+                  85.094,
+                  979.584
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  394,
+                  43991
+                ],
+                [
+                  395,
+                  43991
+                ],
+                [
+                  396,
+                  43988
+                ],
+                [
+                  396,
+                  43999
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • ochre topstitching"
+              ],
+              "triangle_pairs": 47,
+              "bounds_mm": [
+                [
+                  -144.043,
+                  -8.492,
+                  967.977
+                ],
+                [
+                  143.908,
+                  85.094,
+                  980.204
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  419,
+                  9304
+                ],
+                [
+                  419,
+                  9305
+                ],
+                [
+                  419,
+                  9307
+                ],
+                [
+                  419,
+                  9312
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Torso • foundation",
+                "Jeans • rise & side welts"
+              ],
+              "triangle_pairs": 27,
+              "bounds_mm": [
+                [
+                  -145.195,
+                  -8.131,
+                  972.664
+                ],
+                [
+                  145.195,
+                  -5.081,
+                  980.218
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  546,
+                  2640
+                ],
+                [
+                  546,
+                  2641
+                ],
+                [
+                  546,
+                  2643
+                ],
+                [
+                  546,
+                  2648
+                ]
+              ]
+            }
+          ]
+        },
+        "sleeves_tee": {
+          "state": "attachment",
+          "object_pairs": 16,
+          "triangle_pairs": 856,
+          "collisions": [
+            {
+              "objects": [
+                "Tee • sleeve.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 402,
+              "bounds_mm": [
+                [
+                  97.665,
+                  -52.481,
+                  1238.778
+                ],
+                [
+                  142.274,
+                  43.335,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  9971
+                ],
+                [
+                  865,
+                  9971
+                ],
+                [
+                  868,
+                  9971
+                ],
+                [
+                  869,
+                  9971
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • sleeve.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 395,
+              "bounds_mm": [
+                [
+                  -142.274,
+                  -52.44,
+                  1238.778
+                ],
+                [
+                  -97.665,
+                  43.335,
+                  1374.608
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  864,
+                  10021
+                ],
+                [
+                  865,
+                  10021
+                ],
+                [
+                  866,
+                  10021
+                ],
+                [
+                  866,
+                  10188
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 30,
+              "bounds_mm": [
+                [
+                  107.365,
+                  -50.589,
+                  1238.209
+                ],
+                [
+                  137.332,
+                  24.775,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  9971
+                ],
+                [
+                  217,
+                  9971
+                ],
+                [
+                  218,
+                  9971
+                ],
+                [
+                  218,
+                  10138
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Tee • welt.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 29,
+              "bounds_mm": [
+                [
+                  -136.426,
+                  -50.496,
+                  1238.209
+                ],
+                [
+                  -107.283,
+                  24.741,
+                  1253.185
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  216,
+                  10021
+                ],
+                [
+                  217,
+                  10021
+                ],
+                [
+                  222,
+                  10021
+                ],
+                [
+                  223,
+                  10021
+                ]
+              ]
+            }
+          ]
+        },
+        "upper_arms_tee": {
+          "state": "attachment",
+          "object_pairs": 8,
+          "triangle_pairs": 868,
+          "collisions": [
+            {
+              "objects": [
+                "Arm.L",
+                "Tee • body"
+              ],
+              "triangle_pairs": 434,
+              "bounds_mm": [
+                [
+                  104.68,
+                  -38.652,
+                  1206.618
+                ],
+                [
+                  146.8,
+                  36.42,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  13012,
+                  9294
+                ],
+                [
+                  13013,
+                  9294
+                ],
+                [
+                  13013,
+                  9297
+                ],
+                [
+                  13013,
+                  9464
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Arm.R",
+                "Tee • body"
+              ],
+              "triangle_pairs": 434,
+              "bounds_mm": [
+                [
+                  -146.8,
+                  -38.717,
+                  1206.618
+                ],
+                [
+                  -105.888,
+                  35.463,
+                  1345.054
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  12372,
+                  9364
+                ],
+                [
+                  12373,
+                  9364
+                ],
+                [
+                  12373,
+                  9365
+                ],
+                [
+                  12374,
+                  9365
+                ]
+              ]
+            }
+          ]
+        },
+        "earrings_head": {
+          "state": "attachment",
+          "object_pairs": 108,
+          "triangle_pairs": 176,
+          "collisions": [
+            {
+              "objects": [
+                "Stud.L",
+                "Pinna.L"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  74.661,
+                  -9.497,
+                  1512.169
+                ],
+                [
+                  80.11,
+                  -5.4,
+                  1517.0
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  310,
+                  100
+                ],
+                [
+                  311,
+                  100
+                ],
+                [
+                  312,
+                  101
+                ],
+                [
+                  313,
+                  100
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Stud.R",
+                "Pinna.R"
+              ],
+              "triangle_pairs": 88,
+              "bounds_mm": [
+                [
+                  -79.675,
+                  -9.869,
+                  1512.169
+                ],
+                [
+                  -74.6,
+                  -5.461,
+                  1517.0
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  304,
+                  143
+                ],
+                [
+                  305,
+                  143
+                ],
+                [
+                  306,
+                  140
+                ],
+                [
+                  307,
+                  140
+                ]
+              ]
+            }
+          ]
+        },
+        "shoes_ankles": {
+          "state": "attachment",
+          "object_pairs": 36,
+          "triangle_pairs": 706,
+          "collisions": [
+            {
+              "objects": [
+                "Sneaker • upper.L",
+                "Ankle.L"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  62.604,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  115.554,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4996,
+                  4
+                ],
+                [
+                  4996,
+                  15
+                ],
+                [
+                  4997,
+                  4
+                ],
+                [
+                  4997,
+                  5
+                ]
+              ]
+            },
+            {
+              "objects": [
+                "Sneaker • upper.R",
+                "Ankle.R"
+              ],
+              "triangle_pairs": 353,
+              "bounds_mm": [
+                [
+                  -115.554,
+                  -11.729,
+                  79.26
+                ],
+                [
+                  -62.604,
+                  64.365,
+                  92.917
+                ]
+              ],
+              "sample_triangle_ids": [
+                [
+                  4994,
+                  221
+                ],
+                [
+                  4995,
+                  221
+                ],
+                [
+                  4995,
+                  222
+                ],
+                [
+                  4995,
+                  223
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
