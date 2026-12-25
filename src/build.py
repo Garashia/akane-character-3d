@@ -16,7 +16,8 @@ from akane import blend as B, scene, rig, anim, armature
 from akane.core import MM, path
 from akane.params import P as FP, SCHEMA
 
-VERSION = "2.0"
+VERSION = "2.1"
+SHAPE = ("2.0", "2.0", "2.0", "2.1")                                                     # 各工程の形を最後に変えた版
 STAGES = ("01_head", "02_face", "03_hair", "04_body")
 ANG = (0, 45, 90, 135, 180, 225, 270, 315)
 T = path("textures")
@@ -54,23 +55,23 @@ def generate(paint=True):
     for o in hide:
         o.hide_render = o.hide_viewport = True
     obs["Akane_Head"].data.materials[0] = clay
-    save(W("versions", f"v{VERSION}_{STAGES[0]}.blend"))
+    save(W("versions", f"v{SHAPE[0]}_{STAGES[0]}.blend"))
     # 工程 2: 目・鼻・口・輪郭
     obs["Akane_Head"].data.materials[0] = skin
     bpy.data.materials.remove(clay); B.MATS.pop("AK_Clay", None)
     for o in hide:
         o.hide_render = o.hide_viewport = False
-    save(W("versions", f"v{VERSION}_{STAGES[1]}.blend"))
+    save(W("versions", f"v{SHAPE[1]}_{STAGES[1]}.blend"))
     # 工程 3: 髪
     hm, ho = scene.hair_objects(face, hair_c, T, paint=paint)
     parts.update({m.name: m for m in hm}); obs.update(ho)
-    save(W("versions", f"v{VERSION}_{STAGES[2]}.blend"))
+    save(W("versions", f"v{SHAPE[2]}_{STAGES[2]}.blend"))
     # 工程 4: 体と服
     P, O = scene.body_objects(wear_c, T, paint=paint)
     parts.update(P); obs.update(O)
     acc = B.collection("Accessories", root)
     wear_c.objects.unlink(O["Akane_Earrings"]); acc.objects.link(O["Akane_Earrings"])
-    save(W("versions", f"v{VERSION}_{STAGES[3]}.blend"))
+    save(W("versions", f"v{SHAPE[3]}_{STAGES[3]}.blend"))
     # 工程 5: 骨格・ウェイト・表情・動き
     bones = rig.bones(rig.hair_chains(hm[1]))
     rig.all_weights(face, parts)
@@ -166,7 +167,7 @@ def render(job):
     tmp = path("renders", "_tmp"); os.makedirs(tmp, exist_ok=True)
     if job in SHOTS:
         st, res, views, cols = SHOTS[job]
-        bpy.ops.wm.open_mainfile(filepath=W("versions", f"v{VERSION}_{st}.blend"))
+        bpy.ops.wm.open_mainfile(filepath=W("versions", f"v{SHAPE[STAGES.index(st)]}_{st}.blend"))
         fs = []
         B.setup_render(res, 8, bg="#ffffff")
         for a, kw in views:
@@ -233,20 +234,27 @@ def silhouettes():
 
 def check(face, parts, bones):
     import checks
-    return dict(static=checks.static(face, parts), motion=checks.run(anim.pose, parts, bones, list(anim.CLIPS), per=6))
+    return dict(static=checks.static(face, parts), motion=checks.run(anim.pose, parts, bones, list(anim.CLIPS), per=6), posture=checks.posture(anim.pose, bones, anim.CLIPS))
 
 
-def report(chk):
+SLIP = dict(Walk=10, Run=60)                                                         # 足滑りの上限 mm/s
+
+
+def report(chk, iou=True):
     p = path("analysis", "quality.json")
     old = json.load(open(p)) if os.path.exists(p) else None
-    new = dict(version=VERSION, iou=silhouettes(), penetration=chk or (old or {}).get("penetration"))
-    msg = []
-    if old and "iou" in old:
+    chk = dict(chk) if chk else None; old = old or {}
+    pos = chk.pop("posture") if chk else old.get("posture"); msg = []
+    new = dict(version=VERSION, iou=silhouettes() if iou else old.get("iou"), penetration=chk or old.get("penetration"), posture=pos)
+    if pos:
+        msg += [f"退行: {c} の {k} が可動域の外 {v[0]}°（限界 {v[1]}°）" for c, o in pos["over"].items() for k, v in o.items()]
+        msg += [f"退行: {c} の足滑り 毎秒 {g['slip']} mm" for c, g in pos["gait"].items() if g["slip"] > SLIP[c]]
+    if old.get("iou"):
         for a, v in new["iou"].items():
             if v < old["iou"].get(a, 0) - .006:
                 msg.append(f"退行: 輪郭 {a}° {old['iou'][a]} → {v}")
     json.dump(new, open(p, "w"), ensure_ascii=False, indent=1)
-    print("IoU", new["iou"]); print("\n".join(msg) or "以前の修正からの退行なし")
+    print("IoU", new["iou"]); print("足", pos and pos["gait"]); print("\n".join(msg) or "以前の修正からの退行なし")
 
 
 def main():
@@ -263,6 +271,8 @@ def main():
         if o.only != "check":
             save(path("model", "Akane.blend"), pack=True)
             export(*g)
+            if not o.only is None:
+                report(chk, iou=False); chk = None
     if o.only in (None, "render"):
         jobs = ["body", "poses", "expressions", "hair", "face", "hero", "iou", "head"]
         run, t0 = [], time.time()

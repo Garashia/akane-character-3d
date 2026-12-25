@@ -13,12 +13,13 @@ section{margin-top:52px}figure{margin:18px 0 0;overflow-x:auto}.w img{min-width:
 <section><h2>3. 髪</h2><p>頭の形が決まってから、分け目を起点に毛束を 1 本ずつ流しました。</p><figure class="w"><img src="img/stage_03_hair.webp" alt="髪を付けた頭部を 8 方向から見た図" loading="lazy"></figure></section>
 <section><h2>4. 体と服</h2><figure class="w"><img src="img/turn.webp" alt="全身を 8 方向から見た図" loading="lazy"></figure></section>
 <section><h2>5. 表情</h2><p>25 種類の形を組み合わせて動かします。</p><figure><img src="img/stage_05_expressions.webp" alt="16 種類の表情" loading="lazy"></figure></section>
-<section><h2>6. 姿勢と動き</h2><figure class="w"><img src="img/stage_06_poses.webp" alt="歩く、走る、跳ぶ、座る、踊るなど 16 の姿勢" loading="lazy"></figure></section>
+<section><h2>6. 姿勢と動き</h2><figure class="w"><img src="img/stage_06_poses.webp" alt="歩く、走る、跳ぶ、座る、踊るなど 16 の姿勢" loading="lazy"></figure><p>歩幅、足の着き方、膝の角度、おじぎの間は、人の動きを計測した研究の値に合わせています。根拠は<a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/motion_reference.md">動きの根拠</a>にまとめました。</p><figure class="w"><img src="img/motion_before_after.webp" alt="見直す前と後の姿勢の比較。歩く、走る、着地、手をふる、おじぎ、考える、伸びる、座る" loading="lazy"><figcaption>上が見直す前、下が見直した後</figcaption></figure></section>
 <section><h2>大きな修正</h2><table><thead><tr><th>見つかったこと</th><th>直し方</th></tr></thead><tbody>
 <tr><td>頭が約 20mm 細く、約 20mm 前後に長かった</td><td>髪のない頭部図に合わせて頭蓋を作り直し、顎の輪郭のずれも 1.29mm から 0.54mm に減少</td></tr>
 <tr><td>横を見ると、遠い側の虹彩が白目に沈んで消えた</td><td>眼球面の曲率中心を求め、視線の回転中心をそこへ移動</td></tr>
 <tr><td>目が正面だけを向いた板のように見えた</td><td>正面からの光線で目の絵を顔の面へ投影し、目の面の角度を 22° から 28° に変更</td></tr>
 <tr><td>口が唇だけで開いていた</td><td>あごの関節を軸に下顎ごと回転</td></tr>
-<tr><td>書き出したモデルに動きが入っていなかった</td><td>13 種類の動きがそろわないと書き出しを失敗させる検査を追加</td></tr></tbody></table><p>細かい履歴は <a href="https://github.com/Garashia/akane-character-3d/blob/main/CHANGELOG.md">CHANGELOG</a> にあります。</p></section>
-<section><h2>残っている課題</h2><ul><li>「かんがえる」で前腕が胸に最大 36mm、「すわる」で前腕が腿に触れます。</li><li>斜め前（45° と 315°）の全身は、設定画との重なりが 81% と 75% にとどまります。</li><li>髪は 8 方向 2 段の骨でまとめて動かすため、細い毛束どうしの重なりは計算していません。</li></ul><p>一覧は <a href="https://github.com/Garashia/akane-character-3d/blob/main/ISSUES.md">ISSUES</a> にあります。</p></section>
+<tr><td>書き出したモデルに動きが入っていなかった</td><td>13 種類の動きがそろわないと書き出しを失敗させる検査を追加</td></tr>
+<tr><td>歩くと足が地面を滑り、手首や股関節が人の可動域を超えていた</td><td>実測値に合わせて歩き方を作り直し、全部の動きを可動域の中に収めた。足の滑りは毎秒 335mm から 1.3mm に減少</td></tr></tbody></table><p>細かい履歴は <a href="https://github.com/Garashia/akane-character-3d/blob/main/CHANGELOG.md">CHANGELOG</a> にあります。</p></section>
+<section><h2>残っている課題</h2><ul><li>坂道では、足の高さが地面の傾きに合いません。</li><li>斜め前（45° と 315°）の全身は、設定画との重なりが 81% と 75% にとどまります。</li><li>髪は 8 方向 2 段の骨でまとめて動かすため、細い毛束どうしの重なりは計算していません。</li></ul><p>一覧は <a href="https://github.com/Garashia/akane-character-3d/blob/main/ISSUES.md">ISSUES</a> にあります。</p></section>
 </main></body></html>
