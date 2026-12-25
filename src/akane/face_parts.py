@@ -72,7 +72,7 @@ def lash_mesh(face, cv, e, side):
 
     # 上まつげの帯
     s = np.linspace(-.03, 1.07, 34)
-    th = curve([-.03, .06, .18, .32, .5, .7, .86, .97, 1.07], [.2, .75, 1.6, 2.2, 2.5, 2.7, 3.0, 2.5, .3])(s)
+    th = curve([-.03, .06, .18, .32, .5, .7, .86, .97, 1.07], [.2, .5, 1.0, 1.6, 2.3, 2.7, 3.0, 2.5, .3])(s)
     th = th * FP.lash_thick * (1 - .30 * shut)
     P = lid_frame(U, s)
     nrm = np.stack([np.interp(s, [0, .5, 1], [-.25, 0, .35]), np.ones_like(s)], 1)
@@ -121,11 +121,26 @@ def lash_mesh(face, cv, e, side):
         s0 = float(np.clip(TR(p0)[0], 0, 1.0))
         root = lid_frame(U, s0) + [0, float(np.interp(s0, s, th)) * lerp(.5 if light < .5 else .8, .1, b)]
         hair((p0, p1, p2), root, FP.lash_wing if s0 > .85 else lerp(FP.lash_spike, .80, b), w0, light, 1.2, bend_up)
+    # 帯の上の縁をぼかす短い毛（帯がべた塗りの線に見えないように）
+    r = np.random.default_rng(11)
+    for s0 in np.linspace(.10, 1.0, 30):
+        s0 = float(np.clip(s0 + r.uniform(-.012, .012), 0, 1))
+        a = np.radians(np.interp(s0, [0, .25, .5, .75, 1], [118, 104, 84, 58, 30]) + r.uniform(-13, 13))
+        ln, p = r.uniform(34, 66) * np.interp(s0, [.1, .3, 1], [.6, 1, 1.25]), np.array([150 + 980 * s0, 0.0])
+        q1, q2 = p + ln * .52 * np.array([np.cos(a) * .7, -np.sin(a)]), p + ln * np.array([np.cos(a), -np.sin(a) * .92])
+        root = lid_frame(U, s0) + [0, float(np.interp(s0, s, th)) * lerp(.72, .1, b)]
+        hair((p, q1, q2), root, 1.0, r.uniform(13, 22), r.uniform(.1, .6), 1.25, bend_up, n=5)
+    # 下まぶたの粘膜: 白目と肌の間の桃色の縁。目頭で広がる
+    s = np.linspace(-.02, 1.0, 26)
+    P = lid_frame(L, s)
+    t = np.interp(s, [-.02, .06, .2, .6, .9, 1], [.10, 1.1, .75, .80, .95, .3]) * (1 - .9 * shut)
+    wl = lerp(srgb("#e79f97"), srgb("#c97a72"), smoothstep(.55, 1, s)[:, None])
+    strip(P + [0, -.10], P + np.stack([0 * t, t], 1), np.full(26, .35), np.full(26, .15), wl, lerp(wl, srgb("#f7dcd6"), .45))
     # 下まつげ
     s = np.linspace(.16, 1.0, 20)
     P = lid_frame(L, s)
-    t = np.interp(s, [.16, .5, .8, .92, 1.0], [.10, .32, .55, 1.0, 1.25 * FP.lash_thick]) * (1 - .8 * shut)
-    lc = lerp(srgb("#b8635f"), core, smoothstep(.50, .98, s)[:, None])
+    t = np.interp(s, [.16, .5, .8, .92, 1.0], [.08, .22, .42, .85, 1.0 * FP.lash_thick]) * (1 - .8 * shut)
+    lc = lerp(srgb("#c27a72"), lerp(core, edge, .45), smoothstep(.55, 1.0, s)[:, None])
     strip(P + np.stack([0 * t, -t], 1), P + [0, .15], np.full(20, .7), np.full(20, .8), lc, lc)
     for p0, p1, p2, w0, light in L_STROKES:
         s0 = float(np.clip(TR(p0)[0], 0, 1.0))
@@ -535,6 +550,8 @@ def paint_face(face, out, size=2048):
     c.mix("#ee9d94", .22 * ba * blob(ax, z, 38, 1532, 20 * bs, 6.0) * front)
     c.mix("#e59c8f", .30 * blob(ax, z, 42, 1556 + FP.eye_z, 19, 6.0) * front)
     c.mix("#d98a80", .30 * blob(ax, z, 56, 1546 + FP.eye_z, 8, 9) * front)
+    c.mix("#e08f86", .42 * FP.eye_tint * blob(ax, z, 45, 1534.0 + FP.eye_z, 17, 4.2) * front)                # 下まぶたの赤み
+    c.mix("#d9877d", .34 * FP.eye_tint * blob(ax, z, 40, 1554.0 + FP.eye_z, 19, 4.0) * front)                # 二重の幅の赤み
     # 頬の斜線（原画の細い 2 本）
     for sd in (1, -1):
         for x0, z0 in ((41.0, 1514.0), (45.4, 1514.6)):
