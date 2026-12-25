@@ -1,5 +1,6 @@
 // あかねの読み込み、動き、表情、視線、揺れもの
 import * as THREE from 'three';
+import { Feet } from './feet.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMaterial, outlineMaterial } from './toon.js';
 
@@ -25,17 +26,18 @@ export const EMOTES = [
   { id: 'Stretch', label: 'のびー', icon: '🥱', face: 'sleepy' },
 ];
 
+const VER = typeof __MARK__ === 'string' ? '?v=' + __MARK__ : '';                       // build.mjs が入れる版の印
 export async function loadCharacter(base, onProgress) {
-  const info = await (await fetch(base + 'akane.json')).json();
+  const info = await (await fetch(base + 'akane.json' + VER)).json();
   const tl = new THREE.TextureLoader(), maps = {};
   const names = new Set();
   for (const m of Object.values(info.materials)) { if (m.map) names.add([m.map, true]); if (m.normalMap) names.add([m.normalMap, false]); }
   await Promise.all([...names].map(async ([n, srgb]) => {
-    const t = await tl.loadAsync(base + 'tex/' + n.replace('.png', '.webp'));
+    const t = await tl.loadAsync(base + 'tex/' + n.replace('.png', '.webp') + VER);
     t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
     maps[n] = t;
   }));
-  const gltf = await new Promise((ok, ng) => new GLTFLoader().load(base + 'akane.glb', ok, (e) => onProgress?.(e.loaded / (e.total || 10.2e6)), ng));
+  const gltf = await new Promise((ok, ng) => new GLTFLoader().load(base + 'akane.glb' + VER, ok, (e) => onProgress?.(e.loaded / (e.total || 10.2e6)), ng));
   return new Character(gltf, info, maps);
 }
 
@@ -83,7 +85,7 @@ export class Character {
     // 表情
     this.face = {}; this.goal = {}; this.tmpFace = null; this.blinkT = 2; this.blinkP = -1; this.talkT = 0;
     this.setFace('normal');
-    this.look = new THREE.Vector2(); this.lookTarget = null; this.lookBase = null; this.eyeRest = ['Eye_L', 'Eye_R'].map((n) => this.bones[n].quaternion.clone());
+    this.look = new THREE.Vector2(); this.lookTarget = null; this.lookBase = null; this.lookSnap = true; this.feet = new Feet(this); this.ground = null; this.eyeRest = ['Eye_L', 'Eye_R'].map((n) => this.bones[n].quaternion.clone());
     this.mixer.update(0); this.model.updateMatrixWorld(true);
     this.springs = new Springs(this, info);
     this.skelHelper = new THREE.SkeletonHelper(this.model); this.skelHelper.visible = false;
@@ -94,17 +96,17 @@ export class Character {
   play(name, fade = 0.18) {
     const a = this.act[name]; if (!a) return;
     if (this.cur && this.cur !== name) this.act[this.cur].fadeOut(fade);
-    a.reset().setEffectiveWeight(1).fadeIn(fade).play(); this.cur = name;
+    a.reset().setEffectiveWeight(1).fadeIn(fade).play(); this.cur = name; this.rate = clamp(3 / fade, 4, 12);
   }
   stop(fade = 0.2) {
     if (!this.cur) return;
-    this.act[this.cur].fadeOut(fade); this.cur = null;
+    this.act[this.cur].fadeOut(fade); this.cur = null; this.rate = clamp(3 / fade, 4, 12);
     if (this.emote) { this.emote = null; this.tmpFace = null; this.applyGoal(); this.onEmoteEnd?.(); }
   }
   doEmote(id) {
     const e = EMOTES.find((x) => x.id === id); if (!e) return;
-    if (this.emote === id) { this.stop(0.3); return; }
-    this.play(id, 0.25); this.emote = id;
+    if (this.emote === id) { this.stop(id === 'Sit' ? 0.8 : 0.3); return; }
+    this.play(id, id === 'Sit' ? 0.8 : 0.25); this.emote = id;
     if (this.faceId === 'normal') { this.tmpFace = e.face; this.applyGoal(); }
   }
   setSpeed(v) { this.speed = v; }
@@ -155,6 +157,7 @@ export class Character {
       const f = Math.abs(y) > 1.9 ? 0 : this.cur === 'Think' ? .25 : 1;            // あごに手を当てているときは首を大きく回さない
       yaw = clamp(y, -1.05, 1.05) * f; pitch = clamp(pt, -0.6, 0.6) * f;
     }
+    if (this.lookSnap) { this.look.set(yaw, pitch); this.lookSnap = false; }                   // 開いた直後は、はじめからこちらを見ている
     this.look.x = damp(this.look.x, yaw, 6, dt); this.look.y = damp(this.look.y, pitch, 6, dt);
     const { x, y } = this.look, up = V().set(0, 1, 0), rt = V().set(1, 0, 0), rq = this.root.getWorldQuaternion(Q());
     const turn = (bone, a, b) => {                           // キャラの上下・左右の軸で回す
@@ -169,18 +172,20 @@ export class Character {
 
   update(dt, grounded = true) {
     const v = this.speed || 0, i = this.info.clips;
-    this.loco = damp(this.loco, this.cur ? 0 : 1, 12, dt);
+    this.loco = damp(this.loco, this.cur ? 0 : 1, this.rate || 12, dt);
     const w = i.Walk.speed, r = i.Run.speed;
     const run = clamp((v - w * 1.15) / (r * 0.82 - w * 1.15), 0, 1), walk = clamp(v / (w * 0.7), 0, 1) * (1 - run), idle = 1 - Math.min(1, walk + run);
     this.act.Idle.setEffectiveWeight(idle * this.loco + 1e-4); this.act.Walk.setEffectiveWeight(walk * this.loco); this.act.Run.setEffectiveWeight(run * this.loco);
     // 歩幅をそろえて足のすべりを抑える
-    const cad = 1 / lerp(i.Walk.sec, i.Run.sec, run) * clamp(v / Math.max(lerp(w, r, run), 0.1), 0.6, 1.6);
+    const cad = 1 / lerp(i.Walk.sec, i.Run.sec, run) * clamp(v / Math.max(lerp(w, r, run), 0.1), 0.6, 1.6) / this.feet.stride;
     this.phase = ((this.phase || 0) + cad * dt) % 1;
     // 視線で足した首の回転を戻してから進める。mixer は値が変わらない骨を書き直さないので、戻さないと毎コマ足されて首が回り続ける
     for (const [b, q] of this.lookBase || []) b.quaternion.copy(q);
+    this.feet.restore();
     this.mixer.update(dt);
     for (const n of ['Walk', 'Run']) this.act[n].time = this.phase * i[n].sec;
     this.root.updateMatrixWorld(true);
+    this.feet.update(dt, { ground: this.ground, lie: this.cur === 'Sit' });
     this.updateFace(dt); this.updateLook(dt); this.springs.update(dt);
   }
   reset() { this.root.updateMatrixWorld(true); this.springs.reset(); }

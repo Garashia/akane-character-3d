@@ -1,4 +1,5 @@
 {
+  "version": "2.2.0",
   "name": "akane-web",
   "private": true,
   "type": "module",

@@ -1,0 +1,83 @@
+import * as THREE from 'three';
+// 坂道に足を合わせる。動きは平らな地面で作ってあるので、左右の足ごとに「平らな地面 → 足元の斜面」へ写し、膝を曲げて届かせる
+const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), I = new THREE.Quaternion();
+const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp, DEG = Math.PI / 180, MAX = 32 * DEG, DORSI = 36 * DEG;
+const REST = 115.19 * DEG;                                                                // まっすぐ立ったときの、すねと足の甲の角度
+const HEEL = [.006, -.106], ANK = [.092, -.048], BALL = [.030, .062];                       // かかと・足首・母指球の [高さ, 前後]。rig.py と同じ
+
+export class Feet {
+  constructor(ch) {
+    this.ch = ch; this.on = this.stand = 1; this.tilt = 0; this.drop = 0; this.stride = 1; this.pace = 1; this.n = V().set(0, 1, 0);
+    this.legs = ['L', 'R'].map((s) => ({ up: ch.bones['UpperLeg_' + s], half: ch.bones['LegHalf_' + s], low: ch.bones['LowerLeg_' + s], foot: ch.bones['Foot_' + s], toe: ch.bones['Toe_' + s], H: V(), K: V(), A: V(), T: V(), q: Q() }));
+    this.touched = [ch.bones.Hips, ...this.legs.flatMap((l) => [l.up, l.half, l.low, l.foot, l.toe])];
+    this.flat = { height: () => 0, sole: () => 0 };
+  }
+  // 地面の向き。急すぎる所は足首の曲がる範囲で止める
+  normal(G, x, z, out, e = .06) {
+    out.set(G.height(x - e, z) - G.height(x + e, z), 2 * e, G.height(x, z - e) - G.height(x, z + e)).normalize();
+    const a = Math.acos(clamp(out.y, -1, 1)); if (a > MAX) out.lerp(UP, 1 - MAX / a).normalize();
+    return out;
+  }
+  save() { this.base = this.touched.map((b) => [b, b.quaternion.clone(), b.position.clone()]); }
+  restore() { for (const [b, q, p] of this.base || []) { b.quaternion.copy(q); b.position.copy(p); } }   // 動きを進める前に必ず戻す（mixer は変わらない骨を書き直さない）
+  // 骨を世界座標の回転 q だけ回す。親は先に決まっていること
+  turn(b, q) { const w = b.getWorldQuaternion(Q()), p = b.parent.getWorldQuaternion(Q()).invert(); b.quaternion.copy(p.multiply(q.clone().multiply(w))); }
+
+  update(dt, { ground, lie }) {
+    const ch = this.ch, G = ground || this.flat, r = ch.root.position;
+    this.save();
+    const base = G.height(r.x, r.z), up = r.y - base;                                   // up: 跳んでいる高さ。離れるほど坂に合わせるのを弱め、着地の前に戻す
+    this.stand = damp(this.stand, lie ? 0 : 1, 14, dt); this.on = this.stand * (1 - THREE.MathUtils.smoothstep(up, .06, .42)); this.tilt = damp(this.tilt, lie ? 1 : 0, 8, dt);
+    // すわるときは体ごと斜面に合わせる
+    const n = this.normal(G, r.x, r.z, this.n, .3), local = n.clone().applyQuaternion(ch.root.quaternion.clone().invert());
+    ch.model.quaternion.copy(I).slerp(Q().setFromUnitVectors(UP, local), this.tilt);
+    ch.model.position.y = this.tilt * ((G.sole(r.x - .3, r.z) + G.sole(r.x + .3, r.z) + G.sole(r.x, r.z - .3) + G.sole(r.x, r.z + .3)) / 4 - base); ch.root.updateMatrixWorld(true);
+    // 登り下りでは歩幅を縮め、少しゆっくり歩く。stride は歩くテンポにも使うので、縮めても足は滑らない
+    const f = V().set(0, 0, 1).applyQuaternion(ch.root.quaternion), side = V().crossVectors(UP, f), ang = Math.abs(Math.atan2(-(n.x * f.x + n.z * f.z), n.y)) / DEG;
+    this.stride = damp(this.stride, clamp(1 - .018 * (ang - 3), .5, 1), 5, dt); this.pace = clamp(1 - .012 * (ang - 5), .65, 1);
+    if (this.on < .002 && !lie) { this.drop = 0; return; }
+    let mean = 0, top = 1e9; const tq = ch.root.quaternion.clone().multiply(ch.model.quaternion).multiply(ch.root.quaternion.clone().invert()), ti = tq.clone().invert(), nt = UP.clone().applyQuaternion(tq);      // 体ごと傾けた分
+    const plane = (v) => r.y + ch.model.position.y - (nt.x * (v.x - r.x) + nt.z * (v.z - r.z)) / nt.y;
+    const ground0 = (l) => { const p = V().set(0, 1, 0).applyQuaternion(ti.clone().multiply(l.fw).multiply(this.rest(l))); return Math.atan2(p.dot(f), p.y); };
+    for (const l of this.legs) {
+      l.up.getWorldPosition(l.H); l.low.getWorldPosition(l.K); l.foot.getWorldPosition(l.A);
+      // 着いている点（つま先上がりならかかと、つま先下がりなら母指球）から、足裏を着けたときの足首の前後位置を求め、そこを基準に歩幅を縮める
+      l.fw = l.foot.getWorldQuaternion(Q()); const p = ground0(l), c = p < 0 ? HEEL : BALL, dy = ANK[0] - c[0], dz = ANK[1] - c[1], z0 = l.A.clone().sub(r).dot(f) - (dy * Math.sin(p) + dz * Math.cos(p)) + dz;
+      const h0 = l.A.y - plane(l.A) - (c[0] + dy * Math.cos(p) - dz * Math.sin(p)); l.lift = up + Math.max(h0, 0); l.A0 = l.A.clone(); l.A.addScaledVector(f, -(z0 - ANK[1]) * (1 - this.stride) * this.on);
+      const g = V().set(l.A.x, r.y, l.A.z), m = this.normal(G, l.A.x, l.A.z, V()); l.q.copy(I).slerp(Q().setFromUnitVectors(UP, m), this.on);
+      l.T.copy(l.A).sub(g).applyQuaternion(l.q).add(g); l.T.y += (G.sole(l.A.x, l.A.z) - base) * this.on + Math.max(-h0, 0);                         // 座る・立つの途中でも、足は地面より下げない
+      l.a = l.H.distanceTo(l.K); l.b = l.K.distanceTo(l.A0); l.toA = l.toe.getWorldPosition(V()).sub(l.A0).applyQuaternion(l.q); l.far = Math.max((l.a + l.b) * .9985, l.H.distanceTo(l.A0));
+      mean += (l.T.y - l.A.y - Math.max(-h0, 0)) / 2; top = Math.min(top, l.T.y + Math.sqrt(Math.max(l.far * l.far - (l.T.x - l.H.x) ** 2 - (l.T.z - l.H.z) ** 2, .01)) - l.H.y + l.lift * .7);                       // 宙にある足は、着くまでに届けばよい
+    }
+    // 腰は両足の平均の高さ。伸ばしても届かない足があれば、届くところまで下げる。下げるのは早く、戻すのはゆっくりにして、坂では低めの腰を保つ（一歩ごとに揺れない）
+    const want = Math.min(mean, top); this.drop = Math.min(damp(this.drop, want, want < this.drop ? 16 : up > .01 ? 12 : ch.speed > .3 ? 1.6 : 6, dt), top);
+    const hips = ch.bones.Hips, hp = hips.getWorldPosition(V()); hp.y += this.drop; hips.position.copy(hips.parent.worldToLocal(hp)); hips.updateMatrixWorld(true);
+    for (const l of this.legs) {
+      const H = l.H, K = l.K, A = l.A0; H.y += this.drop; K.y += this.drop; A.y += this.drop; l.heel = 0;
+      const T0 = l.T.clone(), ball = l.toA.clone().add(T0), toe = l.toA.clone().normalize();
+      let r2 = this.solve(l, H, K, A);
+      for (let i = 0; i < 4; i++) {                                     // 足首が曲がりすぎる分だけ、母指球を軸にかかとを浮かせる
+        const over = this.dorsi(r2, toe.clone().applyAxisAngle(side, l.heel)) - DORSI; if (over < .004 && l.heel < .004) break;
+        l.heel = clamp(l.heel + over * .75, 0, 1.0); l.T.copy(T0).sub(ball).applyAxisAngle(side, l.heel).add(ball); r2 = this.solve(l, H, K, A);
+      }
+      l.heel *= this.on; const { qu, ql } = r2, lw = l.low.getWorldQuaternion(Q());
+      this.turn(l.half, I.clone().slerp(qu, .5)); this.turn(l.up, qu); l.up.updateMatrixWorld(true);
+      l.low.quaternion.copy(l.up.getWorldQuaternion(Q()).invert().multiply(ql.clone().multiply(lw))); l.low.updateMatrixWorld(true);
+      l.foot.quaternion.copy(l.low.getWorldQuaternion(Q()).invert().multiply(Q().setFromAxisAngle(side, l.heel).multiply(l.q).multiply(l.fw))); l.foot.updateMatrixWorld(true);
+      if (l.heel > 1e-4) this.turn(l.toe, Q().setFromAxisAngle(side, -l.heel)); l.up.updateMatrixWorld(true);
+    }
+  }
+  // 足の甲とすねの角度から背屈を求める。まっすぐ立ったときが 0
+  dorsi({ shin }, toe) { return REST - Math.acos(clamp(-shin.dot(toe), -1, 1)); }
+  rest(l) { return l.r0 ||= Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(this.inv(l.foot))); }
+  inv(b) { const s = this.ch.skins[0].skeleton; return s.boneInverses[s.bones.indexOf(b)]; }
+  // 2 本の骨で H から l.T まで届かせる回転
+  solve(l, H, K, A) {
+    const d = clamp(H.distanceTo(l.T), Math.abs(l.a - l.b) + .02, l.a + l.b - 1e-5), to = l.T.clone().sub(H).normalize();
+    const q = Q().setFromUnitVectors(A.clone().sub(H).normalize(), to), k = K.clone().sub(H).applyQuaternion(q);                // 脚全体を目標へ向け、膝の向きは元のまま
+    const pole = k.clone().addScaledVector(to, -k.dot(to)); if (pole.lengthSq() < 1e-7) pole.set(0, 0, 1).applyQuaternion(this.ch.root.quaternion); pole.normalize();
+    const c = clamp((l.a * l.a + d * d - l.b * l.b) / (2 * l.a * d), -1, 1), k2 = to.clone().multiplyScalar(l.a * c).addScaledVector(pole, l.a * Math.sqrt(1 - c * c));
+    const qu = Q().setFromUnitVectors(k.normalize(), k2.clone().normalize()).multiply(q), sh = A.clone().sub(K).applyQuaternion(qu).normalize(), shin = l.T.clone().sub(H).sub(k2).normalize();
+    return { qu, ql: Q().setFromUnitVectors(sh, shin).multiply(qu), shin };
+  }
+}

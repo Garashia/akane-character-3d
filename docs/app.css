@@ -39,3 +39,5 @@ input[type=range] { width: 100%; accent-color: var(--rose); height: 28px; } .lin
 @media (max-height: 460px) { .sheet { max-height: calc(100dvh - 84px); } #stick { width: 108px; height: 108px; bottom: 14px; } #right { bottom: 12px; grid-template-columns: repeat(4, auto); } }
 @media (max-width: 820px) { #keys { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; animation-duration: .01s !important; } }
+
+.ver { margin: 14px 0 0; font-size: 12px; opacity: .6; text-align: right; }
