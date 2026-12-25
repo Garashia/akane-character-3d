@@ -83,7 +83,7 @@ export class Character {
     // 表情
     this.face = {}; this.goal = {}; this.tmpFace = null; this.blinkT = 2; this.blinkP = -1; this.talkT = 0;
     this.setFace('normal');
-    this.look = new THREE.Vector2(); this.lookTarget = null; this.eyeRest = ['Eye_L', 'Eye_R'].map((n) => this.bones[n].quaternion.clone());
+    this.look = new THREE.Vector2(); this.lookTarget = null; this.lookBase = null; this.eyeRest = ['Eye_L', 'Eye_R'].map((n) => this.bones[n].quaternion.clone());
     this.mixer.update(0); this.model.updateMatrixWorld(true);
     this.springs = new Springs(this, info);
     this.skelHelper = new THREE.SkeletonHelper(this.model); this.skelHelper.visible = false;
@@ -162,6 +162,7 @@ export class Character {
       const q = Q().setFromAxisAngle(up.clone().applyQuaternion(rq), a).multiply(Q().setFromAxisAngle(rt.clone().applyQuaternion(rq), -b));
       bone.quaternion.premultiply(inv.multiply(q).multiply(pw)); bone.updateMatrixWorld(true);
     };
+    this.lookBase = [this.bones.Neck, H].map((b) => [b, b.quaternion.clone()]);
     turn(this.bones.Neck, x * 0.32, y * 0.25); turn(H, x * 0.40, y * 0.42);
     ['Eye_L', 'Eye_R'].forEach((n, i) => { this.bones[n].quaternion.copy(this.eyeRest[i]); turn(this.bones[n], clamp(x * 0.075, -0.040, 0.040), clamp(y * 0.05, -0.017, 0.017)) });       // 眼球面に沿って最大 3.6mm
   }
@@ -175,6 +176,8 @@ export class Character {
     // 歩幅をそろえて足のすべりを抑える
     const cad = 1 / lerp(i.Walk.sec, i.Run.sec, run) * clamp(v / Math.max(lerp(w, r, run), 0.1), 0.6, 1.6);
     this.phase = ((this.phase || 0) + cad * dt) % 1;
+    // 視線で足した首の回転を戻してから進める。mixer は値が変わらない骨を書き直さないので、戻さないと毎コマ足されて首が回り続ける
+    for (const [b, q] of this.lookBase || []) b.quaternion.copy(q);
     this.mixer.update(dt);
     for (const n of ['Walk', 'Run']) this.act[n].time = this.phase * i[n].sec;
     this.root.updateMatrixWorld(true);
