@@ -591,8 +591,9 @@ def paint_face(face, out, size=2048):
     c.mix("#eebcac", .30 * blob(mx, mz, 0, 1498.5, 2.0, 3.6) * front)
     # 前髪が額に落とす影
     fringe = 1586 + 3 * np.sin(x * .22) - .010 * (x + 8) ** 2
-    c.mix("#d9968a", .34 * FP.fringe * smoothstep(-12, 12, z - fringe) * smoothstep(8, -14, y))
-    c.mix("#dda193", .40 * FP.fringe * smoothstep(58, 70, ax) * smoothstep(1478, 1520, z))
+    scalp = np.maximum(smoothstep(-12, 12, z - fringe), smoothstep(60, 74, ax) * smoothstep(1478, 1520, z))
+    scalp = np.maximum(scalp, smoothstep(10, 40, y) * smoothstep(1484, 1510, z))                     # 髪に隠れる頭皮は一様な影にする
+    c.mix("#d9968a", .36 * FP.fringe * scalp)
     # 顎の裏: 下を向いた面は首と同じ影の色へつなぐ
     N_ = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N_ /= np.linalg.norm(N_, axis=-1, keepdims=True) + 1e-9
     nz = N_[..., 2] * np.where((N_ * (P - [0, 20, 1530])).sum(-1) < 0, -1, 1)

@@ -332,10 +332,15 @@ class Hair:
             z = tip_z(th) + RNG.uniform(-3, 7)
             L = self.over(th, to_dir(th, z), .88, .72, bend=RNG.uniform(-.04, .04))
             self.put(L, 25, layer=1, shade=.74, thick=.16, hook=RNG.uniform(9, 17) * RNG.choice([-1, 1]), tip_out=RNG.uniform(-5, 4))
+        # 襟足の中央。首の後ろを埋める短い束
+        for th in np.arange(142, 219, 8.5):
+            a = th - 360 if th > 180 else th
+            L = self.over(a, to_dir(a, tip_z(a) + RNG.uniform(-4, 10)), .92, .84, bend=RNG.uniform(-.03, .03))
+            self.put(L, 15, layer=2, shade=RNG.uniform(.80, .90), thick=.22, hook=RNG.uniform(6, 14) * RNG.choice([-1, 1]), tip_out=RNG.uniform(-3, 4))
         # 側頭部の内側（耳の上まで）
-        for th in (54, 64, 74, 86):
+        for th in (46, 54, 62, 70, 78, 87):
             for sg in (1, -1):
-                L = self.arc(d(sg * 6, 58), to_dir(sg * th, (1548 if th < 70 else 1566) + RNG.uniform(-3, 5)), .86, .60)
+                L = self.arc(d(sg * 6, 58), to_dir(sg * th, (1546 if th < 74 else 1564) + RNG.uniform(-3, 5)), .90, 1.0)
                 self.put(L, 24, layer=1, shade=.60, thick=.14)
         # 前髪の内側（額の上部だけ）
         for th in range(-44, 45, 11):

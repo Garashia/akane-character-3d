@@ -78,6 +78,10 @@ def actions(ob, B, names=None):
                 curve_set(act, ob, f'pose.bones["{pb.name}"].rotation_quaternion', q, pb.name)
             if pb.name == "Hips":
                 curve_set(act, ob, 'pose.bones["Hips"].location', np.array([list(r["Hips"][1]) for r in rows]), "Hips")
+        # 一度つなぎ直してスロットを骨格用に確定させる（しないと GLB に動きが書き出されない）
+        ob.animation_data.action = None; ob.animation_data.action = act
+        if act.slots:
+            ob.animation_data.action_slot = act.slots[0]
         act["loop"] = bool(loop)
         if loop:
             act.use_cyclic = True

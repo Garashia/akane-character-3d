@@ -125,7 +125,12 @@ def export(face, parts, obs, bones, arm):
                 expressions=sorted({k for m in parts.values() for k in m.keys}))
     json.dump(info, open(os.path.join(out, "akane.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     textures(os.path.join(out, "tex"))
-    print("GLB", round(os.path.getsize(glb) / 1e6, 2), "MB", flush=True)
+    import struct
+    raw = open(glb, "rb").read(); head = json.loads(raw[20:20 + struct.unpack("<I", raw[12:16])[0]])
+    lost = set(anim.CLIPS) - {x["name"] for x in head.get("animations", [])}
+    if lost:
+        raise SystemExit(f"GLB に入っていない動き: {sorted(lost)}")
+    print("GLB", round(os.path.getsize(glb) / 1e6, 2), "MB  動き", len(head["animations"]), flush=True)
 
 
 def textures(out):
