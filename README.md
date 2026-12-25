@@ -52,6 +52,7 @@ python tools/export_gallery.py       # 記録ページの画像
 python tools/export_lab.py           # 調整ラボのデータ
 cd web && npm ci && node build.mjs   # docs/ へ公開用ファイルを書き出す
 node test/neck.mjs                   # 首が回りすぎないかの検査（playwright が必要）
+node test/feet.mjs                   # 坂道で足が地面に合っているかの検査
 ```
 
 生成は次の順に進みます。前の工程が決まるまで、次の工程には進みません。

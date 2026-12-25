@@ -63,7 +63,7 @@ async function go(id, instant) {
   foot.material.color.set(W.step === 'snow' ? '#7f92cf' : '#a9845a'); clearSteps();
   P.pos.set(W.spawn[0], 0, W.spawn[1]); P.pos.y = W.height(P.pos.x, P.pos.z); P.yaw = W.spawn[2]; P.vel.set(0, 0, 0); P.vy = 0; P.air = false; P.prep = 0;
   C.yaw = C.tYaw = P.yaw + (id === 'studio' ? 0 : .32); C.tPitch = C.pitch = .08; C.tDist = C.dist = innerWidth < innerHeight ? 3.9 : 3.3; C.h = 1.05;
-  if (ch) { place(); ch.springs.wind.set(...W.wind); ch.reset(); }
+  if (ch) { ch.ground = W; ch.lookSnap = true; place(); ch.springs.wind.set(...W.wind); ch.reset(); }
   document.body.dataset.map = W.id; $('#mapname').innerHTML = `<b>${m.icon}</b>${m.label}`; document.querySelectorAll('.map').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === W.id));
   store.set('map', W.id); applyTier(); $('#say').classList.remove('on'); busy = false; $('#fade').classList.remove('on'); toast(W.hint); clearTimeout(go.t); go.t = setTimeout(() => say(HELLO[W.id], 4.2), 3300);
 }
@@ -157,7 +157,7 @@ function photo() {
 function place() { ch.root.position.copy(P.pos); ch.root.rotation.y = P.yaw; ch.root.updateMatrixWorld(true); }
 function move(dt) {
   let x = (key.r || 0) - (key.l || 0) + stick.x, z = (key.u || 0) - (key.d || 0) - stick.y; const mag = Math.min(1, Math.hypot(x, z));
-  const go = mag > .12, run = (key.run || runLock || (stick.id !== null && mag > .96 && runLock)), max = run ? 3.5 : 1.42, sp = go ? (P.prep > 0 && !run ? .35 : 1) * max * (stick.id !== null ? sstep(mag, .1, .85) : 1) : 0;
+  const go = mag > .12, run = (key.run || runLock || (stick.id !== null && mag > .96 && runLock)), max = run ? 3.5 : 1.42, sp = go ? (P.prep > 0 && !run ? .35 : 1) * max * ch.feet.pace * (stick.id !== null ? sstep(mag, .1, .85) : 1) : 0;
   if (go && ch.emote) { ch.stop(.18); marks(); }
   const a = Math.atan2(x, z), dir = C.yaw + Math.PI - a;                                  // カメラから見た奥が前
   const tx = go ? Math.sin(dir) * sp : 0, tz = go ? Math.cos(dir) * sp : 0, k = P.air ? 1.6 : go ? 9 : 12; P.vel.x = damp(P.vel.x, tx, k, dt); P.vel.z = damp(P.vel.z, tz, k, dt);
@@ -168,7 +168,7 @@ function move(dt) {
   const real = dt > 0 ? Math.hypot(nx - P.pos.x, nz - P.pos.z) / dt : 0; P.pos.x = nx; P.pos.z = nz; const g = W.height(nx, nz);
   if (jumpQ && !P.air && !(P.prep > 0)) { const v = Math.hypot(P.vel.x, P.vel.z); P.prep = v > 1.8 ? .10 : .30; if (ch.emote) ch.stop(.1); ch.play('Jump', .08); ch.act.Jump.time = .30 - P.prep; } jumpQ = false;     // しゃがんで伸び上がってから離れる
   if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = 2.9; } }
-  if (P.air) { P.vy -= 9.8 * dt; P.pos.y += P.vy * dt; if (P.vy < 0 && P.pos.y <= g) { P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .08); else ch.stop(.16); } } else P.pos.y = damp(P.pos.y, g, 24, dt);
+  if (P.air) { P.vy -= 9.8 * dt; P.pos.y += P.vy * dt; if (P.vy < 0 && P.pos.y <= g) { P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .08); else ch.stop(.16); } } else P.pos.y = g;
   if (!P.air && ch.cur === 'Land' && Math.hypot(P.vel.x, P.vel.z) > .8) ch.stop(.12);
   ch.setSpeed(P.air ? 0 : damp(ch.speed || 0, Math.min(real, Math.hypot(P.vel.x, P.vel.z)), 18, dt));     // 壁に当たって進めないときは足踏みしない
 }
@@ -195,7 +195,7 @@ function frame(dt, still) {
   if (dt > 0) ch.update(dt); stamp();
   W.uT.value = T; W.uP.value.copy(P.pos); W.uPx.value = renderer.domElement.height / 900; for (const f of W.tick) f(T);
   sun.target.position.copy(P.pos); sun.position.copy(P.pos).addScaledVector(tmp.copy(W.sunDir).normalize(), 28);
-  const gy = W.height(P.pos.x, P.pos.z); blob.position.set(P.pos.x, gy + .02, P.pos.z); blob.material.uniforms.k.value = (sun.castShadow ? .75 : 1.25) * (1 - sstep(P.pos.y - gy, 0, .9) * .6);
+  const gy = W.height(P.pos.x, P.pos.z); blob.position.set(P.pos.x, gy, P.pos.z).addScaledVector(ch.feet.n, .02); blob.quaternion.setFromUnitVectors(tmp.set(0, 1, 0), ch.feet.n); blob.material.uniforms.k.value = (sun.castShadow ? .75 : 1.25) * (1 - sstep(P.pos.y - gy, 0, .9) * .6);
   spark.obj.position.copy(P.pos); spark.update(calm ? T * .2 : T, S.sparkle ? S.shojo * (W.night ? 1 : .8) : 0, renderer.domElement.height / 900);
   post.render(scene, cam, S.shojo, W.night);
   bubble(dt);
@@ -214,6 +214,12 @@ function loop(t) {
 }
 
 // ---------------------------------------------------------------- 開始
+// 新しい版が出ていたら 1 回だけ読み直す（ブラウザに残った古いファイルで動き続けないように）
+fetch('version.json', { cache: 'no-store' }).then((r) => r.json()).then(({ mark }) => {
+  if (!mark || mark === __MARK__ || sessionStorage.getItem('akane.mark') === mark) return;
+  sessionStorage.setItem('akane.mark', mark); const u = new URL(location.href); u.searchParams.set('v', mark); location.replace(u);
+}).catch(() => {});
+$('#ver').textContent = `版 ${__VERSION__}（${__MARK__}）`;
 (async () => {
   try {
     ch = await loadCharacter('model/', (k) => { $('#bar').style.width = Math.min(100, k * 100) + '%'; });

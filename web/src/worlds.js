@@ -95,6 +95,7 @@ function sway(mat, W, amt) {
 }
 
 // ---- 地面
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
 function ground(W, { size = 320, seg = 190, colors, path, pathColor, mat }) {
   const g = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-PI / 2), p = g.attributes.position, col = new Float32Array(p.count * 3);
   const [a, b, c2] = colors.map((c) => new THREE.Color(c)), pc = new THREE.Color(pathColor || colors[0]), c = new THREE.Color();
@@ -107,6 +108,12 @@ function ground(W, { size = 320, seg = 190, colors, path, pathColor, mat }) {
     col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  // 足裏を置く高さ。描いている面は三角形なので、式の値ではなくその面の上の高さを返す
+  const q = size / 2, at = (i) => { const u = i / seg * 2 - 1; return Math.sign(u) * q * Math.pow(Math.abs(u), 1.6); }, cell = (v) => clamp01((Math.sign(v) * Math.pow(Math.abs(v) / q, 1 / 1.6) + 1) / 2) * seg;
+  W.sole = (x, z) => {
+    const i = Math.min(cell(x) | 0, seg - 1), j = Math.min(cell(z) | 0, seg - 1), x0 = at(i), x1 = at(i + 1), z0 = at(j), z1 = at(j + 1), s = (x - x0) / (x1 - x0), t = (z - z0) / (z1 - z0), H = W.height;
+    const b = H(x0, z1), d = H(x1, z0); if (s + t <= 1) { const a = H(x0, z0); return a + s * (d - a) + t * (b - a); } const c = H(x1, z1); return c + (1 - s) * (b - c) + (1 - t) * (d - c);
+  };
   const m = new THREE.Mesh(g, mat || toon()); m.receiveShadow = true; W.group.add(m); return m;
 }
 
@@ -225,7 +232,7 @@ function drift(W, { n, size, color, color2, fall, box = 14, shape = 'soft', glow
 
 function base(name, label, o) {
   const W = { id: name, label, group: new THREE.Group(), solid: [], fx: [], tick: [], uT: { value: 0 }, uP: { value: new THREE.Vector3() }, uPx: { value: 1 }, uSun: { value: new THREE.Color(1, 1, 1) }, bound: 88, spawn: [0, 0, 0], night: 0, wind: [.8, 0, .25], step: 'none', ...o };
-  W.h = both(o.hexpr); W.height = W.h.js;
+  W.h = both(o.hexpr); W.height = W.sole = W.h.js;
   return W;
 }
 const lights = (W, sunCol, sunI, skyCol, gndCol, hemiI) => { W.light = { sunCol, sunI, skyCol, gndCol, hemiI }; };
@@ -333,7 +340,8 @@ function night(q) {
   for (let i = 0; i < 34; i++) { const s = rnd() < .5 ? -1 : 1; t.push([s * rr(11, 42), rr(-48, 40), rr(.9, 1.6)]); }
   plant(W, kinds, t, tex, '#5a3350');
   const k = new Kit(), glow = new Kit(), Y = W.height;
-  for (let i = 0; i < 64; i++) for (const x of [-1.15, 0, 1.15]) k.box(['#c6bac6', '#b3a7b8', '#bcb0bf'][(rnd() * 3) | 0], 1.1, .08, .98, x, .0 + rr(0, .012), 28 - i * 1.04);
+  for (let i = 0; i < 64; i++) for (const x of [-1.15, 0, 1.15]) k.box(['#c6bac6', '#b3a7b8', '#bcb0bf'][(rnd() * 3) | 0], 1.1, .08, .98, x, -.034 + rr(0, .008), 28 - i * 1.04);
+  { const g = W.sole; W.sole = (x, z) => g(x, z) + (Math.abs(x) < 1.72 && z < 28.5 && z > -38 ? .010 : 0); }                 // 石畳の厚み
   const torii = (z, s) => { for (const x of [-1, 1]) { k.cyl('#e0523f', .22 * s, .18 * s, 4.6 * s, x * 2.35 * s, 2.3 * s, z, { rz: x * .035 }, 12).cyl('#3a3040', .28 * s, .26 * s, .5 * s, x * 2.42 * s, .2 * s, z, {}, 12); W.solid.push([x * 2.4 * s, z, .3 * s]); }
     k.box('#e0523f', 5.6 * s, .28 * s, .26 * s, 0, 3.72 * s, z).box('#e0523f', 6.5 * s, .30 * s, .36 * s, 0, 4.62 * s, z).box('#352a3c', 7.0 * s, .16 * s, .5 * s, 0, 4.85 * s, z).box('#352a3c', .5 * s, .72 * s, .12 * s, 0, 4.17 * s, z); };
   torii(6, 1); torii(-9, 1); torii(-24, 1.05);
