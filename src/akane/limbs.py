@@ -94,7 +94,7 @@ def arm_mesh():
     M = np.stack([A_, B_, C_])
     ax = arm_axis(200)
     L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ax, axis=0), axis=1))]); L /= L[-1]
-    ts = np.concatenate([np.linspace(.10, .46, 12), np.linspace(.49, .66, 8), np.linspace(.70, .985, 9)])
+    ts = np.concatenate([np.linspace(.195, .46, 10), np.linspace(.49, .66, 8), np.linspace(.70, .985, 9)])
     T = unit(np.gradient(ax, axis=0))
     # 断面の角度: 甲側 12 分割, 親指側 2, 手のひら 12, 小指側 2
     dors = [(lerp(-1, 1, k / 12), 1) for k in range(13)]          # b: 小指側 → 親指側
@@ -191,7 +191,18 @@ def arm_mesh():
     F = [f if s > 0 else f[::-1] for f, s in zip(F, (n_ * g).sum(1))]
     # 使わない頂点を除去
     remap = np.cumsum(used) - 1
-    V = V[used]; F = [tuple(remap[i] for i in f) for f in F]
+    V = V[used]; F = [tuple(int(remap[i]) for i in f) for f in F]
+    # 指の輪郭が角張らないよう 1 段細分して、面へ戻す
+    V, F = subdivide(V, F)
+    cnt = {}
+    for f in F:
+        for i in range(4):
+            k = tuple(sorted((f[i], f[(i + 1) % 4]))); cnt[k] = cnt.get(k, 0) + 1
+    edge = np.zeros(len(V), bool)
+    for k, c in cnt.items():
+        if c == 1:
+            edge[list(k)] = True
+    V = relax(V, F, hand_sdf, edge, iters=3, amount=.30)
     return V, F, tips
 
 
@@ -211,7 +222,7 @@ def nails():
         P = J[3] + d * (L * (W[..., None] - .62) * 1.0) + (s * np.sin(a)[..., None] + up * np.cos(a)[..., None]) * (r + 1.3 + .1 - .5 * W[..., None] ** 2)
         P = P.reshape(-1, 3)
         # 皮膚の少し上へ合わせる
-        P = project(lambda q: hand_sdf(q) - .45, P, 4)
+        P = project(lambda q: hand_sdf(q) - .62, P, 6)
         F = grid_faces(6, 7)
         if (vertex_normals(P, F) * up).sum() < 0:
             F = [f[::-1] for f in F]
@@ -230,7 +241,7 @@ def arms():
     for k, J in JOINTS.items():
         for i, a in ((0, .55), (1, .55), (2, .4), (3, .8)):
             red = np.maximum(red, a * np.exp(-(np.linalg.norm(V - J[i], axis=1) / 11) ** 2) * (1 if i else (q[:, 2] > 0)))
-    red = np.maximum(red, .55 * np.exp(-(np.linalg.norm(V - (ELBOW + [4, 30, 0]), axis=1) / 26) ** 2))
+    red = np.maximum(red, .22 * np.exp(-(np.linalg.norm(V - (ELBOW + [4, 30, 0]), axis=1) / 26) ** 2))
     col = lerp(np.ones(3), np.array([1.0, .80, .76]), red[:, None])
     col = col * lerp(1, srgb("#e6b9ac"), smoothstep(1192, 1232, V[:, 2])[:, None] * .85)      # 袖の影
     for sg, tg in ((1, "L"), (-1, "R")):

@@ -436,7 +436,17 @@ class Face:
         pit = -3.4 * np.exp(-(a / 8) ** 2 - ((z - 1357) / 7) ** 2) * smoothstep(10, -5, y)
         stern = 1.8 * np.exp(-((a - (12 + (z - 1360) * .42)) / 5) ** 2) * smoothstep(1360, 1372, z) * smoothstep(1445, 1420, z) * smoothstep(5, -8, y)
         N[..., 1] -= clav + pit + stern
-        return N
+        # シャツに隠れる部分は、必ずシャツの 6 mm 以上内側へ収める
+        from .body import shirt_sdf
+        from .sdf import grad
+        ang = np.radians(self.th0)
+        line = np.where(np.cos(ang) > 0, 1394 - 29 * np.abs(np.cos(ang)) ** 1.25, 1394 + 4 * np.abs(np.cos(ang)))
+        S = N.reshape(-1, 3); zl = np.tile(line, len(N))
+        for _ in range(8):
+            d = shirt_sdf(S) + 6
+            m = smoothstep(2, -8, S[:, 2] - zl) * np.maximum(d, 0)
+            S = S - grad(shirt_sdf, S) * m[:, None] * .8
+        return S.reshape(N.shape)
 
     # ----------------------------------------------------- UV
     @staticmethod

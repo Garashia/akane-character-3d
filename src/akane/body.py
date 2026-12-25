@@ -298,6 +298,13 @@ def shirt_mesh():
         fw = [f[::-1] for f in fw]
     uvr = np.stack([np.tile(np.linspace(0, 1, k), q), np.repeat(np.linspace(.7165, .7215, q), k)], 1)
     m.add(W.reshape(-1, 3) * MM, fw, uv=uvr, color=np.vstack(cc), tag="collar")
+    # ウェイト用: 頂点ごとの袖の段（身頃は -1）と側
+    m.srow = np.full(len(m.V), -1.0); m.sside = np.zeros(len(m.V))
+    for sg in (1, -1):
+        for k, r in enumerate(S.sleeve[sg]):
+            m.srow[r] = k; m.sside[r] = sg
+        a, b = m.tag[f"cuff{sg}"]
+        m.srow[a:b] = S.NS; m.sside[a:b] = sg
     return m, maps
 
 

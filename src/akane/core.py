@@ -135,6 +135,24 @@ def grid_faces(nr, nc, wrap=False, mask=None, offset=0, flip=False):
     return F
 
 
+def subdivide(V, F):
+    """すべての面を中点で 4 角形へ割る（線形）。戻り値は (V, F)"""
+    V = np.asarray(V, float)
+    e, out, new = {}, [], []
+    n = len(V)
+    def mid(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in e:
+            e[k] = n + len(new); new.append((V[a] + V[b]) / 2)
+        return e[k]
+    for f in F:
+        c = n + len(new); new.append(V[list(f)].mean(0))
+        m = [mid(f[i], f[(i + 1) % len(f)]) for i in range(len(f))]
+        for i in range(len(f)):
+            out.append((f[i], m[i], c, m[i - 1]))
+    return np.vstack([V, np.array(new)]), out
+
+
 def vertex_normals(V, F):
     V = np.asarray(V)
     N = np.zeros_like(V)

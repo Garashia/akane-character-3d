@@ -3,7 +3,7 @@ import numpy as np
 from .core import *
 from .sdf import *
 from .paint import *
-from .body import position_map, project_plane, orient_parts, _fold
+from .body import position_map, project_plane, orient_parts, _fold, torso_sdf
 
 # 脚の断面 (z, 中心x, 半幅, 前y, 後y) — 正面図と側面図の行から
 LEG = np.array([
@@ -44,7 +44,9 @@ def jeans_sdf(p):
     cut = CROTCH + 14 * np.clip(np.abs(p[:, 1]) / 90, 0, 1) - z        # 股より下は脚だけ
     hip = np.maximum(hip, cut)
     legs = leg_sdf(p)
-    return smin(hip, legs, 16)
+    d = smin(hip, legs, lerp(16, 3, smoothstep(70, 125, np.abs(p[:, 0]))))
+    # シャツの裾より上は、必ずシャツの内側へ収める
+    return np.maximum(d, torso_sdf(p, bust=False) + 7 - 60 * smoothstep(957, 938, z))
 
 
 JEAN_FOLDS = []
@@ -176,7 +178,7 @@ def paint_jeans(maps, out, nout, size=1536):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]
     ax = np.abs(x)
     h = jeans_height(P)
-    c = Canvas(size, size, "#49506b")
+    c = Canvas(size, size, "#454b63")
     r = np.random.default_rng(5)
     # デニムの縦糸のむら
     from scipy.ndimage import gaussian_filter
@@ -185,13 +187,13 @@ def paint_jeans(maps, out, nout, size=1536):
     twill = np.sin((np.arange(size)[None] + np.arange(size)[:, None]) * 1.9)
     c.a += (slub * .012 + slub2 * .008 + twill * .006)[..., None] * [1, 1, 1.05]
     cx = _l[0](z); cy = (_l[2](z) + _l[3](z)) / 2
-    leg = (z < 880)
+    leg = smoothstep(906, 846, z)                                      # 腰と脚の境目に段差を出さない
     phi = np.arctan2(ax - cx, -(y - cy))                              # 0 = 前, +90 = 外側
     # 太ももと膝の色落ち
     fr = smoothstep(.1, .9, np.cos(phi)) * leg
-    c.mix("#6b7390", .46 * fr * blob(z, z * 0, 745, 0, 130, 1))
-    c.mix("#66708c", .30 * fr * blob(z, z * 0, 470, 0, 90, 1))
-    c.mix("#5f6884", .34 * smoothstep(-.1, -.8, np.cos(phi)) * leg * blob(z, z * 0, 760, 0, 90, 1))
+    c.mix("#626a86", .34 * fr * blob(z, z * 0, 745, 0, 130, 1))
+    c.mix("#5e6682", .24 * fr * blob(z, z * 0, 470, 0, 90, 1))
+    c.mix("#59617c", .24 * smoothstep(-.1, -.8, np.cos(phi)) * leg * blob(z, z * 0, 760, 0, 90, 1))
     c.mix("#2c3046", .55 * smoothstep(.80, 1.0, np.abs(np.sin(phi))) * leg)
     c.mix("#2a2e44", .45 * smoothstep(40, 6, ax) * blob(z, z * 0, 868, 0, 46, 1))
     c.mix("#2b2f45", .35 * smoothstep(220, 130, z))
@@ -276,9 +278,14 @@ def shoe_mesh(side):
         Z = SOLE_H - 6 + (h - SOLE_H + 6) * np.abs(z) ** ex
         # 側面は底から少し立ち上がってから甲へ入る
         # 履き口: 足首の楕円の内側を沈める
-        r = np.hypot(X / 31, (y - 44) / 42)
-        Z = Z - 40 * smoothstep(1.0, .62, r) * (z > .35)
+        r = np.hypot(X / 28, (y - 44) / 36)
+        Z = Z - 40 * smoothstep(1.0, .66, r) * (z > .35)
         G.append(np.stack([cx + X, np.full_like(X, y), Z], 1))
+    # かかととつま先を閉じる
+    def cap(row, dy):
+        q = row.mean(0) + (row - row.mean(0)) * [.04, 1, 1]
+        return q + [0, dy, 0]
+    G = [cap(G[0], 1.6)] + G + [cap(G[-1], -1.6)]
     G = np.array(G)
     nr, nc = G.shape[:2]
     F = grid_faces(nr, nc)
@@ -329,20 +336,19 @@ def shoe_mesh(side):
             y2 = y + 13.5 if i < 4 else y + 6
             pts = [surf(-1.5 + sg * lerp(-w, w, t), lerp(y, y2, t), 2.0 + 2.2 * np.sin(np.pi * t) + (1.0 if sg > 0 else 0)) for t in np.linspace(0, 1, 9)]
             VV, FF, uu = tube(np.array(pts), np.tile([2.6, 1.2], (9, 1)), 6)
-            m.add(VV, FF, uv=np.tile([[.8, .3]], (len(VV), 1)), color=np.tile([.97, .95, .96], (len(VV), 1)), tag=f"lace{i}{sg}")
+            m.add(VV, FF, uv=np.tile([[.8, .9]], (len(VV), 1)), color=np.tile([1.04, 1.02, 1.03], (len(VV), 1)), tag=f"lace{i}{sg}")
     top = surf(-1.5, 5, 5.0)
     for sg in (1, -1):                                                 # 蝶結び
         loop = spline(np.array([top, top + [sg * 9, -3, 4], top + [sg * 21, -8, -3], top + [sg * 23, -15, -12], top + [sg * 12, -10, -5], top + [sg * 2, -2, 1]]), 18)
         VV, FF, uu = tube(loop, np.tile([2.2, 1.1], (18, 1)), 6)
-        m.add(VV, FF, uv=np.tile([[.8, .3]], (len(VV), 1)), color=np.tile([.97, .95, .96], (len(VV), 1)))
+        m.add(VV, FF, uv=np.tile([[.8, .9]], (len(VV), 1)), color=np.tile([1.04, 1.02, 1.03], (len(VV), 1)))
         tail = spline(np.array([top, top + [sg * 7, -8, 0], top + [sg * 15, -20, -11], top + [sg * 17, -31, -21]]), 12)
         VV, FF, uu = tube(tail, np.tile([2.0, 1.1], (12, 1)), 6)
-        m.add(VV, FF, uv=np.tile([[.8, .3]], (len(VV), 1)), color=np.tile([.95, .93, .94], (len(VV), 1)))
+        m.add(VV, FF, uv=np.tile([[.8, .9]], (len(VV), 1)), color=np.tile([1.02, 1.0, 1.01], (len(VV), 1)))
     # 履き口のパッド
     a = np.linspace(0, 2 * np.pi, 28, endpoint=False)
-    y = 44 + 40 * np.cos(a); x = 29.5 * np.sin(a)
-    zt = np.array([float(_s[2](q)) for q in y]) + np.where(np.cos(a) < -.6, 3, 1)
-    ring = np.stack([x, y, zt - 3 * np.abs(np.sin(a)) ** 2], 1)
+    y = 44 + 37 * np.cos(a); x = 28.5 * np.sin(a)
+    ring = np.array([surf(p, q, 1.5) for p, q in zip(x, y)])                # 履き口の縁に沿わせる
     T, S_, N_ = frames(np.vstack([ring[-1:], ring, ring[:1]]), np.array([0, 0, 1.0]) * np.ones((30, 1)))
     b = np.linspace(0, 2 * np.pi, 8, endpoint=False)
     R = (ring[:, None] + S_[1:-1, None] * (np.cos(b)[None, :, None] * 4.0) + N_[1:-1, None] * (np.sin(b)[None, :, None] * 4.6))
@@ -351,7 +357,7 @@ def shoe_mesh(side):
     N2 = vertex_normals(VV, FF)
     if ((VV - np.repeat(ring, 8, 0)) * N2).sum() < 0:
         FF = [f[::-1] for f in FF]
-    m.add(VV, FF, uv=np.tile([[.8, .3]], (len(VV), 1)), color=np.tile([.93, .90, .91], (len(VV), 1)), tag="collar")
+    m.add(VV, FF, uv=np.tile([[.8, .9]], (len(VV), 1)), color=np.tile([1.0, .98, .99], (len(VV), 1)), tag="collar")
     # 舌革
     ty = np.linspace(-14, 13, 6); tx = np.linspace(-1, 1, 7)
     X, Y = np.meshgrid(tx, ty)
@@ -362,7 +368,7 @@ def shoe_mesh(side):
     nn_ = vertex_normals(VV, FF)
     if nn_[:, 2].mean() < 0:
         FF = [f[::-1] for f in FF]
-    m.add(np.vstack([VV, back]), FF + [tuple(i + 42 for i in f[::-1]) for f in FF], uv=np.tile([[.8, .3]], (84, 1)), color=np.tile([.95, .92, .93], (84, 1)), tag="tongue")
+    m.add(np.vstack([VV, back]), FF + [tuple(i + 42 for i in f[::-1]) for f in FF], uv=np.tile([[.8, .9]], (84, 1)), color=np.tile([1.0, .98, .99], (84, 1)), tag="tongue")
     # 足の向き: つま先をわずかに外へ
     V = m.V @ rot("z", 4.0).T
     V[:, 0] = V[:, 0] * side + FOOT_X * side
@@ -405,7 +411,7 @@ def paint_shoe(out, s=768):
     c.mix("#e2d9dc", .5 * up * smoothstep(0, 1.6, y - toe) * smoothstep(3.2, 1.0, y - toe))
     stay = np.interp(y, [14, 17, 25, 27.6], [.17, .155, .15, .0])
     c.mix(line, .85 * up * ln(mid - stay, .0045) * (y > 14) * (y < 27.6))
-    c.mix("#ddd3d7", .6 * up * (mid < stay) * (y > 15) * (y < 27.2))
+    c.mix("#eae2e6", .6 * up * (mid < stay) * (y > 15) * (y < 27.2))
     heel = 6.6 + 5 * (mid * 2) ** 2
     c.mix(line, .85 * up * ln((y - heel) / 40, .0035) * (mid > .1))
     for sg in (-1, 1):

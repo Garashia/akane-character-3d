@@ -53,3 +53,32 @@ def hair_objects(face, coll, tex, paint=True):
         B.add_uv2(o, np.stack([m.attr["hl"], m.attr["t"]], 1) if hasattr(m, "attr") else np.zeros((len(m.V), 2)))
         obs[m.name if hasattr(m, "name") else o.name] = o
     return (cap, hair, fly), obs
+
+
+def body_objects(coll, tex, paint=True, size=1536):
+    """T シャツ・ジーンズ・靴・腕・イヤリング"""
+    from . import body, lower, limbs
+    t = lambda n: os.path.join(tex, n)
+    lc, ls = B.line_material("AK_LineCloth", "#5d4a55"), B.line_material("AK_LineSkin", "#7a3a34")
+    shirt, sm = body.shirt_mesh()
+    jeans, jm, _ = lower.jeans_mesh()
+    shoes, ankles = lower.shoes()
+    if paint:
+        body.paint_shirt(sm, t("shirt.png"), t("shirt_n.png"), size)
+        lower.paint_jeans(jm, t("jeans.png"), t("jeans_n.png"), size)
+        lower.paint_shoe(t("shoe.png"))
+    skin = B.material("AK_SkinBody", color=FP.skin, shade=FP.skin_shade, thr=-.10, soft=.30, rim=.05)
+    arms, ear = limbs.arms(), limbs.earrings()
+    P = [
+        (shirt, B.material("AK_Shirt", tex=t("shirt.png"), normal=t("shirt_n.png"), color="#f6f1f2", shade="#c9bcc8", thr=.16, soft=.50, rim=0, nstr=.8), .9, lc),
+        (jeans, B.material("AK_Denim", tex=t("jeans.png"), normal=t("jeans_n.png"), color="#454b63", shade="#242839", thr=.02, soft=.45, rim=.05, nstr=.9), 1.0, B.line_material("AK_LineDenim", "#171a2a")),
+        (shoes, B.material("AK_Shoe", tex=t("shoe.png"), color="#f4f0f0", shade="#c2b6bf", thr=.10, soft=.35, rim=0), .9, lc),
+        (ankles, skin, .8, ls),
+        (arms, [skin, B.material("AK_Nail", color="#ffffff", shade="#e8b8b0", spec=.5)], .8, ls),
+        (ear, [B.material("AK_Silver", color="#ffffff", shade="#6d7080", thr=.2, soft=.3, spec=.9), B.material("AK_Gem", color="#ffffff", shade="#8d9ab8", thr=.1, soft=.4, spec=1.0, rim=.3)], .4, B.line_material("AK_LineMetal", "#3a3a48")),
+    ]
+    obs, parts = {}, {}
+    for m, mat, w, ln in P:
+        obs[m.name] = B.to_object(m, mat, coll, smooth=m is not ear, outline=w * MM, line=ln)
+        parts[m.name] = m
+    return parts, obs
