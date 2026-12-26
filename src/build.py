@@ -273,8 +273,9 @@ def main():
         for k, v in chk["motion"].items():
             print(k, {c: x for c, x in v.items() if x[0] > 2})
         if o.only != "check":
-            save(path("model", "Akane.blend"), pack=True)
+            save(path(".cache", "base.blend"), pack=True)
             export(*g)
+            subprocess.run([sys.executable, path("src", "wear.py")], check=True); subprocess.run([sys.executable, path("src", "closet.py")], check=True)      # 服を作り、組み込んで model/Akane.blend を保存する
             if not o.only is None:
                 report(chk, iou=False); chk = None
     if o.only in (None, "render"):

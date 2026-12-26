@@ -146,7 +146,7 @@ class Sim:
 
     def __init__(self, info=None):
         i = info or {}
-        self.stiff = np.asarray(i.get("stiff", [.60, .22, .10, .06, .05])); self.damp = i.get("damp", .10); self.grav = i.get("grav", 6.0); self.spread = i.get("spread", (.72, 1.22)); self.floor = i.get("floor", 0.0) + 14
+        self.stiff = np.asarray(i.get("stiff", [.60, .22, .10, .06, .05])); self.damp = i.get("damp", .10); self.grav = i.get("grav", 6.0); self.spread = i.get("spread", (.72, 1.22)); self.floor = np.asarray(i.get("floor", 0.0), float).reshape(-1, 1) + 14          # 地面の高さ mm（動きごとに違ってよい）
         self.m = np.asarray(i.get("margin", np.full((CH, SEG), 12.0))); self.p = None; self.fold = {}
         self.len = np.linalg.norm(np.diff(NODES, axis=1), axis=2); self.side = np.linalg.norm(np.roll(NODES, -1, 0) - NODES, axis=2)
 
@@ -181,7 +181,7 @@ class Sim:
         d = np.diff(G, axis=2); L = np.linalg.norm(d, axis=3); a = np.concatenate([np.zeros((*L.shape[:2], 1)), np.cumsum(L, 2)], 2); u = d / np.maximum(L, 1e-6)[..., None]; s = np.cumsum(self.len, 1); O = G.copy(); n, c = np.ogrid[:len(G), :CH]
         for k in range(SEG):
             i = np.minimum((a[:, :, 1:] < s[:, k, None]).sum(2), SEG - 1); O[:, :, k + 1] = G[n, c, i] + u[n, c, i] * (s[:, k] - a[n, c, i])[..., None]
-        O[:, :, 1:, 2] = np.maximum(O[:, :, 1:, 2], self.floor); return O
+        O[:, :, 1:, 2] = np.maximum(O[:, :, 1:, 2], self.floor[..., None]); return O
 
     def step(self, M, dt, wind=(0, 0, 0)):
         """dt は秒（動きごとに違ってよい）"""
@@ -288,3 +288,8 @@ class Dress:
         for i in range(n1):
             self.step([ps[i] if i < len(ps) else spare(ps[-1]) for ps, _, _ in jobs], dt)
         return [ps for ps, _, _ in jobs]
+
+
+def ground(clips, lift):
+    """動きごとの、体の原点から見た地面の高さ mm。履き物の厚みの分だけ下にあるが、座る動きでは腰が地面に着くので 0"""
+    return [0.0 if c in ("Sit", "Seiza") else -lift for c in clips]
