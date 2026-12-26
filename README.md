@@ -66,6 +66,7 @@ cd web && npm ci && node build.mjs   # docs/ へ公開用ファイルを書き�
 node test/neck.mjs                   # 首が回りすぎないかの検査（playwright が必要）
 node test/feet.mjs                   # 坂道で足が地面に合っているかの検査
 node test/wear.mjs                   # 全部の服と動きの検査
+node test/hair.mjs                   # 揺れた髪が顔に埋まらないかの検査
 node test/cheek.mjs                  # 頬に影がまだらに乗らないかの検査
 node test/thumbs.mjs                 # 着せ替えの一覧に出す絵（撮ったあとにもう一度 build.mjs）
 ```

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Feet } from './feet.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { toonMaterial, outlineMaterial } from './toon.js';
+import { toonMaterial, outlineMaterial, head, setHead } from './toon.js';
 import { Wardrobe } from './wear.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
@@ -61,13 +61,17 @@ export class Character {
       if (o.morphTargetDictionary) this.morphs.push(o);
       const ol = info.outlines[part];
       if (ol && n !== 'AK_LidWall' && n !== 'AK_Mouth') {
-        const m = new THREE.SkinnedMesh(o.geometry, lines[part] ||= outlineMaterial(ol));
+        const m = new THREE.SkinnedMesh(o.geometry, lines[part] ||= outlineMaterial(ol, false, /Hair/.test(part)));
         m.bind(o.skeleton, o.bindMatrix); m.frustumCulled = false; m.name = 'line_' + part;
         if (o.morphTargetInfluences) { m.morphTargetInfluences = o.morphTargetInfluences; m.morphTargetDictionary = o.morphTargetDictionary; }
         o.parent.add(m); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
         this.outlines.push(m);
       }
     }
+    // 揺れた髪が顔に埋まらないように、描く直前の頭の位置を髪の材質へ渡す
+    setHead(info.head);
+    const hs = list[0].skeleton, hi = hs.bones.findIndex((b) => b.name === 'Head'), put = () => { head.uHead.value.multiplyMatrices(hs.bones[hi].matrixWorld, hs.boneInverses[hi]); head.uHeadInv.value.copy(head.uHead.value).invert(); };
+    for (const o of [...list, ...this.outlines]) if (o.material.defines.IS_HAIR) o.onBeforeRender = put;
     // 動き
     this.mixer = new THREE.AnimationMixer(this.model);
     this.act = {};

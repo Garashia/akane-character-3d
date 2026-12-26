@@ -2,6 +2,7 @@
 import numpy as np
 from .core import *
 from .head import *
+from .head import C as HC
 from .paint import *
 from . import ear
 
@@ -549,6 +550,15 @@ def texels(face, s):
     return P, ns, th
 
 
+def head_radius(face, nu=240, nv=180):
+    """頭の中心から見た、方向ごとの表面までの距離 (mm)。揺れた髪が顔に埋まらないように、ブラウザが使う表。行は真下から真上、列は左右 -180..180 度"""
+    from scipy.interpolate import griddata
+    P = face.sk.surf(*np.meshgrid(np.linspace(-180, 180, 361), np.linspace(-90, 90, 361))).reshape(-1, 3); d = P - HC; r = np.linalg.norm(d, axis=1); th, ph = face.sk.ang(d)
+    T = np.concatenate([th - 360, th, th + 360]); k = np.abs(T) < 200; Q = np.stack([T, np.tile(ph, 3)], 1)[k]; r = np.tile(r, 3)[k]
+    g = np.meshgrid((np.arange(nu) + .5) / nu * 360 - 180, (np.arange(nv) + .5) / nv * 180 - 90); a = griddata(Q, r, tuple(g), "linear")
+    return np.where(np.isnan(a), griddata(Q, r, tuple(g), "nearest"), a)
+
+
 def facing_up(P):
     """面の向きの上下成分。下を向いた面で -1"""
     N_ = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N_ /= np.linalg.norm(N_, axis=-1, keepdims=True) + 1e-9
@@ -603,8 +613,11 @@ def paint_face(face, out, size=2048):
     c.mix("#ffffff", .22 * blob(x, z, 2.0, 1532, 2.2, 11) * front)
     c.mix("#8a4038", .85 * nl * stroke(x, z, [(-1.5, 1516.2), (-1.4, 1512.0), (-1.1, 1507.8)], [.20, 1.0, .35], .36) * front)
     for sd in (1, -1):
-        c.mix("#8a4038", .55 * nl * stroke(x * sd, z, [(2.9, 1510.0), (4.0, 1510.7), (5.8, 1509.5)], [.5, 1.25, .15], .36) * front)
-    # 鼻の穴: 下を向いた面に描くので、正面では細く、見上げると開いて見える
+        c.mix("#8a4038", .55 * nl * FP.nostril * stroke(x * sd, z, [(2.9, 1510.0), (4.0, 1510.7), (5.8, 1509.5)], [.5, 1.25, .15], .36) * front)
+    # 鼻の下のやわらかい影。鼻先の裏を向いた面だけに置き、穴を描かなくても鼻の高さが分かるようにする
+    under = smoothstep(.05, -.45, facing_up(P)) * smoothstep(1514.0, 1509.5, z) * smoothstep(1503.0, 1507.0, z) * smoothstep(6.8, 2.2, ax) * front
+    c.mix("#e39d92", .62 * FP.nose_under * under)
+    # 鼻の穴（ふだんは描かない）: 下を向いた面に描くので、正面では細く、見上げると開いて見える
     for sd in (1, -1):
         q = face.sk.on_face(np.array([[4.1 * sd, 1509.4]]), 0.0)[0]
         n_ = unit(face.sk.on_face(np.array([[4.1 * sd, 1509.4]]), 1.0)[0] - q)
