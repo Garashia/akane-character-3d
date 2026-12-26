@@ -107,9 +107,10 @@ export class Character {
   doEmote(id) {
     const e = EMOTES.find((x) => x.id === id); if (!e) return;
     if (this.emote === id) { this.stop(id === 'Sit' ? 0.8 : 0.3); return; }
-    this.play(id, id === 'Sit' ? 0.8 : 0.25); this.emote = id;
+    this.play(id === 'Sit' ? this.sitting() : id, id === 'Sit' ? 0.8 : 0.25); this.emote = id;
     if (this.faceId === 'normal') { this.tmpFace = e.face; this.applyGoal(); }
   }
+  sitting() { return this.wear?.now?.h.kneel ? 'Seiza' : 'Sit'; }                         // スカートや浴衣のときは正座
   setSpeed(v) { this.speed = v; }
 
   // ---- 表情
@@ -186,7 +187,7 @@ export class Character {
     this.mixer.update(dt);
     for (const n of ['Walk', 'Run']) this.act[n].time = this.phase * i[n].sec;
     this.root.updateMatrixWorld(true);
-    this.feet.update(dt, { ground: this.ground, lie: this.cur === 'Sit' });
+    this.feet.update(dt, { ground: this.ground, lie: this.cur === 'Sit' || this.cur === 'Seiza', kneel: this.cur === 'Seiza' });
     this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
   }
   reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.wear?.reset(); }

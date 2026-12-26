@@ -116,7 +116,7 @@ def slim(P, sk):
 
 def tuck(o, src, P, part, sk):
     """体の頂点ごとの引っ込め量 mm。消す所は nan。src: 部品の頂点 → 素体の頂点"""
-    c = o.cover if o.cover is not None else np.full(len(P), -99.0); t = np.maximum(smoothstep(0, 12, c) * TUCK, slim(P, sk) * (np.abs(part) != 1)); return np.where(c > SEEN, np.nan, t)[src]
+    c = o.cover if o.cover is not None else np.full(len(P), -99.0); t = np.maximum(smoothstep(0, 12, c) * TUCK + smoothstep(9, SEEN, c) * 6, slim(P, sk) * (np.abs(part) != 1)); return np.where(c > SEEN, np.nan, t)[src]
 
 
 # ------------------------------------------------------------------ ブラウザ用のファイル
@@ -189,7 +189,7 @@ def build(name, b, W, parts, out):
     """1 着を組み立てて保存する。戻り値は Blender で使う部品"""
     from PIL import Image
     cx = outfits.Ctx(b, W); o = getattr(outfits, name)(cx); info = dict(o.info); sk = next((g.info for g, _ in o.parts if getattr(g, "info", None)), None); T = {}
-    p = Pack(id=o.id, label=o.label, lift=round(o.lift, 2), base=info.get("base", []), stride=info.get("stride", 1.0), tints=o.tints, skirt=sk, k=K); R = []; os.makedirs(out, exist_ok=True)
+    p = Pack(id=o.id, label=o.label, lift=round(o.lift, 2), base=info.get("base", []), stride=info.get("stride", 1.0), kneel=int(info.get("kneel", False)), tints=o.tints, skirt=sk, k=K); R = []; os.makedirs(out, exist_ok=True)
     for g, fn in o.parts:
         if g.name == "Inner":
             V = np.vstack(g.V); s = slim(V, sk); g.V = [V - vertex_normals(V, g.F) * s[:, None]]
@@ -204,7 +204,7 @@ def build(name, b, W, parts, out):
     for n, m in parts.items():
         t = tuck(o, m.src, b.V, b.part, sk); hide[n] = np.where(np.isnan(t), 255, np.round(np.nan_to_num(t) / UNIT)).astype("u1"); p.h.setdefault("tuck", {})[n] = p.put(hide[n])
     p.h["unit"] = UNIT; size = p.save(os.path.join(out, o.id + ".bin"))
-    return dict(id=o.id, label=o.label, lift=o.lift, info=info, tints=o.tints, skirt=sk, parts=R, hide=hide, tex=T, size=size, cover=o.cover)
+    return dict(id=o.id, label=o.label, lift=o.lift, kneel=bool(info.get("kneel")), info=info, tints=o.tints, skirt=sk, parts=R, hide=hide, tex=T, size=size, cover=o.cover)
 
 
 def neck_data():

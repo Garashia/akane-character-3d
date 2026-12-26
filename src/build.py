@@ -12,11 +12,11 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import bpy
-from akane import blend as B, scene, rig, anim, armature
-from akane.core import MM, path
+from akane import blend as B, scene, rig, anim, armature, wardrobe
+from akane.core import MM, path, vertex_normals
 from akane.params import P as FP, SCHEMA
 
-VERSION = "2.1"
+VERSION = "3.0"
 SHAPE = ("2.0", "2.0", "2.0", "2.1")                                                     # 各工程の形を最後に変えた版
 STAGES = ("01_head", "02_face", "03_hair", "04_body")
 ANG = (0, 45, 90, 135, 180, 225, 270, 315)
@@ -75,6 +75,10 @@ def generate(paint=True):
     # 工程 5: 骨格・ウェイト・表情・動き
     bones = rig.bones(rig.hair_chains(hm[1]))
     rig.all_weights(face, parts)
+    # 頭を、着せ替えの体とのつなぎ目で上下に分ける。下（首）は T シャツのときだけ使う
+    face.whole = parts["Akane_Head"]; old = obs["Akane_Head"]; ms = list(old.data.materials); line = ms[3] if len(ms) > 3 else None; th = old.get("outline")
+    for m in wardrobe.split_head(face.whole, face.nc, vertex_normals(face.whole.V, face.whole.F)):
+        parts[m.name] = m; obs[m.name] = B.to_object(m, ms[:3], head_c, outline=th, line=line)
     for n, o in obs.items():
         for b, w in parts[n].W.items():
             vg = o.vertex_groups.new(name=b)
@@ -234,7 +238,7 @@ def silhouettes():
 
 def check(face, parts, bones):
     import checks
-    return dict(static=checks.static(face, parts), motion=checks.run(anim.pose, parts, bones, list(anim.CLIPS), per=6), posture=checks.posture(anim.pose, bones, anim.CLIPS))
+    return dict(static=checks.static(face, dict(parts, Akane_Head=face.whole)), motion=checks.run(anim.pose, parts, bones, list(anim.CLIPS), per=6), posture=checks.posture(anim.pose, bones, anim.CLIPS))
 
 
 SLIP = dict(Walk=10, Run=60)                                                         # 足滑りの上限 mm/s

@@ -1,9 +1,11 @@
 """着せ替えの貫通検査。
 
 服 12 着 × 動き 13 種の姿勢で、布の揺れまで計算し、「見えている体」が布の外へ出ていないかを測る。
-体の頂点から外向きに光線を出し、
-  ・布に覆われているはずの所（休み姿勢で外側に布がある所）で、その布に当たらず外へ抜けたものを「突き抜け」と数える。
-深さは、布の面までの距離 mm。見えない所（外側に別の体や布がある所）は除く。
+体の頂点のうち、休み姿勢で布に覆われている所について、
+  ・外向きの光線が、布にも体にも当たらず抜ける（＝外から見えている）
+  ・内向きの光線が、覆っていたはずの布に 45 mm 以内で当たる（＝布が皮ふの下へ潜っている）
+の両方がそろったものを「突き抜け」と数え、潜った深さ mm を記録する。
+えり・そで口・すその先に肌が見えるのは、内側に布が無いので数えない。
 
     python src/fitcheck.py                 全部（4 つ同時に）
     python src/fitcheck.py yukata dress    選んだ服だけ
@@ -46,18 +48,21 @@ def run(name, step=9):
         a = T.ray_cast(Vector(q[i] - N[i] * 1.0), Vector(N[i]), 260)
         if a[0] is not None and (a[1].dot(Vector(N[i])) > -.2 or a[3] < 60):
             cov[i] = own[a[2]]
-    out = {}
-    for c in anim.CLIPS:
-        _, sec, loop, _ = anim.CLIPS[c]; n = max(FR, int(sec * 24)); ps = [anim.pose(c, k / n, BN) for k in range(n)]; D = cloth.Dress(dict(r["skirt"], floor=-r["lift"]) if r["skirt"] else None, any("Sleeve_L" in m.W for _, m in clothes(r)))
-        D.run(ps, sec / n, loop, .5); worst = (0.0, 0, None, 0); tot = 0; cnt = 0
+    TP = {j: BVHTree.FromPolygons([tuple(v) for v in V], [FS[f] for f in FI[j]]) for j in set(cov[ids]) if j >= 0}
+    for i in ids[cov[ids] >= 0]:                                 # 休み姿勢でも内側に同じ布がある所（ひもと靴底にはさまれた足の甲、わきの下）は、潜ったかどうかを判定できない
+        if TP[cov[i]].ray_cast(Vector(q[i]), Vector(-N[i]), 60)[0] is not None:
+            cov[i] = -1
+    out, jobs, names = {}, [], [c for c in anim.CLIPS if c != ("Sit" if r["kneel"] else "Seiza")]                     # スカートの服は正座、ほかは体育座り
+    for c in names:
+        _, sec, loop, _ = anim.CLIPS[c]; n = max(FR, int(sec * 24)); jobs.append(([anim.pose(c, k / n, BN) for k in range(n)], sec / n, loop))
+    cloth.Dress(dict(r["skirt"], floor=-r["lift"]) if r["skirt"] else None, any("Sleeve_L" in m.W for _, m in clothes(r))).many(jobs)
+    for c, (ps, _, _) in zip(names, jobs):
+        n = len(ps); worst = (0.0, 0, None, 0); tot = 0; cnt = 0
         for k in np.linspace(0, n - 1, FR).round().astype(int):
             q, V, FS, own = scene(r, BN, body, ps[k], tk); N = vertex_normals(q, F); T = BVHTree.FromPolygons([tuple(v) for v in V], FS); TB = None; ix = ids[k % step::step]; ix = ix[cov[ix] >= 0]; bad = 0; TP = {j: BVHTree.FromPolygons([tuple(v) for v in V], [FS[f] for f in FI[j]]) for j in set(cov[ix])}
             for i in ix:
-                p, d = q[i], N[i]; hit, hn, fi, dist = TP[cov[i]].find_nearest(Vector(p), 45)      # 休み姿勢で覆っていた布
-                if hit is None:
-                    continue
-                e = Vector(p) - hit
-                if hn.dot(Vector(d)) < .35 or e.dot(hn) < .85 * dist or dist < LIM:            # 布の外側で、同じ向きを向いていて、離れている（縁からのぞくだけのものは、向きがずれるので除かれる）
+                p, d = q[i], N[i]; hit, hn, fi, dist = TP[cov[i]].ray_cast(Vector(p), Vector(-d), 45)      # 休み姿勢で覆っていた布が、皮ふの内側に潜っているか
+                if hit is None or dist < LIM or hn.dot(Vector(d)) < .2:
                     continue
                 o1 = Vector(p + d * .8)
                 if T.ray_cast(o1, Vector(d), 400)[0] is not None:                             # さらに外側に布がある

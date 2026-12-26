@@ -8,37 +8,25 @@
    "part": null
   },
   "Walk": {
-   "mm": 20.8,
-   "rate": 0.00066,
-   "at": [
-    -115,
-    6,
-    1232
-   ],
-   "t": 0.0,
-   "part": "Bikini"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Run": {
-   "mm": 9.9,
-   "rate": 0.00033,
-   "at": [
-    -52,
-    -49,
-    45
-   ],
-   "t": 0.24,
-   "part": "Sandals"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Jump": {
-   "mm": 24.8,
-   "rate": 0.00065,
-   "at": [
-    -111,
-    26,
-    1236
-   ],
-   "t": 0.43,
-   "part": "Bikini"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Fall": {
    "mm": 0.0,
@@ -55,15 +43,11 @@
    "part": null
   },
   "Wave": {
-   "mm": 32.3,
-   "rate": 0.00033,
-   "at": [
-    -111,
-    26,
-    1236
-   ],
-   "t": 0.33,
-   "part": "Bikini"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Cheer": {
    "mm": 0.0,
@@ -87,26 +71,357 @@
    "part": null
   },
   "Stretch": {
-   "mm": 44.5,
-   "rate": 0.00034,
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sit": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  }
+ },
+ "pareo": {
+  "Idle": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Walk": {
+   "mm": 9.4,
+   "rate": 0.00029,
+   "at": [
+    115,
+    8,
+    1231
+   ],
+   "t": 0.33,
+   "part": "Swimsuit"
+  },
+  "Run": {
+   "mm": 37.6,
+   "rate": 0.00114,
+   "at": [
+    117,
+    3,
+    1234
+   ],
+   "t": 0.94,
+   "part": "Swimsuit"
+  },
+  "Jump": {
+   "mm": 19.1,
+   "rate": 0.00172,
+   "at": [
+    -112,
+    26,
+    1236
+   ],
+   "t": 0.64,
+   "part": "Swimsuit"
+  },
+  "Fall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Land": {
+   "mm": 13.9,
+   "rate": 0.00257,
+   "at": [
+    -76,
+    -41,
+    537
+   ],
+   "t": 0.21,
+   "part": "Pareo"
+  },
+  "Wave": {
+   "mm": 21.7,
+   "rate": 0.00029,
+   "at": [
+    -112,
+    18,
+    1231
+   ],
+   "t": 0.33,
+   "part": "Swimsuit"
+  },
+  "Cheer": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Bow": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Think": {
+   "mm": 3.5,
+   "rate": 0.00014,
+   "at": [
+    -112,
+    26,
+    1236
+   ],
+   "t": 0.1,
+   "part": "Swimsuit"
+  },
+  "Stretch": {
+   "mm": 23.5,
+   "rate": 0.00014,
    "at": [
     111,
     26,
     1236
    ],
-   "t": 0.88,
-   "part": "Bikini"
+   "t": 0.11,
+   "part": "Swimsuit"
   },
-  "Sit": {
-   "mm": 32.1,
-   "rate": 0.00034,
+  "Seiza": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dance": {
+   "mm": 30.5,
+   "rate": 0.00029,
    "at": [
-    -111,
+    111,
+    25,
+    1235
+   ],
+   "t": 0.33,
+   "part": "Swimsuit"
+  }
+ },
+ "sport": {
+  "Idle": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Walk": {
+   "mm": 41.9,
+   "rate": 0.00065,
+   "at": [
+    120,
+    -4,
+    1244
+   ],
+   "t": 0.0,
+   "part": "SportTop"
+  },
+  "Run": {
+   "mm": 37.5,
+   "rate": 0.00129,
+   "at": [
+    -118,
+    -1,
+    1238
+   ],
+   "t": 0.53,
+   "part": "SportTop"
+  },
+  "Jump": {
+   "mm": 19.4,
+   "rate": 0.00195,
+   "at": [
+    -112,
     26,
     1236
    ],
+   "t": 0.93,
+   "part": "SportTop"
+  },
+  "Fall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Land": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Wave": {
+   "mm": 13.6,
+   "rate": 0.00032,
+   "at": [
+    -112,
+    18,
+    1231
+   ],
+   "t": 0.66,
+   "part": "SportTop"
+  },
+  "Cheer": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Bow": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Think": {
+   "mm": 15.8,
+   "rate": 0.00355,
+   "at": [
+    -113,
+    34,
+    1243
+   ],
    "t": 0.44,
-   "part": "Bikini"
+   "part": "SportTop"
+  },
+  "Stretch": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sit": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dance": {
+   "mm": 31.4,
+   "rate": 0.00064,
+   "at": [
+    111,
+    25,
+    1235
+   ],
+   "t": 0.0,
+   "part": "SportTop"
+  }
+ },
+ "hoodie": {
+  "Idle": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Walk": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Run": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Jump": {
+   "mm": 11.4,
+   "rate": 0.00177,
+   "at": [
+    79,
+    19,
+    1366
+   ],
+   "t": 0.71,
+   "part": "Hoodie"
+  },
+  "Fall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Land": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Wave": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Cheer": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Bow": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Think": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Stretch": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sit": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Dance": {
    "mm": 0.0,
@@ -125,136 +440,564 @@
    "part": null
   },
   "Walk": {
-   "mm": 44.0,
-   "rate": 0.01202,
+   "mm": 6.8,
+   "rate": 0.00012,
    "at": [
-    -82,
-    -57,
-    643
+    116,
+    4,
+    1233
    ],
-   "t": 0.0,
-   "part": "DressSkirt"
+   "t": 0.62,
+   "part": "DressTop"
   },
   "Run": {
-   "mm": 44.5,
-   "rate": 0.00625,
+   "mm": 39.5,
+   "rate": 0.00061,
    "at": [
-    90,
-    -45,
-    603
-   ],
-   "t": 0.12,
-   "part": "DressSkirt"
-  },
-  "Jump": {
-   "mm": 26.0,
-   "rate": 0.00098,
-   "at": [
-    -113,
-    26,
-    1235
-   ],
-   "t": 0.29,
-   "part": "DressTop"
-  },
-  "Fall": {
-   "mm": 43.0,
-   "rate": 0.00711,
-   "at": [
-    83,
-    64,
-    603
+    117,
+    3,
+    1234
    ],
    "t": 0.0,
-   "part": "DressSkirt"
+   "part": "DressTop"
   },
-  "Land": {
-   "mm": 44.6,
-   "rate": 0.00711,
+  "Jump": {
+   "mm": 38.0,
+   "rate": 0.00086,
    "at": [
-    123,
-    -50,
-    702
+    113,
+    -78,
+    60
+   ],
+   "t": 0.64,
+   "part": "StrapSandals"
+  },
+  "Fall": {
+   "mm": 4.8,
+   "rate": 0.00074,
+   "at": [
+    70,
+    9,
+    1364
    ],
    "t": 0.21,
-   "part": "DressSkirt"
+   "part": "DressTop"
+  },
+  "Land": {
+   "mm": 38.4,
+   "rate": 0.00012,
+   "at": [
+    113,
+    -78,
+    60
+   ],
+   "t": 0.0,
+   "part": "StrapSandals"
   },
   "Wave": {
-   "mm": 33.6,
-   "rate": 0.0011,
-   "at": [
-    -123,
-    -4,
-    1243
-   ],
-   "t": 0.1,
-   "part": "DressTop"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Cheer": {
-   "mm": 43.4,
-   "rate": 0.00098,
+   "mm": 38.6,
+   "rate": 0.00012,
    "at": [
-    -112,
-    41,
-    1258
+    113,
+    -78,
+    60
    ],
    "t": 0.44,
-   "part": "DressTop"
+   "part": "StrapSandals"
   },
   "Bow": {
-   "mm": 26.8,
-   "rate": 0.00025,
+   "mm": 9.1,
+   "rate": 0.00037,
    "at": [
-    -128,
-    26,
-    1195
+    67,
+    5,
+    1363
    ],
-   "t": 0.88,
+   "t": 0.44,
    "part": "DressTop"
   },
   "Think": {
-   "mm": 3.1,
-   "rate": 0.00024,
+   "mm": 6.8,
+   "rate": 0.00073,
    "at": [
-    -112,
-    30,
-    1239
+    64,
+    0,
+    1363
    ],
-   "t": 0.33,
+   "t": 0.66,
    "part": "DressTop"
   },
   "Stretch": {
-   "mm": 35.7,
-   "rate": 0.00086,
-   "at": [
-    -112,
-    41,
-    1258
-   ],
-   "t": 0.44,
-   "part": "DressTop"
-  },
-  "Sit": {
-   "mm": 42.1,
-   "rate": 0.00221,
-   "at": [
-    -151,
-    33,
-    780
-   ],
-   "t": 0.0,
-   "part": "DressSkirt"
-  },
-  "Dance": {
-   "mm": 38.6,
-   "rate": 0.0011,
+   "mm": 38.9,
+   "rate": 0.00061,
    "at": [
     113,
-    37,
-    1249
+    -78,
+    60
+   ],
+   "t": 0.11,
+   "part": "StrapSandals"
+  },
+  "Seiza": {
+   "mm": 9.8,
+   "rate": 0.00049,
+   "at": [
+    67,
+    5,
+    1363
+   ],
+   "t": 0.0,
+   "part": "DressTop"
+  },
+  "Dance": {
+   "mm": 3.9,
+   "rate": 0.00012,
+   "at": [
+    73,
+    14,
+    1365
+   ],
+   "t": 0.88,
+   "part": "DressTop"
+  }
+ },
+ "knit": {
+  "Idle": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Walk": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Run": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Jump": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Fall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Land": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Wave": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Cheer": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Bow": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Think": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Stretch": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Seiza": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  }
+ },
+ "coat": {
+  "Idle": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Walk": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Run": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Jump": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Fall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Land": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Wave": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Cheer": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Bow": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Think": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Stretch": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sit": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dance": {
+   "mm": 21.7,
+   "rate": 0.00057,
+   "at": [
+    76,
+    16,
+    1365
    ],
    "t": 0.99,
-   "part": "DressTop"
+   "part": "Coat"
+  }
+ },
+ "office": {
+  "Idle": {
+   "mm": 4.6,
+   "rate": 0.00087,
+   "at": [
+    -80,
+    -31,
+    81
+   ],
+   "t": 0.88,
+   "part": "Slacks"
+  },
+  "Walk": {
+   "mm": 7.6,
+   "rate": 0.00043,
+   "at": [
+    -90,
+    -31,
+    84
+   ],
+   "t": 0.96,
+   "part": "Slacks"
+  },
+  "Run": {
+   "mm": 11.7,
+   "rate": 0.00087,
+   "at": [
+    105,
+    -30,
+    78
+   ],
+   "t": 0.0,
+   "part": "Slacks"
+  },
+  "Jump": {
+   "mm": 29.1,
+   "rate": 0.0024,
+   "at": [
+    -80,
+    -31,
+    81
+   ],
+   "t": 0.21,
+   "part": "Slacks"
+  },
+  "Fall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Land": {
+   "mm": 29.0,
+   "rate": 0.00609,
+   "at": [
+    80,
+    -31,
+    81
+   ],
+   "t": 0.21,
+   "part": "Slacks"
+  },
+  "Wave": {
+   "mm": 3.9,
+   "rate": 0.00109,
+   "at": [
+    -80,
+    -31,
+    81
+   ],
+   "t": 0.99,
+   "part": "Slacks"
+  },
+  "Cheer": {
+   "mm": 11.9,
+   "rate": 0.00109,
+   "at": [
+    96,
+    -30,
+    83
+   ],
+   "t": 0.11,
+   "part": "Slacks"
+  },
+  "Bow": {
+   "mm": 3.9,
+   "rate": 0.00087,
+   "at": [
+    -80,
+    -31,
+    81
+   ],
+   "t": 0.99,
+   "part": "Slacks"
+  },
+  "Think": {
+   "mm": 5.8,
+   "rate": 0.00065,
+   "at": [
+    80,
+    -31,
+    81
+   ],
+   "t": 0.88,
+   "part": "Slacks"
+  },
+  "Stretch": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sit": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dance": {
+   "mm": 13.9,
+   "rate": 0.00196,
+   "at": [
+    -80,
+    -31,
+    81
+   ],
+   "t": 0.88,
+   "part": "Slacks"
+  }
+ },
+ "cafe": {
+  "Idle": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Walk": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Run": {
+   "mm": 3.1,
+   "rate": 0.00029,
+   "at": [
+    106,
+    -22,
+    83
+   ],
+   "t": 0.0,
+   "part": "CafePants"
+  },
+  "Jump": {
+   "mm": 13.1,
+   "rate": 0.00114,
+   "at": [
+    74,
+    -24,
+    83
+   ],
+   "t": 0.21,
+   "part": "CafePants"
+  },
+  "Fall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Land": {
+   "mm": 12.2,
+   "rate": 0.004,
+   "at": [
+    -101,
+    -22,
+    87
+   ],
+   "t": 0.42,
+   "part": "CafePants"
+  },
+  "Wave": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Cheer": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Bow": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Think": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Stretch": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sit": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dance": {
+   "mm": 5.4,
+   "rate": 0.00029,
+   "at": [
+    -74,
+    -24,
+    83
+   ],
+   "t": 0.88,
+   "part": "CafePants"
   }
  },
  "yukata": {
@@ -266,136 +1009,136 @@
    "part": null
   },
   "Walk": {
-   "mm": 37.2,
-   "rate": 0.0081,
+   "mm": 43.6,
+   "rate": 0.00857,
    "at": [
-    71,
-    -16,
-    89
+    96,
+    -5,
+    107
    ],
    "t": 0.96,
    "part": "YukataSkirt"
   },
   "Run": {
-   "mm": 44.5,
-   "rate": 0.00582,
+   "mm": 44.3,
+   "rate": 0.00856,
    "at": [
-    -51,
-    -3,
-    456
+    65,
+    65,
+    146
    ],
-   "t": 0.29,
+   "t": 0.53,
    "part": "YukataSkirt"
   },
   "Jump": {
-   "mm": 42.7,
-   "rate": 0.00478,
+   "mm": 44.6,
+   "rate": 0.00907,
    "at": [
-    66,
-    -5,
-    97
+    -195,
+    54,
+    1156
    ],
-   "t": 0.43,
-   "part": "YukataSkirt"
+   "t": 0.5,
+   "part": "Yukata"
   },
   "Fall": {
-   "mm": 34.5,
-   "rate": 0.00416,
+   "mm": 13.8,
+   "rate": 0.00507,
    "at": [
-    146,
-    18,
-    733
+    117,
+    6,
+    92
    ],
-   "t": 0.64,
+   "t": 0.11,
    "part": "YukataSkirt"
   },
   "Land": {
-   "mm": 44.4,
-   "rate": 0.0043,
+   "mm": 35.4,
+   "rate": 0.00635,
    "at": [
-    -33,
-    23,
-    471
+    -112,
+    4,
+    100
    ],
-   "t": 0.84,
+   "t": 0.32,
    "part": "YukataSkirt"
   },
   "Wave": {
-   "mm": 18.5,
-   "rate": 0.00258,
+   "mm": 39.0,
+   "rate": 0.00445,
    "at": [
-    -182,
-    57,
-    1120
+    -212,
+    58,
+    1092
    ],
-   "t": 0.66,
+   "t": 0.33,
    "part": "Yukata"
   },
   "Cheer": {
-   "mm": 16.0,
-   "rate": 0.00166,
+   "mm": 22.7,
+   "rate": 0.00222,
    "at": [
-    -169,
-    53,
-    1127
+    -192,
+    58,
+    1124
    ],
    "t": 0.32,
    "part": "Yukata"
   },
   "Bow": {
-   "mm": 36.0,
-   "rate": 0.00663,
+   "mm": 27.7,
+   "rate": 0.0066,
    "at": [
-    -71,
-    -32,
-    71
+    71,
+    -16,
+    89
    ],
    "t": 0.66,
    "part": "YukataSkirt"
   },
   "Think": {
-   "mm": 17.2,
-   "rate": 0.00031,
+   "mm": 33.8,
+   "rate": 0.00082,
    "at": [
-    288,
-    46,
-    840
-   ],
-   "t": 0.99,
-   "part": "Yukata"
-  },
-  "Stretch": {
-   "mm": 8.7,
-   "rate": 0.00117,
-   "at": [
-    155,
-    41,
-    1134
+    -180,
+    53,
+    1099
    ],
    "t": 0.22,
    "part": "Yukata"
   },
-  "Sit": {
-   "mm": 45.0,
-   "rate": 0.01612,
+  "Stretch": {
+   "mm": 35.5,
+   "rate": 0.00266,
    "at": [
-    -71,
-    -14,
-    471
+    -166,
+    44,
+    1113
    ],
-   "t": 0.77,
+   "t": 0.22,
+   "part": "Yukata"
+  },
+  "Seiza": {
+   "mm": 4.0,
+   "rate": 0.00013,
+   "at": [
+    118,
+    28,
+    99
+   ],
+   "t": 0.11,
    "part": "YukataSkirt"
   },
   "Dance": {
-   "mm": 44.9,
-   "rate": 0.00448,
+   "mm": 43.1,
+   "rate": 0.00647,
    "at": [
-    62,
-    -7,
-    89
+    113,
+    22,
+    1232
    ],
-   "t": 0.88,
-   "part": "YukataSkirt"
+   "t": 0.11,
+   "part": "Yukata"
   }
  },
  "dress": {
@@ -407,136 +1150,221 @@
    "part": null
   },
   "Walk": {
-   "mm": 44.3,
-   "rate": 0.01511,
+   "mm": 44.9,
+   "rate": 0.00769,
    "at": [
-    -115,
-    54,
-    133
+    88,
+    -15,
+    99
    ],
-   "t": 0.75,
+   "t": 0.96,
    "part": "GownSkirt"
   },
   "Run": {
-   "mm": 44.5,
-   "rate": 0.01833,
+   "mm": 44.8,
+   "rate": 0.0057,
    "at": [
-    -69,
-    -9,
-    441
+    -120,
+    -3,
+    1241
    ],
-   "t": 0.53,
-   "part": "GownSkirt"
+   "t": 0.29,
+   "part": "GownTop"
   },
   "Jump": {
-   "mm": 44.9,
-   "rate": 0.01577,
+   "mm": 22.4,
+   "rate": 0.00089,
    "at": [
-    79,
-    -10,
-    441
+    -112,
+    30,
+    1239
    ],
    "t": 0.93,
-   "part": "GownSkirt"
+   "part": "GownTop"
   },
   "Fall": {
-   "mm": 44.8,
-   "rate": 0.01902,
-   "at": [
-    127,
-    60,
-    312
-   ],
-   "t": 0.54,
-   "part": "GownSkirt"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Land": {
-   "mm": 44.9,
-   "rate": 0.03149,
+   "mm": 44.4,
+   "rate": 0.0017,
    "at": [
-    -129,
-    52,
-    312
+    105,
+    -38,
+    74
    ],
-   "t": 0.11,
+   "t": 0.21,
    "part": "GownSkirt"
   },
   "Wave": {
-   "mm": 35.0,
-   "rate": 0.00051,
-   "at": [
-    -114,
-    37,
-    1246
-   ],
-   "t": 0.43,
-   "part": "GownTop"
-  },
-  "Cheer": {
-   "mm": 40.9,
-   "rate": 0.00086,
-   "at": [
-    111,
-    39,
-    1255
-   ],
-   "t": 0.66,
-   "part": "GownTop"
-  },
-  "Bow": {
-   "mm": 44.1,
-   "rate": 0.01584,
-   "at": [
-    -74,
-    -24,
-    83
-   ],
-   "t": 0.66,
-   "part": "GownSkirt"
-  },
-  "Think": {
-   "mm": 10.7,
-   "rate": 0.00077,
-   "at": [
-    -114,
-    37,
-    1246
-   ],
-   "t": 0.44,
-   "part": "GownTop"
-  },
-  "Stretch": {
-   "mm": 43.4,
-   "rate": 0.00112,
+   "mm": 18.0,
+   "rate": 9e-05,
    "at": [
     -111,
     34,
     1246
    ],
-   "t": 0.65,
+   "t": 0.66,
    "part": "GownTop"
   },
-  "Sit": {
-   "mm": 38.4,
-   "rate": 0.00361,
+  "Cheer": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Bow": {
+   "mm": 43.2,
+   "rate": 0.01623,
    "at": [
-    112,
-    37,
-    1250
+    -105,
+    -4,
+    102
    ],
-   "t": 0.44,
-   "part": "GownTop"
+   "t": 0.66,
+   "part": "GownSkirt"
   },
-  "Dance": {
-   "mm": 43.8,
-   "rate": 0.00094,
+  "Think": {
+   "mm": 13.5,
+   "rate": 0.0008,
    "at": [
     -113,
-    37,
-    1249
+    34,
+    1243
    ],
-   "t": 0.0,
+   "t": 0.77,
    "part": "GownTop"
+  },
+  "Stretch": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Seiza": {
+   "mm": 44.3,
+   "rate": 0.03138,
+   "at": [
+    87,
+    -5,
+    108
+   ],
+   "t": 0.22,
+   "part": "GownSkirt"
+  },
+  "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  }
+ },
+ "pajama": {
+  "Idle": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Walk": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Run": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Jump": {
+   "mm": 15.8,
+   "rate": 0.00148,
+   "at": [
+    79,
+    19,
+    1366
+   ],
+   "t": 0.5,
+   "part": "PajamaTop"
+  },
+  "Fall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Land": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Wave": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Cheer": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Bow": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Think": {
+   "mm": 16.1,
+   "rate": 0.0011,
+   "at": [
+    -79,
+    19,
+    1366
+   ],
+   "t": 0.22,
+   "part": "PajamaTop"
+  },
+  "Stretch": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sit": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   }
  }
 }

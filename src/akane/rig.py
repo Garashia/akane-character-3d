@@ -362,6 +362,20 @@ class Pose:
                 W[n] = (Rp @ r, op + Rp @ (h - self.B[p][0]))
         return W
 
+    def carry(self, names):
+        """骨ごとの「休み姿勢の座標 → 今の座標」(R, t)。必要な骨とその親だけを計算する"""
+        W = {}
+
+        def go(n):
+            if n not in W:
+                h, _, p = self.B[n]; r = self.R.get(n, np.eye(3))
+                if p is None:
+                    W[n] = (r, h + self.T - r @ h)
+                else:
+                    Rp, tp = go(p); R = Rp @ r; W[n] = (R, Rp @ h + tp - R @ h)
+            return W[n]
+        return {n: go(n) for n in names}
+
     def rs(self, name, side, x=0, y=0, z=0):
         """左側の値で書き、右側では鏡像にする"""
         k = 1 if side == "L" else -1

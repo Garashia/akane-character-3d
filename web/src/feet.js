@@ -7,7 +7,7 @@ const HEEL = [.006, -.106], ANK = [.092, -.048], BALL = [.030, .062];           
 
 export class Feet {
   constructor(ch) {
-    this.ch = ch; this.on = this.stand = 1; this.tilt = 0; this.drop = 0; this.stride = 1; this.pace = 1; this.n = V().set(0, 1, 0);
+    this.ch = ch; this.on = this.stand = 1; this.tilt = 0; this.kn = 0; this.drop = 0; this.stride = 1; this.pace = 1; this.n = V().set(0, 1, 0);
     this.legs = ['L', 'R'].map((s) => ({ up: ch.bones['UpperLeg_' + s], half: ch.bones['LegHalf_' + s], low: ch.bones['LowerLeg_' + s], foot: ch.bones['Foot_' + s], toe: ch.bones['Toe_' + s], H: V(), K: V(), A: V(), T: V(), q: Q() }));
     this.touched = [ch.bones.Hips, ...this.legs.flatMap((l) => [l.up, l.half, l.low, l.foot, l.toe])];
     this.flat = { height: () => 0, sole: () => 0 };
@@ -25,7 +25,7 @@ export class Feet {
   // 骨を世界座標の回転 q だけ回す。親は先に決まっていること
   turn(b, q) { const w = b.getWorldQuaternion(Q()), p = b.parent.getWorldQuaternion(Q()).invert(); b.quaternion.copy(p.multiply(q.clone().multiply(w))); }
 
-  update(dt, { ground, lie }) {
+  update(dt, { ground, lie, kneel }) {
     const ch = this.ch, G = this.raise(ground || this.flat), r = ch.root.position, w = ch.wear?.stride ?? 1;
     this.save();
     const base = G.height(r.x, r.z), up = r.y - base; ch.air = up;                                   // up: 跳んでいる高さ。離れるほど坂に合わせるのを弱め、着地の前に戻す
@@ -33,13 +33,18 @@ export class Feet {
     // すわるときは体ごと斜面に合わせる
     const n = this.normal(G, r.x, r.z, this.n, .3), local = n.clone().applyQuaternion(ch.root.quaternion.clone().invert());
     ch.model.quaternion.copy(I).slerp(Q().setFromUnitVectors(UP, local), this.tilt);
-    ch.model.position.y = this.tilt * ((G.sole(r.x - .3, r.z) + G.sole(r.x + .3, r.z) + G.sole(r.x, r.z - .3) + G.sole(r.x, r.z + .3)) / 4 - base); ch.root.updateMatrixWorld(true);
+    ch.model.position.y = this.tilt * ((G.sole(r.x - .3, r.z) + G.sole(r.x + .3, r.z) + G.sole(r.x, r.z - .3) + G.sole(r.x, r.z + .3)) / 4 - base);
+    const sink = this.tilt * (ch.wear?.lift || 0); ch.model.position.y -= sink; ch.root.updateMatrixWorld(true);                       // 履き物で上げた分は、座ると腰まで届かないので戻す
+    // 正座: 足はひざ・すね・甲で着くので、足裏を合わせる計算はしない。座る・立つの途中で地面に潜る分だけ、体を持ち上げる
+    this.kn = damp(this.kn, kneel ? 1 : 0, 8, dt);
+    if (this.kn > .02) { let low = 0; const y = r.y + ch.model.position.y, p = V(); for (const l of this.legs) low = Math.min(low, l.low.getWorldPosition(p).y - y - .055, l.foot.getWorldPosition(p).y - y - .038, l.toe.getWorldPosition(p).y - y - .02); if (low < 0) { ch.model.position.y -= low * this.kn; ch.root.updateMatrixWorld(true); } }
+
     // 登り下りでは歩幅を縮め、少しゆっくり歩く。stride は歩くテンポにも使うので、縮めても足は滑らない
     const f = V().set(0, 0, 1).applyQuaternion(ch.root.quaternion), side = V().crossVectors(UP, f), ang = Math.abs(Math.atan2(-(n.x * f.x + n.z * f.z), n.y)) / DEG;
     this.stride = damp(this.stride, clamp(1 - .018 * (ang - 3), .5, 1) * w, 5, dt); this.pace = clamp(1 - .012 * (ang - 5), .65, 1) * w;
-    if (this.on < .002 && !lie) { this.drop = 0; return; }
+    if (kneel || (this.on < .002 && !lie)) { this.drop = 0; return; }
     let mean = 0, top = 1e9; const tq = ch.root.quaternion.clone().multiply(ch.model.quaternion).multiply(ch.root.quaternion.clone().invert()), ti = tq.clone().invert(), nt = UP.clone().applyQuaternion(tq);      // 体ごと傾けた分
-    const plane = (v) => r.y + ch.model.position.y - (nt.x * (v.x - r.x) + nt.z * (v.z - r.z)) / nt.y;
+    const plane = (v) => r.y + ch.model.position.y + sink - (nt.x * (v.x - r.x) + nt.z * (v.z - r.z)) / nt.y;
     const ground0 = (l) => { const p = V().set(0, 1, 0).applyQuaternion(ti.clone().multiply(l.fw).multiply(this.rest(l))); return Math.atan2(p.dot(f), p.y); };
     for (const l of this.legs) {
       l.up.getWorldPosition(l.H); l.low.getWorldPosition(l.K); l.foot.getWorldPosition(l.A);

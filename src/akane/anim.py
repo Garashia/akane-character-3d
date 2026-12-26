@@ -203,6 +203,17 @@ def sit(P, t):
     return P
 
 
+def seiza(P, t):
+    """正座。ひざをそろえて、かかとの上に座り、手を太ももに置く。スカートや浴衣のときの座り方"""
+    w = S(2 * PI * t); B = P.B; h, z = B["UpperLeg_L"][0][2], 180.0
+    P.T = np.array([0, 50, z - h + 1.2 * w])
+    P.rot("Hips", 6).rot("Spine", -2 + .5 * w).rot("Chest", -3 - .7 * w).rot("Neck", 2).rot("Head", -2 + .5 * w, 1.5 * w, 4 * S(2 * PI * t - 1))
+    for s, k in (("L", 1), ("R", -1)):
+        P.leg(s, [k * 52, 138, 40], (174, 0, -8), pole=(.10, -1, .35))
+        P.reach(s, (100, -106, 290 + 1.2 * w), (1, .6, .2), palm=(-.10, .45, -1), fingers=(-.34, -1, -.50)).curl(s, (10, 14, 10), spread=-2, thumb=6)
+    return P
+
+
 SIT_Z = -806.0
 # 手首の位置 (mm) と、ひじ・指先の向き。体や反対の手に触れる手前で止まるよう tools/fit_hands.py が決めた
 HANDS = {
@@ -238,7 +249,7 @@ CLIPS = {
     "Idle": (idle, 4.0, True, 0), "Walk": (walk, G.WALK["sec"], True, G.WALK["L"] / 1000 / G.WALK["sec"]), "Run": (run, G.RUN["sec"], True, G.RUN["L"] / 1000 / G.RUN["sec"]),
     "Jump": (jump, .60, False, 0), "Fall": (fall, 1.2, True, 0), "Land": (land, .80, False, 0),
     "Wave": (wave, 2.8, False, 0), "Cheer": (cheer, 2.6, False, 0), "Bow": (bow, 4.3, False, 0), "Think": (think, 3.6, False, 0),
-    "Stretch": (stretch, 3.4, False, 0), "Sit": (sit, 4.0, True, 0), "Dance": (dance, 4.0, True, 0),
+    "Stretch": (stretch, 3.4, False, 0), "Sit": (sit, 4.0, True, 0), "Seiza": (seiza, 4.0, True, 0), "Dance": (dance, 4.0, True, 0),
 }
 
 

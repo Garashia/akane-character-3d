@@ -129,7 +129,7 @@ async function dress(id, tint, quiet) {
   if (!ch) return; const n = ++fitting, b = document.querySelector(`.fit[data-id="${id}"]`); b?.classList.add('busy');
   try {
     if (!(await ch.wear.set(id, tint ?? store.get('tint.' + id, null)))) return;
-    store.set('wear', ch.wear.id); if (ch.wear.tint) store.set('tint.' + ch.wear.id, ch.wear.tint); place(); if (!quiet) { say(SAY[ch.wear.id], 3); }
+    store.set('wear', ch.wear.id); if (ch.wear.tint) store.set('tint.' + ch.wear.id, ch.wear.tint); place(); if (ch.emote === 'Sit' && ch.cur !== ch.sitting()) ch.play(ch.sitting(), .5); if (!quiet) { say(SAY[ch.wear.id], 3); }
   } catch (e) { console.error(e); if (n === fitting) toast('服を読みこめませんでした。通信環境を確認して、もう一度選んでください'); } finally { b?.classList.remove('busy'); marks(); }
 }
 function setFace(id) { ch.setFace(id); marks(); }

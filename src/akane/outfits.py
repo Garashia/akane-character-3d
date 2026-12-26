@@ -63,7 +63,7 @@ def plain_line(q):
 
 
 def bikini(cx):
-    b = cx.b; o = Outfit("bikini", "ビキニ", lift=-SOLE + 13)
+    b = cx.b; o = Outfit("bikini", "ビキニ", kneel=True, lift=-SOLE + 13)
     P = b.V
     g = Garment("Bikini", 1024, dict(color="#2d4a7c", shade="#1c2f58", thr=.02, soft=.32, rim=.05, spec=.10)); g.sw = {0: None, 1: "#e9e6ee", 2: "#fbf7f4", 3: "#d9b46a"}
     def ftop(q):
@@ -602,7 +602,7 @@ def shorts(cx, o, color="#5b6f98", shade="#2f3b5f", z=772):
 
 # ------------------------------------------------------------------ 夏のワンピース
 def sundress(cx):
-    b = cx.b; P = b.V; o = Outfit("sundress", "夏のワンピース"); g = Garment("DressTop", 1024, dict(color="#f7f4f2", shade="#c0b4cc", thr=.10, soft=.42, rim=.02)); g.sw = {0: None, 1: "#b9aec6", 2: "#8fb4dd", 3: "#fffdfb"}
+    b = cx.b; P = b.V; o = Outfit("sundress", "夏のワンピース", kneel=True); g = Garment("DressTop", 1024, dict(color="#f7f4f2", shade="#c0b4cc", thr=.10, soft=.42, rim=.02)); g.sw = {0: None, 1: "#b9aec6", 2: "#8fb4dd", 3: "#fffdfb"}
     def ff(q):
         x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; bk = smoothstep(0, 40, y); st = np.minimum(x - 56, 84 - x); body = lerp(1300 + 8 * np.exp(-((x - 62) / 30) ** 2) - 6 * np.exp(-(x / 16) ** 2), 1296, bk) - z; body = np.where(x > 100, np.minimum(body, 1268 - z + (118 - x) * .4), body); return np.minimum(np.maximum(body, st), z - 1070)
     f = taut(lambda q: lerp(6.0, 3.4, smoothstep(1100, 1200, q[:, 2]))); p = shell(b, (b.part == 0) & (P[:, 2] > 1040) & (P[:, 2] < 1384.5), f, "top", W=cx.wt); p = cut(p, ff(p.V)); g.piece(p, e=ff(p.V), thick=2.0, depth=6)
@@ -699,7 +699,7 @@ SLIM = [(985, 3, 3), (880, 4, 4), (700, 5, 4), (520, 6, 4), (300, 6, 4), (150, 7
 
 # ------------------------------------------------------------------ ニットとプリーツスカート
 def knit(cx):
-    b = cx.b; P = b.V; o = Outfit("knit", "ニット × プリーツ"); g = Garment("Sweater", 1024, dict(color="#f0e6d6", shade="#b89f98", thr=.08, soft=.40, rim=.03)); g.sw = {0: None, 1: "#a89488"}
+    b = cx.b; P = b.V; o = Outfit("knit", "ニット × プリーツ", kneel=True); g = Garment("Sweater", 1024, dict(color="#f0e6d6", shade="#b89f98", thr=.08, soft=.40, rim=.03)); g.sw = {0: None, 1: "#a89488"}
     S, R = (0, 90, 200, 300, WR - 56, WR - 26, WR + 4), (50, 50, 48, 46, 45, 34, 31); t0 = drape(8, 6, S, R, waist=16); f = lambda q: smin(t0(q) - 8 * np.exp(-((q[:, 2] - 1016) / 26) ** 2), body_sdf(q) - 13, 12); f = hug(f, 7)
     ff = lambda q: np.minimum(np.minimum(neck_line(q, 1378, 1394, 50), hem_z(q, 956)), WR + 2 - arm_s(q)[0]); top(cx, g, f, ff, WR + 2, 956, .8, 3.2, 10, WR - 60); neck_tube(cx, g, (1368, 1384), 38, 5.5, 4.0, 0)
     def pt(c, P, e):
@@ -748,7 +748,7 @@ def coat(cx):
         u, z, y = unroll(P), P[..., 2], P[..., 1]; s, d = arm_s(P); arm = c.arm; low = (~arm) & (z < 1050); c.h = top_folds(P, .8, end=WR - 40) * ~low; c.folds(P); r = np.random.default_rng(1); from .paint import noise
         c.L *= 1 + noise(c.s, c.s, 1.0, 8)[..., None] * .018; fx = P[..., 0] - np.interp(z, [640, 1100, 1352], [-34, -40, -52]); seam(c, fx, (y < 0) & ~arm, .52, w=1.4); c.shade([.84, .82, .84], .8 * (y < 0) * ~arm * smoothstep(-9, 0, fx) * (fx < 0)); seam(c, fx - 9, (y < 0) & ~arm, .78)
         seam(c, s - WR + 58, arm, .62, w=1.2); c.shade([.9, .88, .9], arm * smoothstep(WR - 60, WR - 56, s) * .5); pk = poly(np.abs(u) - 92 + (z - 940) * .18, z, [(-9, 890), (9, 890), (9, 1000), (-9, 1000)]); seam(c, pk, low * (y < 10), .55, w=1.3); seam(c, z - 654, low, .8); seam(c, np.abs(u) - 157, ~arm & (z < 1255), .84); seam(c, u - 314 * np.sign(u), low, .7)
-    o.parts.append((g, pt)); o.parts.append((k, pt)); cover_top(cx, o, ff); scarf(cx, o, f); pants(cx, o, "SlimPants", SLIM, 128, "#3d3a48", "#1d1a28", 2.4, .6, waist=985); inner_shorts(cx, o, "#2f2b33", 806); o.parts.pop()
+    o.parts.append((g, pt)); o.parts.append((k, pt)); cover_top(cx, o, ff); scarf(cx, o, f); pants(cx, o, "SlimPants", SLIM, 262, "#3d3a48", "#1d1a28", 2.4, .6, waist=985); inner_shorts(cx, o, "#2f2b33", 806); o.parts.pop()
     shoes(cx, o, "LongBoots", "#3f3036", "#1e1520", [(-150, 500), (-60, 500), (-20, 336), (100, 340)], 3.6, (SOLE - 24, SOLE + 4), "#241b20", 3.0, shaft=[(80, 8), (110, 8), (160, 10), (240, 12), (350, 13), (400, 13)], trim="#2a1f25", arch=9); o.tints = {"キャメル": {}, "ネイビー": {"Coat": "#3f4d73", "CoatSkirt": "#3f4d73"}, "グレー": {"Coat": "#a3a4ae", "CoatSkirt": "#a3a4ae"}, "ボルドー": {"Coat": "#7d3442", "CoatSkirt": "#7d3442"}}; return o
 
 
@@ -842,7 +842,7 @@ def clip_open(g, keep, K):
 
 # ------------------------------------------------------------------ 浴衣
 def yukata(cx):
-    b = cx.b; P = b.V; o = Outfit("yukata", "浴衣", stride=.62); g = Garment("Yukata", 1024, dict(color="#f5f2ee", shade="#b5abc6", thr=.12, soft=.42, rim=.0, double=True)); g.sw = {0: None, 1: "#b1a7c2", 2: "#e8e2ea"}
+    b = cx.b; P = b.V; o = Outfit("yukata", "浴衣", kneel=True, stride=.62); g = Garment("Yukata", 1024, dict(color="#f5f2ee", shade="#b5abc6", thr=.12, soft=.42, rim=.0, double=True)); g.sw = {0: None, 1: "#b1a7c2", 2: "#e8e2ea"}
     S, R = (0, 60, 130), (50, 54, 56); t0 = drape(5, 5, S, R, waist=18); fb = lambda q: np.maximum(body_sdf(q) - 17 - 15 * np.exp(-((q[:, 2] - 1112) / 58) ** 2), np.abs(q[:, 0]) - 137 - 60 * smoothstep(1070, 1000, q[:, 2]))
     def f0(q):
         d = smin(t0(q), body_sdf(q) - 9, 14) - 9 * smoothstep(1050, 1012, q[:, 2]); w = smoothstep(1206, 1172, q[:, 2]) * smoothstep(998, 1020, q[:, 2]) * (np.abs(q[:, 0]) < 150); return lerp(d, fb(q) + 6, w)      # 帯の下は締める
@@ -859,7 +859,7 @@ def yukata(cx):
             put("#f7f3f4", .9 * smoothstep(1.4, .2, np.abs(np.sin(2.5 * an + i * .5 + np.pi / 2)) * d * .9) * (d < e * .92) * (d > r * .2)); put("#fbf6ee", smoothstep(.8, -.8, d - r * .30))
     def pt(c, P, e):
         s, d = arm_s(P); u, z = unroll(P), P[..., 2]; c.h = top_folds(P, .5, end=400, elbow=900); c.folds(P); flowers(c, P, 1.0, 5); seam(c, u - 314 * np.sign(u), ~c.arm, .8)
-    o.parts.append((g, pt)); cover_top(cx, o, ff, 108); k = Garment("YukataSkirt", 1024, dict(color="#f5f2ee", shade="#b5abc6", thr=.12, soft=.42, rim=.0, double=True)); k.sw = {0: None, 1: "#b1a7c2"}
+    o.parts.append((g, pt)); cover_top(cx, o, ff, SLV["s1"] - 40); k = Garment("YukataSkirt", 1024, dict(color="#f5f2ee", shade="#b5abc6", thr=.12, soft=.42, rim=.0, double=True)); k.sw = {0: None, 1: "#b1a7c2"}
     skirt(cx, k, 1010, 92, (8, 6, 10), 9.0, ("gather", 5, 2.0), K=140, rows=44, info=dict(stiff=[.8, .42, .24, .16, .12], grav=9.0, damp=.16), hem=lambda th: 26 * np.exp(-((np.angle(np.exp(1j * (th + .55)))) / .22) ** 2))
     def ps(c, P, e):
         a = np.arctan2(P[..., 0], -(P[..., 1] - 10)); z = P[..., 2]; flowers(c, P, 1.0, 9); d = (a + .55) * 170; seam(c, d, 1, .5, w=1.5); c.shade([.80, .77, .86], .8 * smoothstep(-16, 0, d) * (d < 0)); seam(c, np.abs(a) * 170 - 267, 1, .84)
@@ -928,7 +928,7 @@ def hairpin(cx, o, c=(84, -34, 1606)):
 
 # ------------------------------------------------------------------ ドレス
 def dress(cx):
-    b = cx.b; P = b.V; o = Outfit("dress", "イブニングドレス", stride=.80); g = Garment("GownTop", 1024, dict(color="#1f6d5c", shade="#0d3540", thr=.04, soft=.30, rim=.08, spec=.09, line="#0a2027")); g.sw = {0: None, 1: "#0d3540", 2: "#d9b867"}
+    b = cx.b; P = b.V; o = Outfit("dress", "イブニングドレス", kneel=True, stride=.80); g = Garment("GownTop", 1024, dict(color="#1f6d5c", shade="#0d3540", thr=.04, soft=.30, rim=.08, spec=.09, line="#0a2027")); g.sw = {0: None, 1: "#0d3540", 2: "#d9b867"}
     def ff(q):
         x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; bk = smoothstep(0, 40, y); nk = neck_line(q, 1322, 1330, 62); xl = lerp(np.interp(z, [1240, 1275, 1310, 1385], [150, 116, 98, 88]), np.interp(z, [1240, 1275, 1310, 1385], [150, 108, 92, 86]), bk); return np.minimum(np.minimum(nk, xl - x), z - 1052)
     f = taut(lambda q: lerp(4.2, 3.0, smoothstep(1100, 1200, q[:, 2]))); p = shell(b, (b.part == 0) & (P[:, 2] > 1020) & (P[:, 2] < 1384.5), f, "top", W=cx.wt); p = cut(p, ff(p.V))
@@ -965,7 +965,7 @@ def pajama(cx):
 
 # ------------------------------------------------------------------ 水着とパレオ
 def pareo(cx):
-    b = cx.b; P = b.V; o = Outfit("pareo", "水着とパレオ"); g = Garment("Swimsuit", 1024, dict(color="#2c2f45", shade="#141629", thr=.02, soft=.32, rim=.06, spec=0, line="#0d0e1a")); g.sw = {0: None, 1: "#141629", 2: "#f3eee9", 3: "#d9b46a"}
+    b = cx.b; P = b.V; o = Outfit("pareo", "水着とパレオ", kneel=True); g = Garment("Swimsuit", 1024, dict(color="#2c2f45", shade="#141629", thr=.02, soft=.32, rim=.06, spec=0, line="#0d0e1a")); g.sw = {0: None, 1: "#141629", 2: "#f3eee9", 3: "#d9b46a"}
     fr = ([0, 22, 34, 62, 98, 130, 170], [842, 850, 866, 888, 910, 922, 926]); bk = ([0, 24, 48, 84, 118, 146, 170], [838, 842, 846, 858, 886, 914, 926])
     def ff(q):
         x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; t = smoothstep(0, 40, y); nk = neck_line(q, 1300, 1232, 60); xl = lerp(np.interp(z, [1236, 1270, 1305, 1385], [150, 118, 96, 84]), np.interp(z, [1236, 1270, 1305, 1385], [150, 112, 92, 84]), t); return np.minimum(np.minimum(nk, xl - x), bottom_line(q, fr, bk, lambda v: 2000 + 0 * v[:, 2]))
