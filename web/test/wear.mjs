@@ -16,7 +16,7 @@ for (const [id, tints] of L) {
     const casual = id === 'casual'; if (!!see(/Akane_(Shirt|Jeans|Arms|Neck)/) !== casual) out.push('Tシャツの出し入れ'); if (!!see(/wear_Akane_Body/) === casual) out.push('素体の出し入れ');
     const hem = s ? w.now.h.skirt.z1 / 1000 : 0, off = ch.sitting() === 'Sit' ? 'Seiza' : 'Sit';                                             // すそより下の節には布が無い。座り方は服で決まる
     for (const c of Object.keys(ch.act)) {
-      if (c === off) continue;
+      if (c.startsWith(off)) continue;
       ch.reset(); if (['Idle', 'Walk', 'Run'].includes(c)) { ch.stop(0); ch.setSpeed(c === 'Idle' ? 0 : ch.info.clips[c].speed); } else { ch.setSpeed(0); ch.play(c, .01); if (c === 'Fall') ch.act.Fall.play(); }
       let deep = 0, len = 0, nan = false, slow = 0; const F = Math.ceil(ch.info.clips[c].sec * 60);
       for (let i = 0; i < F; i++) {

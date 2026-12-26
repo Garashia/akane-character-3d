@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Drive } from './motion.js';
 import { loadCharacter, FACES, EMOTES } from './character.js';
 import { MAPS } from './worlds.js';
 import { light as toonLight } from './toon.js';
@@ -32,7 +33,7 @@ const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI
 blob.renderOrder = 2; scene.add(blob);
 
 let W = null, ch = null, busy = false, scaleDpr = 1;
-const P = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, vy: 0, air: false, landT: 0 };
+const P = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, vy: 0, air: false, landT: 0 }, D = new Drive(), GO = { rest: new THREE.Vector3() };
 const C = { yaw: 0, pitch: .10, dist: 3.4, tDist: 3.4, tYaw: 0, tPitch: .10, h: 1.1, free: false };
 
 // ---------------------------------------------------------------- 足あと
@@ -129,7 +130,7 @@ async function dress(id, tint, quiet) {
   if (!ch) return; const n = ++fitting, b = document.querySelector(`.fit[data-id="${id}"]`); b?.classList.add('busy');
   try {
     if (!(await ch.wear.set(id, tint ?? store.get('tint.' + id, null)))) return;
-    store.set('wear', ch.wear.id); if (ch.wear.tint) store.set('tint.' + ch.wear.id, ch.wear.tint); place(); if (ch.emote === 'Sit' && ch.cur !== ch.sitting()) ch.play(ch.sitting(), .5); if (!quiet) { say(SAY[ch.wear.id], 3); }
+    store.set('wear', ch.wear.id); if (ch.wear.tint) store.set('tint.' + ch.wear.id, ch.wear.tint); place(); if (/^(Sit|Seiza)$/.test(ch.cur) && ch.cur !== ch.sitting()) ch.play(ch.sitting(), .5); if (!quiet) { say(SAY[ch.wear.id], 3); }
   } catch (e) { console.error(e); if (n === fitting) toast('服を読みこめませんでした。通信環境を確認して、もう一度選んでください'); } finally { b?.classList.remove('busy'); marks(); }
 }
 function setFace(id) { ch.setFace(id); marks(); }
@@ -175,20 +176,21 @@ function photo() {
 function place() { ch.root.position.copy(P.pos); ch.root.position.y += ch.wear.lift; ch.root.rotation.y = P.yaw; ch.root.updateMatrixWorld(true); }
 function move(dt) {
   let x = (key.r || 0) - (key.l || 0) + stick.x, z = (key.u || 0) - (key.d || 0) - stick.y; const mag = Math.min(1, Math.hypot(x, z));
-  const go = mag > .12, run = (key.run || runLock || (stick.id !== null && mag > .96 && runLock)), max = run ? 3.5 : 1.42, sp = go ? (P.prep > 0 && !run ? .35 : 1) * max * ch.feet.pace * (stick.id !== null ? sstep(mag, .1, .85) : 1) : 0;
+  const up1 = ch.seated(), go = mag > .12 && !up1, run = (key.run || runLock || (stick.id !== null && mag > .96 && runLock)), max = run ? 3.5 : 1.42, sp = go ? (P.prep > 0 && !run ? .35 : 1) * max * ch.feet.pace * (stick.id !== null ? sstep(mag, .1, .85) : 1) : 0;
+  if (up1 && (mag > .12 || jumpQ)) { ch.rise(1.35); jumpQ = false; }                                   // 座っているときは、立ち上がってから動く
   if (go && ch.emote) { ch.stop(.18); marks(); }
   const a = Math.atan2(x, z), dir = C.yaw + Math.PI - a;                                  // カメラから見た奥が前
-  const tx = go ? Math.sin(dir) * sp : 0, tz = go ? Math.cos(dir) * sp : 0, k = P.air ? 1.6 : go ? 9 : 12; P.vel.x = damp(P.vel.x, tx, k, dt); P.vel.z = damp(P.vel.z, tz, k, dt);
-  if (go) { let d = dir - P.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); P.yaw += d * (1 - Math.exp(-10 * dt)); }
+  if (D.yaw !== P.yaw) D.reset(P.yaw); D.update(dt, go ? dir : null, sp, P.vel, P.air); P.yaw = D.yaw;     // 体の向きに沿って、加速・減速しながら進む
   let nx = P.pos.x + P.vel.x * dt, nz = P.pos.z + P.vel.z * dt;
   for (const [sx, sz, r] of W.solid) { const dx = nx - sx, dz = nz - sz, R = r + .20, d2 = dx * dx + dz * dz; if (d2 < R * R) { const d = Math.sqrt(d2) || 1e-3; nx = sx + dx / d * R; nz = sz + dz / d * R; } }
   const R = Math.hypot(nx, nz); if (R > W.bound) { nx *= W.bound / R; nz *= W.bound / R; } if (W.minZ !== undefined) nz = Math.max(nz, W.minZ);
   const real = dt > 0 ? Math.hypot(nx - P.pos.x, nz - P.pos.z) / dt : 0; P.pos.x = nx; P.pos.z = nz; const g = W.height(nx, nz);
-  if (jumpQ && !P.air && !(P.prep > 0)) { const v = Math.hypot(P.vel.x, P.vel.z); P.prep = v > 1.8 ? .10 : .30; if (ch.emote) ch.stop(.1); ch.play('Jump', .08); ch.act.Jump.time = .30 - P.prep; } jumpQ = false;     // しゃがんで伸び上がってから離れる
-  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = 2.9; } }
-  if (P.air) { P.vy -= 9.8 * dt; P.pos.y += P.vy * dt; if (P.vy < 0 && P.pos.y <= g) { P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .08); else ch.stop(.16); } } else P.pos.y = g;
-  if (!P.air && ch.cur === 'Land' && Math.hypot(P.vel.x, P.vel.z) > .8) ch.stop(.12);
-  ch.setSpeed(P.air ? 0 : damp(ch.speed || 0, Math.min(real, Math.hypot(P.vel.x, P.vel.z)), 18, dt));     // 壁に当たって進めないときは足踏みしない
+  if (jumpQ && !P.air && !(P.prep > 0)) { const v = Math.hypot(P.vel.x, P.vel.z); P.prep = v > 1.8 ? .10 : .30; if (ch.emote) ch.stop(.1); ch.play('Jump', v > 1.8 ? .20 : .08); ch.act.Jump.time = .30 - P.prep; } jumpQ = false;     // しゃがんで伸び上がってから離れる
+  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = 2.9; P.late = -P.prep; } }
+  if (P.air) { const h = P.late ?? dt; P.late = null; P.vy -= 9.8 * h; P.pos.y += (P.vy + 4.9 * h) * h; if (P.vy < 0 && P.pos.y <= g) { ch.kick = { v: new THREE.Vector3(0, P.vy, 0), t: Math.max(0, dt - (g - P.pos.y) / -P.vy) }; P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .16); else { ch.stop(.17); ch.phase = 0; } } } else P.pos.y = g;
+  if (!P.air && ch.cur === 'Land' && Math.hypot(P.vel.x, P.vel.z) > .8) ch.stop(.24);
+  const up = Math.max(0, P.pos.y - g); Object.assign(GO, { moving: go, air: P.air, fall: P.air ? (P.vy + Math.sqrt(P.vy * P.vy + 19.6 * up)) / 9.8 : 0, vel: Math.hypot(P.vel.x, P.vel.z), acc: P.air ? 0 : D.ac, spin: D.spin, err: D.err }); GO.rest.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)).multiplyScalar(P.air ? 0 : D.rest || 0); ch.go = GO;
+  const v = Math.hypot(P.vel.x, P.vel.z); ch.setSpeed(damp(ch.speed || 0, Math.min(real, v), real < v * .6 ? 7 : 18, dt));     // 壁に当たって進めないときは足踏みしない
 }
 const tgt = new THREE.Vector3(), tmp = new THREE.Vector3();
 function camera(dt) {

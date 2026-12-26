@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { toonMaterial, outlineMaterial } from './toon.js';
 import { Skirt, Sleeve } from './cloth.js';
+import { refine } from './smooth.js';
 
 const ICON = { casual: '👕', bikini: '👙', pareo: '🌺', sport: '🏃', hoodie: '🧢', sundress: '👒', knit: '🧶', coat: '🧣', office: '💼', cafe: '☕', yukata: '🎆', dress: '✨', pajama: '🌙' };
 const CASUAL = { id: 'casual', label: 'Tシャツとジーンズ', tints: {} };
@@ -18,7 +19,7 @@ function geometry(d, at) {
   const nr = at(Int8Array, d.nrm), N = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) N[i * 3 + k] = nr[i * 4 + k] / 127;
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('_ow', new THREE.BufferAttribute(W, 1));
   g.setAttribute('uv', d.uv ? new THREE.BufferAttribute(at(Uint16Array, d.uv), 2, true) : new THREE.BufferAttribute(new Float32Array(n * 2), 2));
-  g.setAttribute('skinIndex', new THREE.BufferAttribute(at(Uint8Array, d.ji), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(at(Uint8Array, d.jw), 4, true)); g.setIndex(new THREE.BufferAttribute(n < 65536 ? at(Uint16Array, d.idx) : at(Uint32Array, d.idx), 1)); return g;
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(at(Uint8Array, d.ji), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(at(Uint8Array, d.jw), 4, true)); g.setIndex(new THREE.BufferAttribute(n < 65536 ? at(Uint16Array, d.idx) : at(Uint32Array, d.idx), 1)); return refine(g);
 }
 
 export class Wardrobe {
@@ -41,7 +42,7 @@ export class Wardrobe {
   async body() {
     return (this.bd ||= (async () => {
       const { h, at } = unpack(await this.file('body.bin')), G = new THREE.Group(), parts = {}, sk = this.skeleton(h.joints); G.visible = false;
-      for (const d of h.meshes) { const g = geometry(d, at), full = g.index.array; g.setAttribute('aTuck', new THREE.BufferAttribute(new Uint8Array(d.n), 1, true)); const mat = toonMaterial(d.mat.name, d.mat, {}, true, { TUCK: 1 }); this.mesh(d, g, sk, mat, G); parts[d.name] = { g, full }; }
+      for (const d of h.meshes) { const g = geometry(d, at), full = g.index.array; g.setAttribute('aTuck', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count), 1, true)); const mat = toonMaterial(d.mat.name, d.mat, {}, true, { TUCK: 1 }); this.mesh(d, g, sk, mat, G); parts[d.name] = { g, full }; }
       this.ch.model.add(G); return { G, parts };
     })());
   }
@@ -58,7 +59,7 @@ export class Wardrobe {
   async set(id, tint = null) {
     await this.index(); const me = ++this.want, it = this.list.find((x) => x.id === id) || this.list[0]; id = it.id; const names = Object.keys(it.tints); tint = names.includes(tint) ? tint : names[0] ?? null;
     const o = id === 'casual' ? null : await this.load(id), b = o ? await this.body() : null; if (me !== this.want) return false;                     // 読んでいる間に別の服が選ばれた
-    if (o) { this.color(o, tint); o.last = performance.now(); if (this.id !== id) for (const [n, { g, full }] of Object.entries(b.parts)) { const t = o.tuck[n], a = g.attributes.aTuck; a.array.set(t); a.needsUpdate = true; const ix = []; for (let i = 0; i < full.length; i += 3) if (t[full[i]] < 255 || t[full[i + 1]] < 255 || t[full[i + 2]] < 255) ix.push(full[i], full[i + 1], full[i + 2]); g.setIndex(new THREE.BufferAttribute(new full.constructor(ix), 1)); } }
+    if (o) { this.color(o, tint); o.last = performance.now(); if (this.id !== id) for (const [n, { g, full }] of Object.entries(b.parts)) { const t = o.tuck[n], a = g.attributes.aTuck; a.array.set(t); g.userData.from.forEach(([p, q], i) => { a.array[g.userData.base + i] = (a.array[p] + a.array[q]) / 2; }); a.needsUpdate = true; const ix = []; for (let i = 0; i < full.length; i += 3) if (a.array[full[i]] < 255 || a.array[full[i + 1]] < 255 || t[full[i + 2]] < 255) ix.push(full[i], full[i + 1], full[i + 2]); g.setIndex(new THREE.BufferAttribute(new full.constructor(ix), 1)); } }
     const first = this.id !== id; this.id = id; this.tint = tint; this.now = o; this.lift = o ? o.h.lift / 1000 : 0; this.stride = o ? o.h.stride : 1; this.dynamic = [];
     if (o) { if (o.h.skirt) { if (first) this.skirt.set(o.h.skirt); this.dynamic.push(this.skirt); } for (const n of Object.keys(this.sleeves)) if (o.h.joints.includes(n)) { if (first) this.sleeves[n].reset(); this.dynamic.push(this.sleeves[n]); } }
     this.show(this.shown); this.trim(); return true;

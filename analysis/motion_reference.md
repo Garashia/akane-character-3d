@@ -73,6 +73,27 @@
 - 足首の背屈は、体重をかけない計測では 14〜20° ですが、着地では 32〜37° まで曲がります [6]。上限は後者にしました。
 - 外旋の範囲は、肩を上げた角度で本来は変わります。ここでは一定の値で検査しています。
 
+## 動きの切り替わりと、体の重さ（3.2.0）
+
+クリップの上に重ねる層を `web/src/motion.js` にまとめました。数値はファイルの先頭にあります。
+
+| 項目 | 資料の値 | あかね | 確かさ |
+|---|---|---|---|
+| 動きの切り替え | 新しい動きへすぐ切り替え、前の姿勢と速度の差だけを減衰させる（慣性補間）[12] [13] | 臨界減衰のばね。差が半分になる時間は 0.05〜0.22 秒 | 要約 |
+| 加速、旋回での傾き | 水平の加速度と重力の比から角度を求め、背骨に分けて、見た目に合わせて弱める [14] | 力学どおりの約 6 割。前 9°、後ろ 11°、横 10° まで | 要約 |
+| 曲がるときの頭 | 頭は胴より 0.2〜0.6 秒早く、曲がる向きへ向き始める [15] | 操作への反応を優先し、頭と胸が腰より先に向く。先行は 0.04〜0.1 秒 | 要約 |
+| 歩き出し | 足が離れる前に、重心が支える足と前方へ移る [16] | 前へ傾いてから、曲がる側の足を先に出す | 要約 |
+| 踏み切り | 地面を押している間に加速し、離れる瞬間の腰の速さが跳ぶ速さになる | 腰を 0.11 秒で毎秒 2.9m まで加速 | 計算 |
+
+## やわらかい部分（3.2.0）
+
+| 項目 | 資料の値 | あかね | 確かさ |
+|---|---|---|---|
+| 胸の形 | 頂点より上はまっすぐな斜面、下は丸い。上下の比は 45:55 が自然とされ、実測の平均は 59:41 という報告もある [17] [18] | まっすぐな斜面と丸い下側を、設定画の横顔に合わせて当てはめた | 要約 |
+| 揺れの向き | 跳ぶ動きでは上下が大きく、左右は小さい [19] | 上下を主とし、左右は 6 割、前後は 4.5 割だけ受け取る | 要約 |
+| 揺れの速さ | 胸郭に対する動きは 4 Hz 付近で最大。減衰比は 0.215（80B、支えなし）[20] | 2.9 Hz、減衰比 0.26（下着と服の支えを含む） | 要約 |
+| 着地での動き | スポーツブラで上下 28.8mm、支えなしで 51.5mm [21] | 骨の先で 20mm 前後。服が支える強さは服ごとに変える | 要約 |
+
 ## 根拠が見つからなかったもの
 
 - 床にひざを抱えて座るときの関節角の実測値は見つかりませんでした。可動域の中で、手がすねに触れる位置を探索して決めています。
@@ -91,3 +112,13 @@
 9. [手をふる動作の周波数（arXiv 2003.02348）](https://arxiv.org/abs/2003.02348)
 10. [関節可動域表示ならびに測定法（日本リハビリテーション医学会）](https://www.jarm.or.jp/)
 11. [Soucie ほか、関節可動域の基準値（PubMed 21070485）](https://pubmed.ncbi.nlm.nih.gov/21070485/)
+12. [Inertialization: High-Performance Animation Transitions in Gears of War（GDC）](https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions)
+13. [Dead Blending（Daniel Holden）](https://theorangeduck.com/page/dead-blending)
+14. [Physics-Driven Lean（Vulkan Tutorial）](https://docs.vulkan.org/tutorial/latest/Advanced_glTF/Procedural_Animation_IK/06_physics_driven_lean.html)
+15. [Walking along curved paths of different angles: the relationship between head and trunk turning](https://link.springer.com/article/10.1007/s00221-008-1525-3)
+16. [Asymmetry of Anticipatory Postural Adjustment During Gait Initiation](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4234748/)
+17. [胸の上下の比と見た目の好みの調査（PMC6908378）](https://pmc.ncbi.nlm.nih.gov/articles/PMC6908378)
+18. [上下の比の実測（SCIRP）](https://scirp.org/journal/paperinformation?paperid=115831)
+19. [Multiplanar breast kinematics during different exercise modalities（ポーツマス大学）](https://researchportal.port.ac.uk/en/publications/multiplanar-breast-kinematics-during-different-exercise-modalitie/)
+20. [胸の動きの有限要素解析（Ergonomics 2013）](https://informahealthcare.com/doi/abs/10.1080/00140139.2013.777798)
+21. [跳躍の着地でのブラの効果（ISBS）](https://ojs.ub.uni-konstanz.de/cpa/article/view/6456/5823)

@@ -5,6 +5,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMaterial, outlineMaterial, head, setHead } from './toon.js';
 import { Wardrobe } from './wear.js';
 import { Gaze } from './gaze.js';
+import { refine } from './smooth.js';
+import { Pose, Body, Soft, smooth } from './motion.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
@@ -55,6 +57,7 @@ export class Character {
     for (const o of list) {
       const n = o.material.name, d = info.materials[n];
       if (o.geometry.attributes.color && o.geometry.attributes.color.itemSize === 4) stripAlpha(o.geometry);
+      if (/Akane_(Shirt|Jeans|Arms_1|Neck|Ankles)/.test(o.name)) refine(o.geometry);
       const eye = /_Eye_[LR]_(Iris|Pupil|Ring|Light)/.test(o.name) ? o.name : '';                      // 目の部品は 1 つずつ別に動かすので、材質も分ける
       o.material = mats[n + eye] ||= toonMaterial(n, d, maps, d.vcol && !!o.geometry.attributes.color, eye ? { IS_EYE: 1 } : {});
       o.frustumCulled = false; o.castShadow = !/Eye|Lash|Brow|Mouth|Fly/.test(o.name + (o.parent?.name || ''));
@@ -79,44 +82,54 @@ export class Character {
     this.act = {};
     for (const c of gltf.animations) {
       const i = info.clips[c.name]; if (!i) continue;
+      if (!/Walk|Run/.test(c.name)) smooth(c);                                              // 1 秒 30 コマの記録を曲線でつなぐ。歩きと走りは、足が着く瞬間の角を残すため直線のまま
       const a = this.act[c.name] = this.mixer.clipAction(c);
       if (!i.loop) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; }
     }
-    for (const n of ['Idle', 'Walk', 'Run']) { this.act[n].play(); this.act[n].setEffectiveWeight(n === 'Idle' ? 1 : 0); }
-    this.loco = 1; this.cur = null; this.emote = null;
+    for (const n of ['Idle', 'Walk', 'Run']) { this.act[n].play(); this.act[n].setEffectiveWeight(n === 'Idle' ? 1 : 0); if (n !== 'Idle') this.act[n].setEffectiveTimeScale(0); }      // 歩きと走りの時刻は、足の運び（phase）から直接決める
+    this.cur = null; this.emote = null; this.next = null; this.half = 0; this.kick = null; this.go = null;
     this.mixer.addEventListener('finished', (e) => {
       const n = e.action.getClip().name;
-      if (n === 'Jump' && this.cur === 'Jump') this.play('Fall', 0.12);
-      else if (n === this.cur && n !== 'Fall') this.stop(0.25);
+      if (n === this.cur && n !== 'Fall') this.next = n;                                       // 切り替えは次のコマの頭で行う
     });
     // 表情
     this.face = {}; this.goal = {}; this.tmpFace = null; this.blinkT = 2; this.blinkP = -1; this.talkT = 0; this.pop = 0; this.lidNow = 0;
     this.setFace('normal');
-    this.look = new THREE.Vector2(); this.lookTarget = null; this.lookBase = null; this.lookSnap = true; this.feet = new Feet(this); this.ground = null; this.gaze = new Gaze(this, info);
+    this.look = new THREE.Vector2(); this.lookTarget = null; this.lookSnap = true; this.feet = new Feet(this); this.ground = null; this.gaze = new Gaze(this, info);
     this.mixer.update(0); this.model.updateMatrixWorld(true);
-    this.springs = new Springs(this, info);
+    this.pose = new Pose(this); this.body = new Body(this); this.springs = new Springs(this, info); this.soft = new Soft(this, info);
     this.skelHelper = new THREE.SkeletonHelper(this.model); this.skelHelper.visible = false;
     this.skelHelper.material.depthTest = false; this.skelHelper.material.linewidth = 2; this.skelHelper.renderOrder = 10;
   }
 
   // ---- 動き
+  // 新しい動きへはすぐ切り替え、姿勢と勢いの差を motion.js の Pose がなめらかに消す。fade はなじむまでの目安の秒数
   play(name, fade = 0.18) {
     const a = this.act[name]; if (!a) return;
-    if (this.cur && this.cur !== name) this.act[this.cur].fadeOut(fade);
-    a.reset().setEffectiveWeight(1).fadeIn(fade).play(); this.cur = name; this.rate = clamp(3 / fade, 4, 12);
+    if (this.cur && this.cur !== name) this.act[this.cur].stop();
+    a.reset().setEffectiveWeight(1).play(); this.cur = name; this.join(fade);
   }
   stop(fade = 0.2) {
     if (!this.cur) return;
-    this.act[this.cur].fadeOut(fade); this.cur = null; this.rate = clamp(3 / fade, 4, 12);
+    this.act[this.cur].stop(); this.cur = null; this.rising = false; this.join(fade);
     if (this.emote) { this.emote = null; this.tmpFace = null; this.applyGoal(); this.onEmoteEnd?.(); }
   }
+  join(fade) { this.half = fade > 0 ? clamp(fade * 0.5, 0.045, 0.22) : 1e-4; }
   doEmote(id) {
     const e = EMOTES.find((x) => x.id === id); if (!e) return;
-    if (this.emote === id) { this.stop(id === 'Sit' ? 0.8 : 0.3); return; }
-    this.play(id === 'Sit' ? this.sitting() : id, id === 'Sit' ? 0.8 : 0.25); this.emote = id;
+    if (this.emote === id && !(id === 'Sit' && this.rising)) { id === 'Sit' ? this.rise() : this.stop(0.3); return; }
+    if (id === 'Sit') this.sit(); else { if (this.emote === 'Sit') { this.rise(); return; } this.play(id, 0.25); } this.emote = id;
     if (this.faceId === 'normal') { this.tmpFace = e.face; this.applyGoal(); }
   }
   sitting() { return this.wear?.now?.h.kneel ? 'Seiza' : 'Sit'; }                         // スカートや浴衣のときは正座
+  // 座る・立つ。腰の下ろし方を決めた動き（SitDown / SeizaDown）を通す。立つときは逆に再生する
+  sit() { const a = this.act[this.sitting() + 'Down'], t = this.rising ? a.time : 0; this.rising = false; this.play(this.sitting() + 'Down', 0.2); a.setEffectiveTimeScale(1); a.time = t; }
+  rise(rate = 1.15) {
+    if (this.rising || !this.seated()) return; const n = this.cur.replace('Down', '') + 'Down', a = this.act[n], t = this.cur === n ? a.time : a.getClip().duration; this.rising = true;
+    this.play(n, 0.2); a.time = t; a.setEffectiveTimeScale(-rate);
+  }
+  seated() { return /^(Sit|Seiza)/.test(this.cur || ''); }
+  low() { const a = this.act[this.cur]; return this.cur === 'Sit' || this.cur === 'Seiza' || (this.seated() && a.time / a.getClip().duration > 0.55); }        // 腰が床の近くにあるか
   setSpeed(v) { this.speed = v; }
 
   // ---- 表情
@@ -179,30 +192,31 @@ export class Character {
       const q = Q().setFromAxisAngle(up.clone().applyQuaternion(rq), a).multiply(Q().setFromAxisAngle(rt.clone().applyQuaternion(rq), -b));
       bone.quaternion.premultiply(inv.multiply(q).multiply(pw)); bone.updateMatrixWorld(true);
     };
-    this.lookBase = [this.bones.Neck, H].map((b) => [b, b.quaternion.clone()]);
-    turn(this.bones.Neck, x * 0.32, y * 0.25); turn(H, x * 0.40, y * 0.42);
+    const lead = clamp(x * 0.72 + (this.body.head || 0), -0.9, 0.9) - x * 0.72;                    // 曲がる向きへ、体より先に頭を向ける
+    turn(this.bones.Neck, x * 0.32 + lead * 0.4, y * 0.25); turn(H, x * 0.40 + lead * 0.6, y * 0.42);
     this.gaze.update(dt);                                    // 首が向ききれない残りは目で追う
   }
 
   update(dt, grounded = true) {
     const v = this.speed || 0, i = this.info.clips;
-    this.loco = damp(this.loco, this.cur ? 0 : 1, this.rate || 12, dt);
+    if (this.next) { const n = this.next; this.next = null; if (n === this.cur) n === 'Jump' ? this.play('Fall', 0.16) : /Down$/.test(n) && !this.rising ? this.play(this.sitting(), 0.4) : this.stop(0.3); }
     const w = i.Walk.speed, r = i.Run.speed;
     const run = clamp((v - w * 1.15) / (r * 0.82 - w * 1.15), 0, 1), walk = clamp(v / (w * 0.7), 0, 1) * (1 - run), idle = 1 - Math.min(1, walk + run);
-    this.act.Idle.setEffectiveWeight(idle * this.loco + 1e-4); this.act.Walk.setEffectiveWeight(walk * this.loco); this.act.Run.setEffectiveWeight(run * this.loco);
+    const on = this.cur ? 0 : 1; this.act.Idle.setEffectiveWeight(idle * on + 1e-4); this.act.Walk.setEffectiveWeight(walk * on); this.act.Run.setEffectiveWeight(run * on);
+    // 止まっているところから歩き出すときは、曲がる側の足が地面を離れるところから始める（左右の足がそろった姿勢から自然につながる）
+    if (this.go?.moving && !this.went && v < 0.3) this.phase = this.go.err > 0 ? 0.62 : 0.12; this.went = !!this.go?.moving;
     // 歩幅をそろえて足のすべりを抑える
     const cad = 1 / lerp(i.Walk.sec, i.Run.sec, run) * clamp(v / Math.max(lerp(w, r, run), 0.1), 0.6, 1.6) / this.feet.stride;
     this.phase = ((this.phase || 0) + cad * dt) % 1;
-    // 視線で足した首の回転を戻してから進める。mixer は値が変わらない骨を書き直さないので、戻さないと毎コマ足されて首が回り続ける
-    for (const [b, q] of this.lookBase || []) b.quaternion.copy(q);
-    this.feet.restore();
-    this.mixer.update(dt);
-    for (const n of ['Walk', 'Run']) this.act[n].time = this.phase * i[n].sec;
+    this.pose.restore(); const half = this.half, kick = this.kick; this.half = 0; this.kick = null;
+    const step = (k) => { for (const n of ['Walk', 'Run']) this.act[n].time = ((this.phase + k) % 1 + 1) % 1 * i[n].sec; };
+    if (half) { step(-cad * dt); this.mixer.update(0); this.pose.before(); }
+    step(0); this.mixer.update(dt); this.pose.after(dt, half, kick);
     this.root.updateMatrixWorld(true);
-    this.feet.update(dt, { ground: this.ground, lie: this.cur === 'Sit' || this.cur === 'Seiza', kneel: this.cur === 'Seiza' });
-    this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
+    this.feet.update(dt, { ground: this.ground, lie: this.low(), kneel: this.low() && /^Seiza/.test(this.cur) });
+    this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); this.soft.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
   }
-  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.wear?.reset(); }
+  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.soft.reset(); this.body.reset(); this.wear?.reset(); }
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -212,22 +226,19 @@ function stripAlpha(g) {
   g.setAttribute('color', new THREE.BufferAttribute(out, 3));
 }
 
-// 髪・イヤリング・胸のばね。先端の位置を速度付きで追いかけ、長さと曲がりの上限を守る
+// 髪・イヤリングのばね。先端の位置を速度付きで追いかけ、長さと曲がりの上限を守る
 class Springs {
   constructor(ch, info) {
     this.ch = ch; this.wind = V(); this.list = [];
     const by = Object.fromEntries(info.bones.map((b) => [b.n, b]));
     const P = (a) => V().set(a[0], a[2], -a[1]);
     for (const b of info.bones) {
-      const m = /^Hair|^Earring|^Bust/.exec(b.n); if (!m || !ch.bones[b.n]) continue;
+      const m = /^Hair|^Earring/.exec(b.n); if (!m || !ch.bones[b.n]) continue;
       const bone = ch.bones[b.n], len = P(b.t).distanceTo(P(b.h));
       const second = /2(_|$)/.test(b.n);
       const kind = m[0] === 'Hair' ? { k: second ? 90 : 150, d: 7.5, g: second ? 0.9 : 0.35, max: second ? 0.34 : 0.17, w: 1 }
-        : m[0] === 'Earring' ? { k: 14, d: 1.8, g: 6.5, max: 0.8, w: 0.6 } : { k: 420, d: 16, g: 0, max: 0.10, w: 0 };
-      // 親のローカル座標で、休止姿勢の先端の向き
-      const wq = bone.getWorldQuaternion(Q()).invert();
-      const dir = P(b.t).sub(P(b.h)).normalize().applyQuaternion(ch.root.getWorldQuaternion(Q()));
-      const axis = m[0] === 'Hair' || m[0] === 'Earring' || m[0] === 'Bust' ? V().set(0, 1, 0) : dir.applyQuaternion(wq);
+        : { k: 14, d: 1.8, g: 6.5, max: 0.8, w: 0.6 };
+      const axis = V().set(0, 1, 0);
       this.list.push({ bone, axis, len, rest: bone.quaternion.clone(), tip: V(), vel: V(), ...kind });
     }
     void by; this.reset();

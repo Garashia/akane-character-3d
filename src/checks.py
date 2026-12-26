@@ -46,7 +46,8 @@ def run(pose, parts, bones, clips, per=4, step=3):
     SL = {s: [f for f in S.F if max(f) < S.tag["cloth"][1] and min(S.srow[list(f)]) >= 1 and np.sign(S.V[f[0], 0]) == s] for s in (1, -1)}
     RAYS = [unit(np.array([x, y, z], float)) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if x or y or z]
     for c in clips:
-        for t in np.linspace(0, 1, per, endpoint=False) + .5 / per:
+        per_ = per * 3 if c.endswith("Down") else per                                        # 姿勢が大きく変わる動きは細かく見る
+        for t in np.linspace(0, 1, per_, endpoint=False) + .5 / per_:
             P = pose(c, float(t), bones)
             a, j, s = (P.skin(m) for m in (A, J, S))
             tj, ts, all_ = bvh(j, J.F), bvh(s, SF), bvh(s, S.F)

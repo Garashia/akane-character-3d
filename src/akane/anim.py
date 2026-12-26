@@ -25,6 +25,17 @@ def key(t, ks):
     return out[0] if len(out) == 1 else np.array(out)
 
 
+def flow(t, ks):
+    """[(時刻, 値...)] を、途中の点で止まらずに通り抜ける曲線でつなぐ（単調 3 次）。両端では止まる"""
+    k = np.array(ks, float); x, y = k[:, 0], k[:, 1:]; h = np.diff(x)[:, None]; d = np.diff(y, axis=0) / h; m = np.zeros_like(y)
+    a, b, wa, wb = d[:-1], d[1:], 2 * h[1:] + h[:-1], h[1:] + 2 * h[:-1]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        m[1:-1] = np.where(a * b > 0, (wa + wb) / (wa / a + wb / b), 0)
+    i = int(np.clip(np.searchsorted(x, t, "right") - 1, 0, len(x) - 2)); u = np.clip((t - x[i]) / h[i, 0], 0, 1); u2, u3 = u * u, u * u * u
+    r = (2 * u3 - 3 * u2 + 1) * y[i] + (u3 - 2 * u2 + u) * h[i] * m[i] + (3 * u2 - 2 * u3) * y[i + 1] + (u3 - u2) * h[i] * m[i + 1]
+    return float(r[0]) if len(r) == 1 else r
+
+
 def relaxed(P, arms=True):
     """力を抜いた立ち姿の腕と指"""
     for s in "LR":
@@ -87,15 +98,21 @@ def run(P, t):
 
 
 def jump(P, t):
-    """しゃがむ → 伸び上がる → 離れる（0.30 秒 = 位相 .5）→ 上昇の姿勢"""
-    d = key(t, [(0, 0), (.23, 1), (.50, 0), (1, 0)]); h = key(t, [(0, 0), (.28, 0), (.50, 1), (1, 1)]); a = key(t, [(0, 0), (.48, 0), (.90, 1), (1, 1)])
-    P.T = np.array([0, 24 * d - 6 * h, -138 * d - 4 + 58 * h])
-    P.rot("Hips", 26 * d - 3 * h).rot("Spine", 12 * d - 4 * h).rot("Chest", 4 * d - 4 * h).rot("Head", -24 * d + 2 * h)
+    """しゃがむ → 伸び上がる → 離れる（0.30 秒 = 位相 .5）→ 上昇の姿勢
+
+    地面を押している 0.11 秒で腰を 158mm 加速し、離れる瞬間の速さを跳ぶ速さ（毎秒 2.9m）と同じにする。ここがずれると、押し出されたように見える。
+    腕は先に後ろへ引き、足が離れたあとまで振り上げ続ける（反動の動きは体の中心から手先へ順に伝わる）。
+    """
+    T0 = .318; c = key(t, [(0, 0), (T0, 1), (1, 1)]); u = np.clip((t - T0) / (.5 - T0), 0, 1); h = u ** 1.5
+    d = key(t, [(0, 0), (.26, 1), (.68, 0), (1, 0)]); a = key(t, [(0, 0), (.48, 0), (.90, 1), (1, 1)])
+    back = key(t, [(0, 0), (.24, 1), (.50, 0), (1, 0)]); up = key(t, [(0, 0), (.22, 0), (.74, 1), (1, 1)])
+    P.T = np.array([0, 20 * d - 6 * h, lerp(-104 * c, 54, u * u) - 4 * (1 - u * u)])
+    P.rot("Hips", 20 * d - 3 * up).rot("Spine", 10 * d - 4 * up).rot("Chest", 4 * d - 4 * up).rot("Head", -18 * d + 2 * up)
     for s, k in (("L", 1), ("R", -1)):
-        P.rs("UpperArm", s, 38 * d - (66 if k > 0 else 42) * h, 1 - 18 * h, 0).rs("LowerArm", s, -22 - 26 * h, 8, 0).curl(s, 16, thumb=10)
+        P.rs("UpperArm", s, 34 * back - (66 if k > 0 else 42) * up, 1 - 18 * up, 0).rs("LowerArm", s, -20 - 28 * up, 8, 0).curl(s, 16, thumb=10)
         y, z = G.BALL + G._r(46 * h) @ (G.ANKLE - G.BALL)
-        up = np.array([k * 82, AN[1] + (-60 if k > 0 else 90), AN[2] + (175 if k > 0 else 78)])        # 空中: 片ひざを軽く引き上げる
-        P.leg(s, lerp(np.array([k * AN[0], y, z]), up, a), (lerp(46 * h, 26 if k > 0 else 44, a), 0, 5), toe=-34 * h * (1 - a))
+        tuck = np.array([k * 82, AN[1] + (-60 if k > 0 else 90), AN[2] + (175 if k > 0 else 78)])        # 空中: 片ひざを軽く引き上げる
+        P.leg(s, lerp(np.array([k * AN[0], y, z]), tuck, a), (lerp(46 * h, 26 if k > 0 else 44, a), 0, 5), toe=-34 * h * (1 - a))
     return P
 
 
@@ -110,12 +127,12 @@ def fall(P, t):
 
 
 def land(P, t):
-    """つま先から着き、0.26 秒で沈み込んで受け止める"""
-    d = key(t, [(0, .30), (.325, 1), (1, 0)]); h = 18 * (1 - w01(t, 0, .12))
-    P.T = np.array([0, 22 * d, -140 * d - 3])
-    P.rot("Hips", 24 * d).rot("Spine", 11 * d).rot("Chest", 4 * d).rot("Neck", 2).rot("Head", -20 * d - 1)
+    """つま先から着き、沈み込んで受け止め、立ち上がる。落ちてきた勢いで沈む分は、画面側（motion.js）が速さに合わせて足す"""
+    d = key(t, [(0, .10), (.34, 1), (1, 0)]); h = 18 * (1 - w01(t, 0, .12)); m = key(t, [(0, .2), (.40, 1), (1, 0)])
+    P.T = np.array([0, 20 * d, -88 * d - 3])
+    P.rot("Hips", 22 * d).rot("Spine", 10 * m).rot("Chest", 5 * m).rot("Neck", 3 * m).rot("Head", -22 * d - 1)
     for s in "LR":
-        P.rs("UpperArm", s, 1 + 12 * d, 1.5 - 28 * d, 0).rs("LowerArm", s, -12 - 34 * d, 1.5, -10 * (1 - d)).curl(s, (9, 14, 10), thumb=8)
+        P.rs("UpperArm", s, 1 + 12 * m, 1.5 - 24 * m, 0).rs("LowerArm", s, -12 - 32 * m, 1.5, -10 * (1 - m)).curl(s, (9, 14, 10), thumb=8)
         tiptoe(P, s, h, knee_out=4)
     return P
 
@@ -137,9 +154,8 @@ def wave(P, t):
 
 
 def cheer(P, t):
-    e = key(t, [(0, 0), (.16, -.35), (.32, 1), (.80, 1), (1, 0)])
     b = abs(S(2 * PI * t * 2.0)) * w01(t, .28, .36) * (1 - w01(t, .76, .84))
-    d, up = max(-e, 0), max(e, 0)
+    d = .35 * key(t, [(0, 0), (.15, 1), (.31, 0), (1, 0)]); up = key(t, [(0, 0), (.11, 0), (.36, 1), (.80, 1), (1, 0)])
     P.T = np.array([0, 0, -4 - 120 * d + 26 * b])
     P.rot("Hips", 12 * d - 2 * up).rot("Spine", 8 * d - 5 * up).rot("Chest", -6 * up).rot("Head", -8 * d - 6 * up)
     relaxed(P)
@@ -218,9 +234,53 @@ SIT_Z = -806.0
 # 手首の位置 (mm) と、ひじ・指先の向き。体や反対の手に触れる手前で止まるよう tools/fit_hands.py が決めた
 HANDS = {
     "Bow": {"L": ([116.2, -163.5, 962.6, .38, 1.08], [63.9, -167.9, 926.7, .34, 1.16]), "R": ([69.1, -150.9, 999.2, .40, .60], [85.7, -110.7, 898.3, .61, .24])},
-    "Think": {"L": [26.6, -170.0, 1163.0, .16, -.36], "R": [29.2, -168.2, 1325.5, .74, -1.13, .82, .31]},
+    "Think": {"L": [38.6, -186.0, 1165.1, 0, -.37], "R": [32.6, -163.0, 1321.8, .59, -1.21, .81, .21]},
     "Sit": {"L": [115.5, -249.5, 346.8, -.31, -.12, -.07, .23], "R": [114.7, -261.6, 327.1, .16, -.06, -.45, .05]},
 }
+
+
+def sit_down(P, t):
+    """立つ → 片足を前へ出してしゃがみ、右手を床につく → 腰を下ろす → 反対の足を寄せる。逆に再生すると立ち上がる動きになる
+
+    まっすぐ下へ動かすと「見えない椅子」に座って見えるので、体重を足から手へ移しながら、腰を弧をえがいて下ろす。
+    """
+    y, z = flow(t, [(0, 0, -4), (.30, 34, -170), (.56, 104, -520), (.86, 156, SIT_Z), (1, 150, SIT_Z)])
+    P.T = np.array([0, y, z])
+    hip, sp, ch, hd = flow(t, [(0, 0, 0, 0, 0), (.34, 30, 18, 8, -26), (.56, 9, 30, 16, -24), (.82, -13, 24, 16, -20), (1, -14, 24, 16, -20)])
+    tw = key(t, [(0, 0), (.36, 0), (.58, 1), (.74, 1), (.94, 0), (1, 0)])
+    P.rot("Hips", hip).rot("Spine", sp, 0, -7 * tw).rot("Chest", ch, 0, -9 * tw).rot("Head", hd, 0, 10 * tw)
+    for s, k, a, b in (("L", 1, .04, .30), ("R", -1, .46, .74)):                          # 左足を先に出し、右足はあとから寄せる
+        e = key(t, [(0, 0), (a, 0), (b, 1), (1, 1)]); up = 46 * S(PI * e); heel = 0 if k > 0 else 30 * key(t, [(0, 0), (.14, 0), (.44, 1), (.70, 0), (1, 0)])
+        A = lerp(np.array([k * AN[0], AN[1], AN[2]]), np.array([k * 70, -378 + (0 if k > 0 else 26), AN[2]]), e)
+        d = G.BALL + G._r(heel) @ (G.ANKLE - G.BALL) - G.ANKLE; A = A + [0, d[0], d[1] + up]
+        P.leg(s, A, (heel + 10 * S(PI * e), 0, 6), pole=lerp(np.array([.12, -1, .25]), np.array([.10, -.35, 1]), key(t, [(0, 0), (.45, 0), (.85, 1), (1, 1)])))
+        q = HANDS["Sit"][s]; r = key(t, [(0, 0), (.24, 1), (.70, 1), (.92, 0), (1, 0)]); f = key(t, [(0, 0), (.64 if k > 0 else .72, 0), (1, 1)])
+        P.rs("UpperArm", s, (-34 if k > 0 else 10) * r + 1, 1.5 - (20 if k > 0 else 38) * r, 0).rs("LowerArm", s, -12 - 14 * r, 1.5, 0).curl(s, 12, thumb=8)
+        if k < 0:
+            P.reach(s, (300, 250, 80), (1, .1, .9), palm=(.1, .2, -1), fingers=(.55, .8, -.12), e=key(t, [(0, 0), (.26, 0), (.55, 1), (.70, 1), (.94, 0), (1, 0)]))
+        P.reach(s, np.array(q[:3]) + np.array([0, -60, 110]) * (1 - f), (1, q[3], q[4]), palm=(0, 1, -.35), fingers=(-1, q[5], q[6]), e=f)      # ひざの上を越えてから手を下ろす
+    return P
+
+
+def seiza_down(P, t):
+    """立つ → 足を片方ずつ引く → 両ひざをつく（ひざ立ち）→ 足の甲を寝かせて、かかとに腰を下ろす
+
+    ももを立てたまま下りるので、短いスカートでもひざが裾から出ない。
+    """
+    B = P.B; h = B["UpperLeg_L"][0][2]; low = 180.0 - h
+    y, z = flow(t, [(0, 0, -4), (.26, -46, -40), (.46, -105, -190), (.68, -178, 470 - h), (.82, -84, 372 - h), (1, 50, low)]); P.T = np.array([0, y, z])
+    hip, sp, ch, hd = flow(t, [(0, 0, 0, 0, 0), (.42, 9, 9, 4, -12), (.66, 2, 3, 0, -4), (.84, 9, 2, 0, -8), (1, 6, -2, -3, -2)])
+    P.rot("Hips", hip).rot("Spine", sp).rot("Chest", ch).rot("Head", hd)
+    t82 = G.BALL + G._r(82) @ (G.ANKLE - G.BALL)
+    for s, k, a, b in (("L", 1, .02, .27), ("R", -1, .22, .47)):
+        e = key(t, [(0, 0), (a, 0), (b, 1), (1, 1)]); m = key(t, [(0, 0), (.70, 0), (.98, 1), (1, 1)]); pitch = 82 * e
+        d = G.BALL + G._r(pitch) @ (G.ANKLE - G.BALL)
+        A = np.array([k * lerp(AN[0], 52, e), d[0] + (132 - t82[0]) * e, d[1] + 38 * S(PI * e)])
+        P.leg(s, lerp(A, np.array([k * 52, 138, 40]), m), (lerp(pitch, 174, m), 0, lerp(5, -8, e)), toe=-min(pitch, 60) * .7 * (1 - m), pole=(.10, -1, lerp(.05, -.5, e) + .85 * m))
+        r = key(t, [(0, 0), (.36, 1), (.74, 0), (1, 0)]); P.rs("UpperArm", s, 1 - 8 * r, 1.5 - 4 * r, 0).rs("LowerArm", s, -12 - 20 * r, 1.5, 0).curl(s, 12, thumb=8)
+        u = 1 - key(t, [(0, 0), (.68, 0), (.96, 1), (1, 1)]); W = P.world(); o = W[f"UpperLeg_{s}"][1]; d = W[f"LowerLeg_{s}"][1] - o; d = np.array([0, d[1], d[2]]) / np.hypot(d[1], d[2]); n = np.array([0, d[2], -d[1]])     # ももに沿う向きと、ももの表の向き
+        P.reach(s, np.array([100 + 112 * u, o[1], o[2]]) + (91 - 60 * u) * d + 171 * n, (1, .6, .2), palm=-1.09 * n + .10 * d + [-.10, 0, 0], fingers=1.115 * d + .055 * n + [-.34, 0, 0], e=key(t, [(0, 0), (.44, 0), (.78, 1), (1, 1)]))
+    return P
 
 
 def dance(P, t):
@@ -249,7 +309,7 @@ CLIPS = {
     "Idle": (idle, 4.0, True, 0), "Walk": (walk, G.WALK["sec"], True, G.WALK["L"] / 1000 / G.WALK["sec"]), "Run": (run, G.RUN["sec"], True, G.RUN["L"] / 1000 / G.RUN["sec"]),
     "Jump": (jump, .60, False, 0), "Fall": (fall, 1.2, True, 0), "Land": (land, .80, False, 0),
     "Wave": (wave, 2.8, False, 0), "Cheer": (cheer, 2.6, False, 0), "Bow": (bow, 4.3, False, 0), "Think": (think, 3.6, False, 0),
-    "Stretch": (stretch, 3.4, False, 0), "Sit": (sit, 4.0, True, 0), "Seiza": (seiza, 4.0, True, 0), "Dance": (dance, 4.0, True, 0),
+    "Stretch": (stretch, 3.4, False, 0), "Sit": (sit, 4.0, True, 0), "Seiza": (seiza, 4.0, True, 0), "SitDown": (sit_down, 1.3, False, 0), "SeizaDown": (seiza_down, 1.7, False, 0), "Dance": (dance, 4.0, True, 0),
 }
 
 
