@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Feet } from './feet.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMaterial, outlineMaterial } from './toon.js';
+import { Wardrobe } from './wear.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
@@ -38,7 +39,7 @@ export async function loadCharacter(base, onProgress) {
     maps[n] = t;
   }));
   const gltf = await new Promise((ok, ng) => new GLTFLoader().load(base + 'akane.glb' + VER, ok, (e) => onProgress?.(e.loaded / (e.total || 10.2e6)), ng));
-  return new Character(gltf, info, maps);
+  const ch = new Character(gltf, info, maps); ch.wear = new Wardrobe(ch, base, VER); return ch;
 }
 
 export class Character {
@@ -186,9 +187,9 @@ export class Character {
     for (const n of ['Walk', 'Run']) this.act[n].time = this.phase * i[n].sec;
     this.root.updateMatrixWorld(true);
     this.feet.update(dt, { ground: this.ground, lie: this.cur === 'Sit' });
-    this.updateFace(dt); this.updateLook(dt); this.springs.update(dt);
+    this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
   }
-  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); }
+  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.wear?.reset(); }
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 

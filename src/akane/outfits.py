@@ -22,9 +22,9 @@ class Ctx:
         """1 本の骨に付ける"""
         W = np.zeros((n, len(self.bones))); W[:, self.bones.index(name)] = 1; return W
 
-    def like(self, P, k=6):
-        """体の近い所と同じウェイト"""
-        i, w = near(P, self.b.V[self.b.used], k); return pick(self.W[self.b.used], i, w)
+    def like(self, P, k=6, trunk=False):
+        """体の近い所と同じウェイト。trunk: 腕を除く（帯や裾が、上げた腕に引かれないように）"""
+        u = self.b.used & ((np.abs(self.b.part) != 1) if trunk else True); i, w = near(P, self.b.V[u], k); return pick(self.W[u], i, w)
 
 
 class Outfit:
@@ -49,25 +49,35 @@ def bottom_line(P, front, back, waist):
 
 
 # ------------------------------------------------------------------ 水着
+CUP = [(5, 1197), (3, 1222), (16, 1262), (50, 1312), (64, 1327), (76, 1322), (96, 1283), (119, 1243), (128, 1212), (110, 1197), (64, 1184), (28, 1187)]
+
+
+def brief_line(q):
+    fr = ([0, 22, 34, 62, 98, 130, 170], [842, 850, 866, 890, 915, 932, 938]); bk = ([0, 24, 48, 84, 118, 146, 170], [838, 842, 846, 860, 892, 926, 938])
+    return bottom_line(q, fr, bk, lambda q: 972 - 9 * np.exp(-(q[:, 0] / 70) ** 2) * (q[:, 1] < 0) + 5 * (q[:, 1] > 0) * np.exp(-(q[:, 0] / 90) ** 2))
+
+
+def plain_line(q):
+    """素体がいつも着ている無地の肌着の縁。どの服にも隠れる大きさ"""
+    return np.where(q[:, 2] > 1080, poly(np.abs(unroll(q)), q[:, 2], CUP, 64), brief_line(q)) - 5
+
+
 def bikini(cx):
     b = cx.b; o = Outfit("bikini", "ビキニ", lift=-SOLE + 13)
     P = b.V
     g = Garment("Bikini", 1024, dict(color="#2d4a7c", shade="#1c2f58", thr=.02, soft=.32, rim=.05, spec=.10)); g.sw = {0: None, 1: "#e9e6ee", 2: "#fbf7f4", 3: "#d9b46a"}
-    cup = [(5, 1197), (3, 1222), (16, 1262), (50, 1312), (64, 1327), (76, 1322), (96, 1283), (119, 1243), (128, 1212), (110, 1197), (64, 1184), (28, 1187)]
     def ftop(q):
         u, z = np.abs(unroll(q)), q[:, 2]
         strap = np.minimum(z - lerp(1190, 1200, smoothstep(90, 220, u)), lerp(1212, 1222, smoothstep(120, 200, u)) - z)
         strap = np.where(u > 88, strap, np.where(u < 12, np.minimum(z - 1196, 1213 - z), -30))
-        return np.maximum(poly(u, z, cup, 64), strap)
+        return np.maximum(poly(u, z, CUP, 64), strap)
     sel = (b.part == 0) & (P[:, 2] > 1130) & (P[:, 2] < 1372)
     p = shell(b, sel, off(2.4), "top", W=cx.wt); p = cut(p, ftop(p.V))
     e = ftop(p.V); g.piece(p, e=e, thick=1.6, depth=5)
     for lp in p.loops():
         g.trim(p, lp, [(-3.2, -.4), (-3.2, .9), (-.2, 1.3), (.9, .4), (.6, -1.4)], 2)
     o.hide(np.where(b.part == 0, ftop(P), -99))
-    fr = ([0, 22, 34, 62, 98, 130, 170], [842, 850, 866, 890, 915, 932, 938]); bk = ([0, 24, 48, 84, 118, 146, 170], [838, 842, 846, 860, 892, 926, 938])
-    wl = lambda q: 972 - 9 * np.exp(-(q[:, 0] / 70) ** 2) * (q[:, 1] < 0) + 5 * (q[:, 1] > 0) * np.exp(-(q[:, 0] / 90) ** 2)
-    fbot = lambda q: bottom_line(q, fr, bk, wl)
+    fbot = brief_line
     sel = ((b.part == 0) | (np.abs(b.part) == 2)) & (P[:, 2] < 1030) & (P[:, 2] > 800)
     q = shell(b, sel, off(2.4), "pants", W=cx.wt); q = cut(q, fbot(q.V))
     for f in range(len(q.UV)):                                                  # 上下を 1 枚の絵に収める
@@ -78,7 +88,7 @@ def bikini(cx):
     o.hide(np.where((b.part == 0) | (np.abs(b.part) == 2), fbot(P), -99))
     # 肩ひも: 胸の上から肩を越えて、背中の帯まで
     for s in (1, -1):
-        strap(cx, g, s, (63, 1320), (58, 1206), 9.0, sw=2)
+        strap(cx, g, s, (63, 1305), (58, 1190), 9.0, sw=2, h=1.8, t=2.2)
     # 胸の中央と、腰の両わきの小さなリボン
     for c, n, k in [((0, -92, 1206), (0, -1, 0), .8), ((157, 6, 962), (1, -.1, .2), .9), ((-157, 6, 962), (-1, -.1, .2), .9)]:
         V, F, col = bow(onto(body_sdf, np.array([c], float), 4.5)[0], n, 17 * k, 9 * k); g.add(V, F, cx.like(V), sw=2, color=col)
@@ -287,7 +297,7 @@ def skirt(cx, g, z0, z1, flare, gap0=4.0, pleat=None, K=144, rows=30, rect=(.004
     UV = grid_uv(nr, nc, wrap, np.linspace(u0, u1, nc + 1), lerp(v1, v0, np.linspace(0, 1, nr)))
     if (vertex_normals(V, F) * (V - [0, 10, 0]) * [1, 1, 0]).sum() < 0:
         F = [f[::-1] for f in F]; UV = [q[::-1] for q in UV]
-    W = cloth.weights(V, cx.bones, cx.like(V)); e = (V[:, 2] - z1) if hem is None else np.repeat(zs - z1, nc)
+    W = cloth.weights(V, cx.bones, cx.like(V, trunk=True)); e = (V[:, 2] - z1) if hem is None else np.repeat(zs - z1, nc)
     g.add(V, F, W, uv=UV if sw is None else None, sw=sw, color=np.tile(col, nr), tag=tag, e=e)
     n = vertex_normals(V, F); i = np.arange(nc) + (nr - 1) * nc; j = i - nc; P = V[i]; L = np.vstack([P, P - n[i] * thick, V[j] - n[j] * (thick + 1.2)]); f = grid_faces(3, nc, wrap=wrap); N = vertex_normals(L, f)
     if N[:nc, 2].mean() > 0:
@@ -299,6 +309,7 @@ def skirt(cx, g, z0, z1, flare, gap0=4.0, pleat=None, K=144, rows=30, rect=(.004
     for c in range(cloth.CH):
         for k in range(cloth.SEG):
             z = max(Z_[k + 1], z1 + 6); s = (np.abs(np.angle(np.exp(1j * (tv - cloth.ANG[c])))) < .28) & (np.abs(V[:, 2] - z) < 30); rn = np.linalg.norm((N_[c, k + 1] - [0, 10, 0])[:2]); m[c, k] = 7 + max(0, rn - rr[s].min()) if s.any() else 12
+    m = np.minimum(m, cloth.clearance() - 1); m = np.maximum(m, 4);
     g.info = dict(margin=m.round(1).tolist(), z1=z1, **(info or {})); return G, th
 
 
@@ -367,7 +378,7 @@ def belt(cx, g, f, z, w, t=4.0, sw=1, h=1.0, n=120, uv=None, tag=None, shade=Tru
     V, F, nr, nc = loft(R); N = vertex_normals(V, F)
     if (N[3 * n:4 * n] * (V[3 * n:4 * n] - [0, 20, 0]) * [1, 1, 0]).sum() < 0:
         F = [q[::-1] for q in F]
-    g.add(V, F, cx.like(V), sw=sw, uv=uv, color=np.repeat([.7, .86, .97, 1, .97, .86, .7], n), tag=tag); return V.reshape(nr, nc, 3)
+    g.add(V, F, cx.like(V, trunk=True), sw=sw, uv=uv, color=np.repeat([.7, .86, .97, 1, .97, .86, .7], n), tag=tag); return V.reshape(nr, nc, 3)
 
 
 def walk(f, P, d, w, h, n=8):
@@ -832,7 +843,7 @@ def clip_open(g, keep, K):
 # ------------------------------------------------------------------ 浴衣
 def yukata(cx):
     b = cx.b; P = b.V; o = Outfit("yukata", "浴衣", stride=.62); g = Garment("Yukata", 1024, dict(color="#f5f2ee", shade="#b5abc6", thr=.12, soft=.42, rim=.0, double=True)); g.sw = {0: None, 1: "#b1a7c2", 2: "#e8e2ea"}
-    S, R = (0, 60, 130), (50, 54, 56); t0 = drape(5, 5, S, R, waist=18); fb = lambda q: body_sdf(q) - 17 - 15 * np.exp(-((q[:, 2] - 1112) / 58) ** 2)
+    S, R = (0, 60, 130), (50, 54, 56); t0 = drape(5, 5, S, R, waist=18); fb = lambda q: np.maximum(body_sdf(q) - 17 - 15 * np.exp(-((q[:, 2] - 1112) / 58) ** 2), np.abs(q[:, 0]) - 137 - 60 * smoothstep(1070, 1000, q[:, 2]))
     def f0(q):
         d = smin(t0(q), body_sdf(q) - 9, 14) - 9 * smoothstep(1050, 1012, q[:, 2]); w = smoothstep(1206, 1172, q[:, 2]) * smoothstep(998, 1020, q[:, 2]) * (np.abs(q[:, 0]) < 150); return lerp(d, fb(q) + 6, w)      # 帯の下は締める
     f = hug(f0, 6); vx = lambda z: np.interp(z, [1272, 1300, 1350, 1396], [-2, 8, 36, 56])
@@ -840,18 +851,18 @@ def yukata(cx):
     for s, h, e in ((-1, 1.2, 1), (1, 3.4, 1)):                     # 衿。本人の左を上に重ねる（右前）
         c, n = path_on(f, [(180 + s * 14, 1391), (180, 1391), (180 - s * 50, 1392), (180 - s * 92, 1392), (180 - s * 122, 1377), (180 - s * 142, 1350), (180 - s * 160, 1318), (180 - s * 177, 1282), (180 - s * 194, 1236), (180 - s * 210, 1184), (180 - s * 222, 1130)], 84, h); c = even(c, 3.0); n = unit(even(n, 6.0)); d = f(c) - h; c = c + n * np.maximum(-d, 0)[:, None]; V, F = ribbon(c, n, np.interp(np.linspace(0, 1, 84), [0, .3, 1], [38, 42, 46]), 2.8, 6); g.add(V, F, cx.like(V), sw=0)
     sleeve_bag(cx, g, f)
-    def flowers(c, x, z, m):
-        W_, H_ = 250.0, 236.0
-        for i, (cx_, cz, r, col) in enumerate([(34, 30, 29, "#4d66b8"), (150, 14, 23, "#8a78c4"), (214, 74, 27, "#5f8fcf"), (96, 92, 21, "#c78bb6"), (30, 142, 26, "#8a78c4"), (158, 148, 30, "#4d66b8"), (232, 186, 20, "#c78bb6"), (92, 200, 25, "#5f8fcf")]):
-            for dx in (-W_, 0, W_):
-                X = (x % W_) - cx_ - dx; Zz = ((z + 1000) % H_) - cz; Zz = np.where(Zz > H_ / 2, Zz - H_, np.where(Zz < -H_ / 2, Zz + H_, Zz)); d, an = np.hypot(X, Zz), np.arctan2(Zz, X); e = r * (1 + .06 * np.cos(5 * an + i))
-                L = np.hypot(X - r * 1.0, (Zz + r * .8) * 1.7) - r * .62; c.ink("#7fa58f", m * .85 * smoothstep(.8, -.8, L)); c.ink(col, m * smoothstep(.8, -.8, d - e)); c.ink("#f7f3f4", m * .9 * smoothstep(1.4, .2, np.abs(np.sin(2.5 * an + i * .5 + np.pi / 2)) * d * .9) * (d < e * .92) * (d > r * .2)); c.ink("#fbf6ee", m * smoothstep(.8, -.8, d - r * .30))
+    def flowers(c, P, m, seed):
+        cols = ("#4d66b8", "#8a78c4", "#5f8fcf", "#4d66b8", "#c78bb6")
+        for k, (q, X, Z, put) in enumerate(scatter(c, P, 70, 48, seed)):
+            i = k * 7; r = 19 + (i * 5 % 11); d, an = np.hypot(X, Z), np.arctan2(Z, X); e = r * (1 + .06 * np.cos(5 * an + i)); t = i * 1.3; lx, ly = X - r * np.cos(t), Z - r * np.sin(t)
+            put("#7fa58f", .85 * smoothstep(.8, -.8, np.hypot(lx * np.cos(t) + ly * np.sin(t), (ly * np.cos(t) - lx * np.sin(t)) * 1.7) - r * .62)); put(cols[k % 5], smoothstep(.8, -.8, d - e))
+            put("#f7f3f4", .9 * smoothstep(1.4, .2, np.abs(np.sin(2.5 * an + i * .5 + np.pi / 2)) * d * .9) * (d < e * .92) * (d > r * .2)); put("#fbf6ee", smoothstep(.8, -.8, d - r * .30))
     def pt(c, P, e):
-        s, d = arm_s(P); u, z = unroll(P), P[..., 2]; c.h = top_folds(P, .5, end=400, elbow=900); c.folds(P); t_ = unit(WRIST - ELBOW); e_ = unit(np.array([.30, .92, .06]) - t_ * (np.array([.30, .92, .06]) @ t_)); flowers(c, np.where(c.arm, 20 + s, u), np.where(c.arm, 1090 - (d @ e_), z), (e > -1) * 1.0); seam(c, u - 314 * np.sign(u), ~c.arm, .8)
+        s, d = arm_s(P); u, z = unroll(P), P[..., 2]; c.h = top_folds(P, .5, end=400, elbow=900); c.folds(P); flowers(c, P, 1.0, 5); seam(c, u - 314 * np.sign(u), ~c.arm, .8)
     o.parts.append((g, pt)); cover_top(cx, o, ff, 108); k = Garment("YukataSkirt", 1024, dict(color="#f5f2ee", shade="#b5abc6", thr=.12, soft=.42, rim=.0, double=True)); k.sw = {0: None, 1: "#b1a7c2"}
     skirt(cx, k, 1010, 92, (8, 6, 10), 9.0, ("gather", 5, 2.0), K=140, rows=44, info=dict(stiff=[.8, .42, .24, .16, .12], grav=9.0, damp=.16), hem=lambda th: 26 * np.exp(-((np.angle(np.exp(1j * (th + .55)))) / .22) ** 2))
     def ps(c, P, e):
-        a = np.arctan2(P[..., 0], -(P[..., 1] - 10)); z = P[..., 2]; flowers(c, a * 170 + 37, z, 1.0); d = (a + .55) * 170; seam(c, d, 1, .5, w=1.5); c.shade([.80, .77, .86], .8 * smoothstep(-16, 0, d) * (d < 0)); seam(c, np.abs(a) * 170 - 267, 1, .84)
+        a = np.arctan2(P[..., 0], -(P[..., 1] - 10)); z = P[..., 2]; flowers(c, P, 1.0, 9); d = (a + .55) * 170; seam(c, d, 1, .5, w=1.5); c.shade([.80, .77, .86], .8 * smoothstep(-16, 0, d) * (d < 0)); seam(c, np.abs(a) * 170 - 267, 1, .84)
     o.parts.append((k, ps)); t = Garment("Obi", 512, dict(color="#34406f", shade="#1a2145", thr=.04, soft=.34, rim=.05, line="#141930")); t.sw = {0: None, 1: "#1a2145", 2: "#e6b64c", 3: "#c9505e"}; n_ = 120
     uv = np.stack([np.tile(np.linspace(.004, .9, n_), 7), np.repeat([.05, .1, .15, .5, .85, .9, .95], n_)], 1); belt(cx, t, fb, 1092, 152, 7.0, 0, uv=uv, n=n_); belt(cx, t, lambda q: fb(q) - 6.5, 1090, 11, 4.0, 2); q = ring_at(fb, 1090, 3, 12)[0][0]; V, F, _ = tube(np.array([q + [-7, 0, 0], q + [0, -3, 0], q + [7, 0, 0]]), 8.5, 12); t.add(V, F, cx.like(V), sw=2)
     y = ring_at(fb, 1120, 3, 8, np.pi, np.pi + .1)[0][0]                                              # 文庫結び
@@ -860,8 +871,8 @@ def yukata(cx):
             R_ = [];
             for i, a in enumerate(np.linspace(0, 1, 12)):
                 q = np.linspace(0, 2 * np.pi, 16, endpoint=False); c = y + [s * w * a, tl + 10 * np.sin(a * 2.6), dz - 34 * a ** 2]; hh = h * (.34 + .66 * smoothstep(0, .5, a)) * .5; R_.append(c + np.stack([0 * q, np.sign(np.sin(q)) * np.abs(np.sin(q)) ** .8 * (4 + 9 * np.sin(np.pi * min(a + .1, 1))), np.sign(np.cos(q)) * np.abs(np.cos(q)) ** .6 * hh], 1))
-            V, F, nr, nc = loft(R_); F = suit.Suit.orient(V, F + [tuple(range(16)), tuple(range(11 * 16, 12 * 16))]); t.add(V, F, cx.like(np.minimum(V, [999, 90, 1140])), sw=0, color=np.repeat(lerp(.78, 1.05, smoothstep(0, .5, np.linspace(0, 1, 12))), 16))
-    R_ = [y + np.stack([30 * np.cos(q), 12 + 0 * q + 14 * np.sin(q) * .9, z + 0 * q], 1) for z in (-74, -70, -20, 30, 52, 56) for q in [np.linspace(0, 2 * np.pi, 20, endpoint=False)]]; V, F, nr, nc = loft(R_); F = suit.Suit.orient(V, F + [tuple(range(20)), tuple(range(100, 120))]); t.add(V, F, cx.like(np.minimum(V, [999, 90, 1160])), sw=0)
+            V, F, nr, nc = loft(R_); F = suit.Suit.orient(V, F + [tuple(range(16)), tuple(range(11 * 16, 12 * 16))]); t.add(V, F, cx.like(V * 0 + [0, 90, 1115], trunk=True), sw=0, color=np.repeat(lerp(.78, 1.05, smoothstep(0, .5, np.linspace(0, 1, 12))), 16))
+    R_ = [y + np.stack([30 * np.cos(q), 12 + 0 * q + 14 * np.sin(q) * .9, z + 0 * q], 1) for z in (-74, -70, -20, 30, 52, 56) for q in [np.linspace(0, 2 * np.pi, 20, endpoint=False)]]; V, F, nr, nc = loft(R_); F = suit.Suit.orient(V, F + [tuple(range(20)), tuple(range(100, 120))]); t.add(V, F, cx.like(V * 0 + [0, 90, 1115], trunk=True), sw=0)
     def po(c, P, e):
         u, z = unroll(P), P[..., 2]
         for z0 in (1040, 1140):
@@ -870,26 +881,28 @@ def yukata(cx):
     o.parts.append((t, po)); inner_shorts(cx, o, "#efe9ee", 700); geta(cx, o); hairpin(cx, o); o.tints = {"白地に朝顔": {}, "藍": {"Yukata": "#41508a", "YukataSkirt": "#41508a"}, "桜色": {"Yukata": "#f2cfd6", "YukataSkirt": "#f2cfd6"}}; return o
 
 
-SLV = dict(s0=70.0, s1=WR - 22, D=190.0)                          # 浴衣の袖: 付け根と袖口の位置、たもとの長さ
+SLV = dict(s0=88.0, s1=WR - 22, D=190.0)                          # 浴衣の袖: 付け根と袖口の位置、たもとの長さ
 SLV_E = unit(np.array([.10, .50, -.86]))                          # たもとの垂れる向き（少し後ろ、下へ）
 
 
 def sleeve_bag(cx, g, f):
-    """たもとのある袖"""
-    n, m = 34, 40; q = np.linspace(0, 2 * np.pi, m, endpoint=False); ss = np.linspace(SLV["s0"], SLV["s1"], n); tag = []
+    """たもとのある袖。断面は、腕のまわりの丸と、後ろ下へ下がる薄い袋をつないだ形"""
+    n, m = 36, 48; ss = np.concatenate([[SLV["s0"] - 9, SLV["s0"] - 8], np.linspace(SLV["s0"] - 6, SLV["s1"], n - 2)]); up = np.linspace(0, 1, m // 2 + 1)
     for s in (1, -1):
-        R = []; T0 = unit(WRIST - SHOULDER)
+        R, dep = [], []
         for i, a in enumerate(ss):
-            j = np.abs(_AS - a).argmin(); c = _AX[j]; t = _AT[j]; e = unit(np.array([.30, .92, .06]) - t * (np.array([.30, .92, .06]) @ t)); w = np.cross(t, e); D = SLV["D"] * smoothstep(-.05, .16, i / (n - 1)) * lerp(.80, 1, i / (n - 1)); up = lerp(54, 42, i / (n - 1)); th = lerp(52, 34, i / (n - 1)); cc, sn = np.cos(q), np.sin(q)
-            k = np.where(cc > 0, np.maximum(cc, 0) ** .55 * D, 0); thk = th * np.sign(sn) * np.abs(sn) ** .75 * lerp(1, .30, np.clip(k / max(D, 1), 0, 1) ** .7); R.append(c + SLV_E * k[:, None] + e * (up * cc)[:, None] + w * thk[:, None])
-        V, F, nr, nc = loft(R); V = V * [s, 1, 1]; F = suit.Suit.orient(V, F); k = np.tile(np.where(np.cos(q) > 0, np.cos(q) ** .55, 0), n)
+            j = np.abs(_AS - a).argmin(); c = _AX[j] + _AT[j] * (a - _AS[j]); t = _AT[j]; E = SLV_E - t * (SLV_E @ t); L = np.linalg.norm(E); E = E / L; w = np.cross(t, E); u = i / (n - 1)
+            ra = lerp(58.5, 43, smoothstep(0, .9, u)) - (7 if i == 0 else 2 if i == 1 else 0); K = max(ra, SLV["D"] * L * smoothstep(-.02, .20, u) * lerp(.80, 1, u)); b = lerp(17, 11, u)
+            k = np.where(up < .5, -ra * np.cos(np.pi * up), lerp(0, K, np.clip(up * 2 - 1, 0, 1) ** 1.05)); k[-1] = K; h1 = np.sqrt(np.clip(ra * ra - k * k, 0, None)); x = np.clip((k - (K - b)) / b, 0, 1); h2 = b * np.sqrt(np.clip(1 - x * x, 0, None)) * smoothstep(-ra * .2, ra * .5, k); h = np.maximum(h1, h2) + 5 * np.exp(-((h1 - h2) / 9) ** 2) * (k > 0) * (x < .8); h[0] = h[-1] = 0
+            sh = (SLV_E @ t) / L * np.maximum(k - ra * .45, 0); k, h, sh = (np.concatenate([v, v[1:-1][::-1]]) for v in (k, h, sh)); sg = np.concatenate([np.ones(len(up)), -np.ones(len(up) - 2)]); R.append(c + E * k[:, None] + w * (h * sg)[:, None] + t * sh[:, None]); dep.append(np.clip(k / max(K, 1), 0, 1) * smoothstep(ra, ra + 40, K))
+        V, F, nr, nc = loft(R); V = V * [s, 1, 1]; F = suit.Suit.orient(V, F); k = np.concatenate(dep)
         if (vertex_normals(V, F)[5 * m:20 * m] * (V[5 * m:20 * m] - np.repeat(V.reshape(n, m, 3)[5:20].mean(1), m, 0))).sum() < 0:
             F = [x[::-1] for x in F]
-        W = cx.like(V / [1, 1, 1], 8); sl = smoothstep(.12, .75, k)[:, None]; W = W * (1 - sl) + cx.one(f"Sleeve_{'L' if s > 0 else 'R'}", len(V)) * sl; u0, v0 = (.004, .004) if s > 0 else (.504, .004)
+        W = cx.like(V / [1, 1, 1], 8); sl = smoothstep(.25, .85, k)[:, None]; W = W * (1 - sl) + cx.one(f"Sleeve_{'L' if s > 0 else 'R'}", len(V)) * sl; u0, v0 = (.004, .004) if s > 0 else (.504, .004)
         uv = []
         for f_ in F:
             i = np.array([x // m for x in f_], float); j = np.array([x % m for x in f_], float); j += (np.ptp(j) > m / 2) * (j < m / 2) * m; uv.append([(u0 + .49 * y / m, .034 + .355 * x / (n - 1)) for x, y in zip(i, j)])
-        g.add(V, F, W, uv=uv, color=np.tile(lerp(.93, 1, smoothstep(-.4, .5, np.sin(q))), n), e=np.full(len(V), 20.0), tag=f"sleeve{s}", arm=np.ones(len(V)))
+        g.add(V, F, W, uv=uv, color=1.0, e=np.full(len(V), 20.0), tag=f"sleeve{s}", arm=np.ones(len(V)))
         V2 = V.copy(); nn = vertex_normals(V, F); L = np.vstack([V[-m:], V[-m:] - nn[-m:] * 2.5, V[-m:] - nn[-m:] * 3 - unit(WRIST - ELBOW) * [s, 1, 1] * 26]); f3 = grid_faces(3, m, wrap=True); f3 = f3 if (vertex_normals(L, f3)[m:2 * m] * nn[-m:]).sum() < 0 else [x[::-1] for x in f3]; g.add(L, f3, np.tile(W[-m:], (3, 1)), sw=1, color=np.repeat([1, .8, .7], m))
 
 

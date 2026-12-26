@@ -295,6 +295,22 @@ class Cloth:
         return self
 
 
+def scatter(c, P, pitch, r, seed=0):
+    """絵の全体に、間隔 pitch mm で模様の中心を散らす。中心の面に沿った座標 X, Z で描くので、展開の伸びに左右されない。
+    1 つごとに (中心, X, Z, put) を返す。put(色, 濃さ) で塗る"""
+    from scipy.spatial import cKDTree
+    n = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); n = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9); from scipy.ndimage import binary_erosion; good = binary_erosion(c.ok, iterations=2) & (np.linalg.norm(np.gradient(P, axis=1), axis=-1) < 6) & (np.linalg.norm(np.gradient(P, axis=0), axis=-1) < 6); ij = np.argwhere(c.ok); I, J = ij[:, 0], ij[:, 1]; Q, N = P[I, J], n[I, J]
+    T = cKDTree(Q); rng = np.random.default_rng(seed); free = good[I, J] & (np.linalg.norm(N, axis=1) > .5)
+    for k in rng.permutation(len(Q)):
+        if not free[k]:
+            continue
+        w = np.array(T.query_ball_point(Q[k], pitch)); near_ = w[(N[w] @ N[k]) > .2]; free[near_] = False; free[k] = False; a = N[near_[np.linalg.norm(Q[near_] - Q[k], axis=1) < 12]].mean(0); a = unit(a)
+        w = np.array(T.query_ball_point(Q[k], r)); w = w[(N[w] @ a) > .15]; d = Q[w] - Q[k]; t2 = np.array([0, 0, 1.0]) - a * a[2]; t2 = unit(t2) if np.linalg.norm(t2) > .2 else unit(np.array([0, 1.0, 0]) - a * a[1]); t1 = np.cross(t2, a)
+        def put(col, m, w=w):
+            i, j = I[w], J[w]; m = np.clip(m, 0, 1); b = c.a[i, j]; q = m + b * (1 - m); c.C[i, j] = np.where(q[:, None] > 1e-6, (srgb(col) * m[:, None] + c.C[i, j] * (b * (1 - m))[:, None]) / np.maximum(q, 1e-6)[:, None], c.C[i, j]); c.a[i, j] = q
+        yield Q[k], d @ t1, d @ t2, put
+
+
 def save_png(a, p):
     from PIL import Image
     a = np.asarray(a)[::-1]; Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(p)

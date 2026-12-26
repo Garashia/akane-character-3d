@@ -18,15 +18,17 @@ export class Feet {
     const a = Math.acos(clamp(out.y, -1, 1)); if (a > MAX) out.lerp(UP, 1 - MAX / a).normalize();
     return out;
   }
+  // 履き物の厚みの違い（はだし・下駄など）の分だけ、体と地面をまとめて上下させる
+  raise(G) { const h = this.ch.wear?.lift || 0; if (!h) return G; if (this.up?.G !== G || this.up.h !== h) this.up = { G, h, height: (x, z) => G.height(x, z) + h, sole: (x, z) => G.sole(x, z) + h }; return this.up; }
   save() { this.base = this.touched.map((b) => [b, b.quaternion.clone(), b.position.clone()]); }
   restore() { for (const [b, q, p] of this.base || []) { b.quaternion.copy(q); b.position.copy(p); } }   // 動きを進める前に必ず戻す（mixer は変わらない骨を書き直さない）
   // 骨を世界座標の回転 q だけ回す。親は先に決まっていること
   turn(b, q) { const w = b.getWorldQuaternion(Q()), p = b.parent.getWorldQuaternion(Q()).invert(); b.quaternion.copy(p.multiply(q.clone().multiply(w))); }
 
   update(dt, { ground, lie }) {
-    const ch = this.ch, G = ground || this.flat, r = ch.root.position;
+    const ch = this.ch, G = this.raise(ground || this.flat), r = ch.root.position, w = ch.wear?.stride ?? 1;
     this.save();
-    const base = G.height(r.x, r.z), up = r.y - base;                                   // up: 跳んでいる高さ。離れるほど坂に合わせるのを弱め、着地の前に戻す
+    const base = G.height(r.x, r.z), up = r.y - base; ch.air = up;                                   // up: 跳んでいる高さ。離れるほど坂に合わせるのを弱め、着地の前に戻す
     this.stand = damp(this.stand, lie ? 0 : 1, 14, dt); this.on = this.stand * (1 - THREE.MathUtils.smoothstep(up, .06, .42)); this.tilt = damp(this.tilt, lie ? 1 : 0, 8, dt);
     // すわるときは体ごと斜面に合わせる
     const n = this.normal(G, r.x, r.z, this.n, .3), local = n.clone().applyQuaternion(ch.root.quaternion.clone().invert());
@@ -34,7 +36,7 @@ export class Feet {
     ch.model.position.y = this.tilt * ((G.sole(r.x - .3, r.z) + G.sole(r.x + .3, r.z) + G.sole(r.x, r.z - .3) + G.sole(r.x, r.z + .3)) / 4 - base); ch.root.updateMatrixWorld(true);
     // 登り下りでは歩幅を縮め、少しゆっくり歩く。stride は歩くテンポにも使うので、縮めても足は滑らない
     const f = V().set(0, 0, 1).applyQuaternion(ch.root.quaternion), side = V().crossVectors(UP, f), ang = Math.abs(Math.atan2(-(n.x * f.x + n.z * f.z), n.y)) / DEG;
-    this.stride = damp(this.stride, clamp(1 - .018 * (ang - 3), .5, 1), 5, dt); this.pace = clamp(1 - .012 * (ang - 5), .65, 1);
+    this.stride = damp(this.stride, clamp(1 - .018 * (ang - 3), .5, 1) * w, 5, dt); this.pace = clamp(1 - .012 * (ang - 5), .65, 1) * w;
     if (this.on < .002 && !lie) { this.drop = 0; return; }
     let mean = 0, top = 1e9; const tq = ch.root.quaternion.clone().multiply(ch.model.quaternion).multiply(ch.root.quaternion.clone().invert()), ti = tq.clone().invert(), nt = UP.clone().applyQuaternion(tq);      // 体ごと傾けた分
     const plane = (v) => r.y + ch.model.position.y - (nt.x * (v.x - r.x) + nt.z * (v.z - r.z)) / nt.y;
