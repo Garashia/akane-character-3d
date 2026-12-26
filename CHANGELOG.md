@@ -1,5 +1,14 @@
 # 修正履歴
 
+## 3.0.1
+
+- **下や斜めから見ると、頬が凹んで見えるのを直しました。** 顔の形には大きな凹みがなく、頬に斜めの影がまだらに乗ることが原因でした。形は変えず、影の付きにくい場所を指定する絵 `textures/face_lift.png` を足しています。影は、あごの線に沿った細い帯だけになります。
+- 5 つのマップを 13 の向きと 4 つの高さから見て、頬に影が乗らないか調べる検査 `web/test/cheek.mjs` を足しました。絵がないと 260 通り中 166 通りで失敗し、足したあとはすべて合格しています。
+
+![前と後の比較](renders/cheek_shadow_before_after.png)
+
+顔の影の境目を絵でずらすのは、アニメ調の顔でよく使われる方法です。参考: [Unreal Engine フォーラムのトゥーン表現](https://forums.unrealengine.com/t/toon-shading-models-stylized-rendering-experiments/218895.md)、[顔の影の絵の作り方（Anime Shading Plus）](https://erichu33.github.io/ASPDocs/en/articles/face-shadow-map-creation-and-baking-workflow.html)。
+
 ## 3.0
 
 着せ替えを入れました。T シャツとジーンズに 12 着を足し、それぞれ色を選べます。調べた資料と採用した作り方は [服の根拠](analysis/wear_reference.md) にあります。

@@ -32,7 +32,7 @@ export async function loadCharacter(base, onProgress) {
   const info = await (await fetch(base + 'akane.json' + VER)).json();
   const tl = new THREE.TextureLoader(), maps = {};
   const names = new Set();
-  for (const m of Object.values(info.materials)) { if (m.map) names.add([m.map, true]); if (m.normalMap) names.add([m.normalMap, false]); }
+  for (const m of Object.values(info.materials)) { if (m.map) names.add([m.map, true]); if (m.normalMap) names.add([m.normalMap, false]); if (m.liftMap) names.add([m.liftMap, false]); }
   await Promise.all([...names].map(async ([n, srgb]) => {
     const t = await tl.loadAsync(base + 'tex/' + n.replace('.png', '.webp') + VER);
     t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
