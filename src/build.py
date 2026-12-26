@@ -16,7 +16,7 @@ from akane import blend as B, scene, rig, anim, armature, wardrobe, face_parts a
 from akane.core import MM, path, vertex_normals
 from akane.params import P as FP, SCHEMA
 
-VERSION = "3.1.0"
+VERSION = "3.2.0"
 SHAPE = ("2.0", "2.0", "2.0", "2.1")                                                     # 各工程の形を最後に変えた版
 STAGES = ("01_head", "02_face", "03_hair", "04_body")
 ANG = (0, 45, 90, 135, 180, 225, 270, 315)
@@ -278,6 +278,8 @@ def report(chk, iou=True):
     if pos:
         msg += [f"退行: {c} の {k} が可動域の外 {v[0]}°（限界 {v[1]}°）" for c, o in pos["over"].items() for k, v in o.items()]
         msg += [f"退行: {c} の足滑り 毎秒 {g['slip']} mm" for c, g in pos["gait"].items() if g["slip"] > SLIP[c]]
+    if new["penetration"]:
+        msg += [f"退行: {c} の {k} が {v[0]} mm 重なる" for k in ("腕→シャツ", "腕→ジーンズ") for c, v in new["penetration"]["motion"][k].items() if v[0] > 5]
     if old.get("iou"):
         for a, v in new["iou"].items():
             if v < old["iou"].get(a, 0) - .006:

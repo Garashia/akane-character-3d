@@ -6,6 +6,7 @@ import numpy as np
 from .core import *
 from .limbs import JOINTS, FINGERS, EAR_HOOK
 from .body import SHOULDER, ELBOW, WRIST, arm_axis
+from .chest import chest_weight, SHIRT, BODY
 
 HIPJ, KNEE, ANKLE, BALL, TOE = (np.array(v, float) for v in ((84, 8, 902), (75, 17, 512), (88, 48, 92), (84, -62, 30), (82, -138, 26)))
 HAIR_G = {"F": 0, "FL": 46, "SL": 96, "BL": 140, "B": 180, "BR": -140, "SR": -96, "FR": -46}
@@ -32,7 +33,7 @@ def bones(hair=None):
               (f"ArmHalf_{t}", SHOULDER * m, lerp(SHOULDER, ELBOW, .30) * m, f"Shoulder_{t}"), (f"LegHalf_{t}", HIPJ * m, lerp(HIPJ, KNEE, .22) * m, "Hips"),
               # 前腕の補助骨: 手のひねりの半分だけ回り、手首のねじれを前腕全体へ散らす
               (f"ForeHalf_{t}", lerp(ELBOW, WRIST, .45) * m, WRIST * m, f"LowerArm_{t}"),
-              (f"Bust_{t}", np.array([56, -40, 1262]) * m, np.array([72, -140, 1240]) * m, "Chest"),
+              (f"Bust_{t}", np.array([58, -36, 1256]) * m, np.array([72, -138, 1234]) * m, "Chest"),
               (f"Earring1_{t}", (EAR_HOOK + [0, 0, 3]) * m, (EAR_HOOK + [0, 0, -12]) * m, "Head"),
               (f"Earring2_{t}", (EAR_HOOK + [0, 0, -12]) * m, (EAR_HOOK + [0, 0, -52]) * m, f"Earring1_{t}")]
     if hair:
@@ -112,7 +113,7 @@ def shirt_weights(m):
             if not k.endswith(("_L", "_R")) or k.startswith("Bust"):
                 W[k] = W[k] * np.where(q[:, 0] > 0, rest * (1 - clav), 1)
         W[f"UpperArm_{t}"] = full; W[f"ArmHalf_{t}"] = half; W[f"Shoulder_{t}"] = rest * clav * (q[:, 0] > 0)
-        bust = .62 * np.exp(-((q[:, 0] - 66) / 46) ** 2 - ((q[:, 2] - 1240) / 48) ** 2) * smoothstep(-70, -125, q[:, 1])
+        bust = chest_weight(q, SHIRT, (-70, -125))
         W[f"Bust_{t}"] = bust; W["Chest"] = np.clip(W["Chest"] - bust, 0, 1)
     # 裾はジーンズと同じ動きにする（脚を上げても突き抜けない）
     lw = leg_split(P)
@@ -143,7 +144,7 @@ def body_weights(b, top=None):
             if not k.endswith(("_L", "_R")):
                 W[k] = np.where(near | on, W[k] * rest * (1 - clav), W[k])
         W[f"UpperArm_{t}"] = full; W[f"ArmHalf_{t}"] = half; W[f"Shoulder_{t}"] = rest * clav
-        bust = .62 * np.exp(-((q[:, 0] - 62) / 44) ** 2 - ((q[:, 2] - 1240) / 46) ** 2) * smoothstep(-62, -112, q[:, 1]) * (b.part == 0)
+        bust = chest_weight(q, BODY, (-62, -112)) * (b.part == 0)
         W[f"Bust_{t}"] = bust; W["Chest"] = np.clip(W["Chest"] - bust, 0, 1)
         # 足先
         L = b.part == 2 * s; f = smoothstep(134, 88, P[:, 2]) * L

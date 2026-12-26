@@ -52,7 +52,7 @@ def run(name, step=9):
     for i in ids[cov[ids] >= 0]:                                 # 休み姿勢でも内側に同じ布がある所（ひもと靴底にはさまれた足の甲、わきの下）は、潜ったかどうかを判定できない
         if TP[cov[i]].ray_cast(Vector(q[i]), Vector(-N[i]), 60)[0] is not None:
             cov[i] = -1
-    out, jobs, names = {}, [], [c for c in anim.CLIPS if c != ("Sit" if r["kneel"] else "Seiza")]                     # スカートの服は正座、ほかは体育座り
+    out, jobs, names = {}, [], [c for c in anim.CLIPS if not c.startswith("Sit" if r["kneel"] else "Seiza")]                     # スカートの服は正座、ほかは体育座り
     for c in names:
         _, sec, loop, _ = anim.CLIPS[c]; n = max(FR, int(sec * 24)); jobs.append(([anim.pose(c, k / n, BN) for k in range(n)], sec / n, loop))
     cloth.Dress(dict(r["skirt"], floor=cloth.ground(names, r["lift"])) if r["skirt"] else None, any("Sleeve_L" in m.W for _, m in clothes(r))).many(jobs)

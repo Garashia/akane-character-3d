@@ -8,6 +8,7 @@ from scipy.interpolate import RegularGridInterpolator
 from .core import *
 from .sdf import *
 from .paint import *
+from .chest import chest_sdf, SHIRT
 
 # ------------------------------------------------------------------ 寸法表
 Z_F = [1405, 1398, 1383, 1369, 1354, 1346, 1311, 1277, 1242, 1207, 1173, 1138, 1104, 1069, 1035, 1000, 965, 950]
@@ -33,11 +34,7 @@ def torso_sdf(p, bust=True, inset=0.0):
     d = section(p, z, 0, cy, w, cy - f, b - cy, 2.35)
     d = np.maximum(d, z - 1420)
     if bust:
-        q = np.abs(p) * [1, 0, 0] + p * [0, 1, 1]
-        e = ellipsoid(q, (70, -80, 1245), (72, 84, 74))
-        up = ellipsoid(q, (60, -50, 1276), (64, 73, 78))          # 襟から続く上側の斜面
-        mid = ellipsoid(p, (0, -78, 1250), (84, 74, 64))          # 布は左右の間に張る
-        d = smin(d, smin(smin(e, up, 20), mid, 30), 34)
+        d = smin(d, chest_sdf(p, SHIRT), SHIRT["blend"])
     return d + inset
 
 

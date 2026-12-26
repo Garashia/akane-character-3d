@@ -11,6 +11,7 @@ from .core import *
 from .sdf import *
 from .body import SHOULDER, ELBOW, WRIST, ARM_R, arm_axis
 from .lower import CROTCH, FOOT_X
+from .chest import chest_sdf, BODY
 from . import limbs
 
 N, HC, A0, A1, TOP = 104, 7, 36, 50, 58              # 胴の列数、袖ぐりの半列、袖ぐりの下端と上端、首の付け根の行
@@ -106,7 +107,7 @@ def body_sdf(p):
     f, b, w = _tf(z), _tb(z), _tw(z); cy = (f + b) / 2 + 4
     d = np.maximum(section(p, z, 0, cy, w, cy - f, b - cy, 2.3), z - 1354)
     # 胸
-    d = smin(d, smin(ellipsoid(q, (59, -62, 1241), (58, 72, 60)), ellipsoid(q, (58, -46, 1274), (54, 58, 68)), 34), 30)
+    d = smin(d, chest_sdf(p, BODY), BODY["blend"])
     # 首と、僧帽筋から肩先へ
     nw, nf, nb = _nw(z), _nf(z), _nb(z); cn = (nf + nb) / 2 + 2
     d = smin(d, np.maximum(section(p, z, 0, cn, nw, cn - nf, nb - cn, 2.0 + .35 * smoothstep(1384, 1340, z)), 1330 - z), 8)
