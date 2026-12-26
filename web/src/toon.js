@@ -1,5 +1,6 @@
 // Blender 側の材質 (src/akane/blend.py) と同じ式のトゥーンシェーダーと、反転ハルの輪郭線
 import * as THREE from 'three';
+import { hemUniforms } from './hem.js';
 
 // 全材質で共有する光。毎フレーム setLight で更新する
 export const light = {
@@ -43,11 +44,17 @@ attribute vec2 uv1;
 uniform vec3 uEyeC, uBall2; uniform vec4 uEyeM, uBall; varying vec2 vEye;
 float eyeBall(vec2 p) { vec2 q = p - uBall.xy, k = q / uBall2.xy; return uBall.z - uBall.w * q.x - uBall2.z * (1.0 - sqrt(clamp(1.0 - dot(k, k), 0.06, 1.0))); }
 #endif
+#ifdef LAYER
+attribute float aOver; varying float vOver;                  // 外側の服の端が近いほど 1（hem.js の overlap）
+#endif
 #ifdef TUCK
 attribute float aTuck;                                       // 服の下の体を、少し内側へ引っ込める量
 #endif
 void main() {
   vUv0 = uv;
+  #ifdef LAYER
+  vOver = aOver;
+  #endif
   #ifdef IS_HAIR
   vHair = uv1;
   #endif
@@ -88,6 +95,16 @@ uniform sampler2D uMap;
 uniform vec3 uTint; uniform float uK;
 vec3 s2l(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 #endif
+float sm(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+#ifdef LAYER
+varying float vOver; uniform vec3 uHem[32]; uniform mat4 uHemInv; uniform float uHemK; uniform vec2 uHemT;
+float under(vec3 p) {                                         // 上に重なる服が落とす影 0..1
+  vec3 q = (uHemInv * vec4(p, 1.0)).xyz; q.z += 0.01; float a = atan(q.x, q.z) / 6.2831853; a = (a - floor(a)) * 32.0; int i = int(a) % 32; vec3 h = mix(uHem[i], uHem[(i + 1) % 32], fract(a));
+  float w = 0.006 + h.y * 1.35, d = h.x - q.y;                // 影の長さは、すき間が大きいほど長い
+  float o = h.x > 5.0 ? 0.0 : (1.0 - sm(w * 0.62, w, d)) * step(length(q.xz), mix(uHemT.y, h.z, clamp((uHemT.x - q.y) / max(uHemT.x - h.x, 0.01), 0.0, 1.0)) + 0.006) * step(q.y, uHemT.x) * uHemK;
+  return max(o, sm(0.42, 0.62, vOver));
+}
+#endif
 #ifdef HAS_LIFT
 uniform sampler2D uLift; uniform float uLiftK;                 // 影をおさえる絵。白い所ほど影が付きにくい
 #endif
@@ -105,7 +122,6 @@ vec3 bump(vec3 n) {                                       // 接線を画面微�
   return normalize(T * k * m.x + B * k * m.y + n * m.z);
 }
 #endif
-float sm(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 void main() {
   #ifdef IS_EYE
   float ex = (vEye.x - 0.038) * 50.0; float ey = 0.0; for (int i = 7; i >= 0; i--) ey = ey * ex + uEyeLo[i]; if (vEye.y < ey) discard;      // 黒目が下まぶたの縁へ重ならないように切る
@@ -140,7 +156,10 @@ void main() {
   #ifdef HAS_LIFT
   thr -= texture2D(uLift, vUv0).r * uLiftK;
   #endif
-  float r = sm(thr - soft, thr + soft, nl);
+  float r = sm(thr - soft, thr + soft, nl), occ = 0.0;
+  #ifdef LAYER
+  occ = under(vP); r *= 1.0 - occ;
+  #endif
   // 影は灰色へ沈めず、ローズからラベンダーへ転ばせる
   vec3 sh = base * uShade;
   vec3 rose = base * mix(vec3(0.80, 0.56, 0.66), vec3(0.97, 0.72, 0.73), uSkin) + vec3(0.012, 0.004, 0.018);
@@ -153,7 +172,8 @@ void main() {
   float ds = length(fract(g) - 0.5), rad = 0.40 * sqrt(clamp(1.0 - r * 1.15, 0.0, 1.0));
   float tone = (1.0 - smoothstep(rad - 0.10, rad + 0.10, ds)) * step(0.02, rad) * (1.0 - uFlat);
   col *= mix(vec3(1.0), mix(vec3(0.90, 0.80, 0.90), vec3(0.965, 0.865, 0.885), uSkin), tone * uShojo * 0.62);
-  float t = sm(0.0, 1.0, clamp((0.45 - ndv) / 0.40, 0.0, 1.0));
+  col *= mix(vec3(1.0), vec3(0.80, 0.74, 0.82), occ * 0.75);                                  // 服の重なりの影は、ふつうの影より一段だけ濃い
+  float t = sm(0.0, 1.0, clamp((0.45 - ndv) / 0.40, 0.0, 1.0)) * (1.0 - occ);
   float add = t * uRim + uSpec * sm(0.90, 0.985, dot(normalize(V + uLight), N));
   col = mix(col, 1.0 - (1.0 - min(col, 1.0)) * (1.0 - vec3(1.0, 0.86, 0.84) * uSun), clamp(add, 0.0, 1.0));
   col += uRimCol * uRimAdd * t * (1.0 - uFlat) * (0.35 + 0.65 * r);
@@ -244,7 +264,7 @@ export function toonMaterial(name, d, maps, vcol, more = {}) {
       uThr: { value: d.thr }, uSoft: { value: d.soft }, uRim: { value: d.rim }, uSpec: { value: d.spec },
       uNstr: { value: d.nstr ?? 1 }, uHl: { value: new THREE.Color(d.hl || '#ffffff') }, uFlat: { value: flat ? 1 : 0 }, uSkin: { value: /Skin|Ear$|LidWall|Nail/.test(name) ? 1 : 0 },
       ...(more.IS_EYE ? { uEyeC: { value: new THREE.Vector3() }, uEyeM: { value: new THREE.Vector4(0, 0, 1, 1) }, uBall: { value: new THREE.Vector4() }, uBall2: { value: new THREE.Vector3(1, 1, 0) }, uEyeLo: { value: new Array(8).fill(0) } } : {}),
-      uMap: { value: d.map ? maps[d.map] : null }, uNormal: { value: d.normalMap ? maps[d.normalMap] : null }, uLift: { value: d.liftMap ? maps[d.liftMap] : null }, uLiftK: { value: d.lift ?? 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uK: { value: 1 },
+      uMap: { value: d.map ? maps[d.map] : null }, uNormal: { value: d.normalMap ? maps[d.normalMap] : null }, uLift: { value: d.liftMap ? maps[d.liftMap] : null }, uLiftK: { value: d.lift ?? 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uK: { value: 1 }, ...(more.LAYER ? hemUniforms() : {}),
     },
   });
   return m;

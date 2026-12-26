@@ -6,7 +6,7 @@ import os
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = os.path.join(ROOT, "web", "gallery", "img"); os.makedirs(out, exist_ok=True)
-SRC = {"hero_full": 900, "hero_face": 900, "stage_01_head": 1840, "stage_02_face": 1840, "stage_03_hair": 1840, "stage_05_expressions": 1500, "stage_06_poses": 2400, "stage_07_wear": 1980, "stage_07_wear_motion": 1980, "motion_before_after": 2000}
+SRC = {"hero_full": 900, "hero_face": 900, "stage_01_head": 1840, "stage_02_face": 1840, "stage_03_hair": 1840, "stage_05_expressions": 1500, "stage_06_poses": 2400, "stage_07_wear": 1980, "cloth_before_after": 1830, "stage_07_wear_motion": 1980, "motion_before_after": 2000}
 def save(im, n, w):
     im = im.convert("RGB"); im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS) if im.width > w else im
     im.save(os.path.join(out, n + ".webp"), quality=84, method=6); print(n, im.size, os.path.getsize(os.path.join(out, n + ".webp")) // 1024, "KB")

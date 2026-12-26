@@ -16,7 +16,7 @@ from akane import blend as B, scene, rig, anim, armature, wardrobe, face_parts a
 from akane.core import MM, path, vertex_normals
 from akane.params import P as FP, SCHEMA
 
-VERSION = "3.2.0"
+VERSION = "3.3.0"
 SHAPE = ("2.0", "2.0", "2.0", "2.1")                                                     # 各工程の形を最後に変えた版
 STAGES = ("01_head", "02_face", "03_hair", "04_body")
 ANG = (0, 45, 90, 135, 180, 225, 270, 315)

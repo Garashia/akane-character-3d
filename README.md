@@ -46,6 +46,7 @@
 - 目線の動き方は `web/src/gaze.js` の先頭にまとめてあります。追う速さ、光の揺れ、寄り目の量などを数字で変えられます。
 - 顔の影は、材質 `AK_Skin` の「影をおさえる絵」（`face_lift.png`）で調整できます。白く塗った所ほど影が付きにくくなります。全体の強さは、隣のノード「影をおさえる強さ」の乗数（Multiplier）です。0 で効果なし、マイナスが大きいほど影が減ります。
 - 動きの重さは `web/src/motion.js` の先頭にまとめてあります。傾き、着地の深さ、体の揺れ、曲がる速さなどを数字で変えられます。
+- ブラウザ版の布の硬さや重さは `web/src/drape.js`（スカート）と `web/src/hem.js`（上着の裾）の先頭で、服ごとの違いは `web/src/wear.js` の `CLOTH` と `HEMS` で変えられます。根拠は [布の計算と重ね着の根拠](analysis/cloth_reference.md) にあります。
 - 胸の形の寸法は `src/akane/chest.py` の先頭にあります。
 - 骨格には 16 種類の動き（待機、歩く、走る、跳ぶ、手をふる、座る、正座、踊るなど）が入っています。角度と時間の根拠は [動きの根拠](analysis/motion_reference.md) にまとめています。
 - 各工程で保存したファイルは `versions/` にあります。
@@ -68,7 +69,7 @@ python tools/export_lab.py           # 調整ラボのデータ
 cd web && npm ci && node build.mjs   # docs/ へ公開用ファイルを書き出す
 node test/neck.mjs                   # 首が回りすぎないかの検査（playwright が必要）
 node test/feet.mjs                   # 坂道で足が地面に合っているかの検査
-node test/wear.mjs                   # 全部の服と動きの検査
+node test/wear.mjs                   # 全部の服と動きの検査（布の伸び、潜り、震え、裏地ののぞき）
 node test/gaze.mjs                   # 目線がカメラに合うか、寄り目でないか、まばたきと光の揺れの検査
 node test/motion.mjs                 # 動きの切り替わり、足のすべり、体の揺れの検査
 node test/hair.mjs                   # 揺れた髪が顔に埋まらないかの検査
