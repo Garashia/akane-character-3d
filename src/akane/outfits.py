@@ -735,7 +735,7 @@ def tights(cx, o, color="#3a333d", shade="#1c1820", z=975):
 
 # ------------------------------------------------------------------ 冬のコート
 def coat(cx):
-    b = cx.b; P = b.V; o = Outfit("coat", "冬のコート"); g = Garment("Coat", 1024, dict(color="#c69e72", shade="#7e5a4e", thr=.07, soft=.38, rim=.04)); g.sw = {0: None, 1: "#6d4a3c", 2: "#4a332c", 3: "#8a6446"}
+    b = cx.b; P = b.V; o = Outfit("coat", "冬のコート", kneel=True); g = Garment("Coat", 1024, dict(color="#c69e72", shade="#7e5a4e", thr=.07, soft=.38, rim=.04)); g.sw = {0: None, 1: "#6d4a3c", 2: "#4a332c", 3: "#8a6446"}
     S, R = (0, 90, 200, 300, WR - 40, WR - 6), (58, 57, 55, 52, 50, 48); t0 = drape(12, 10, S, R, waist=4); f = lambda q: smin(t0(q), body_sdf(q) - 18, 14); f = hug(f, 11); ff = lambda q: np.minimum(np.minimum(neck_line(q, 1352, 1392, 58), hem_z(q, 1046)), WR - 6 - arm_s(q)[0]); top(cx, g, f, ff, WR - 6, 1046, .8, 3.4, 26, WR - 40)
     k = Garment("CoatSkirt", 1024, dict(color="#c69e72", shade="#7e5a4e", thr=.07, soft=.38, rim=.04, double=True)); k.sw = {0: None, 1: "#6d4a3c"}
     skirt(cx, k, 1062, 640, (52, 74, 66), 19.0, ("gather", 9, 5.0), K=132, rows=26, power=.95, info=dict(stiff=[.7, .34, .16, .10, .08], grav=6.0), thick=4.0)
@@ -810,7 +810,7 @@ def office(cx):
 
 # ------------------------------------------------------------------ カフェ
 def cafe(cx):
-    b = cx.b; P = b.V; o = Outfit("cafe", "カフェ店員"); g = Garment("CafeShirt", 1024, dict(color="#fbf9f8", shade="#bfb6c8", thr=.12, soft=.42, rim=.0)); g.sw = {0: None, 1: "#b3a9c0", 2: "#e9e2e6", 3: "#2c2932"}
+    b = cx.b; P = b.V; o = Outfit("cafe", "カフェ店員", kneel=True); g = Garment("CafeShirt", 1024, dict(color="#fbf9f8", shade="#bfb6c8", thr=.12, soft=.42, rim=.0)); g.sw = {0: None, 1: "#b3a9c0", 2: "#e9e2e6", 3: "#2c2932"}
     S, R = (0, 90, 180, 262), (45, 44, 43, 42); t0 = drape(0, 1, S, R, waist=6); f = lambda q: smin(t0(q), body_sdf(q) - 5.5, 12); f = hug(f, 3.5); ff = lambda q: np.minimum(np.minimum(neck_line(q, 1372, 1391, 50), hem_z(q, 1036)), 246 - arm_s(q)[0]); p = top(cx, g, f, ff, 246, 1036, .9, 2.0, 7, 236)
     for lp in p.loops():                                           # 折り返した袖
         if np.abs(p.V[lp, 0]).mean() > 130:

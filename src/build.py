@@ -163,7 +163,8 @@ SHOTS = {
     "body": ("04_body", (400, 860), [(a, dict(azimuth=a, target=(0, 0, .85), scale=1.76)) for a in ANG], 8),
 }
 POSES = [("Idle", 0, 20), ("Walk", .0, 90), ("Walk", .25, 90), ("Run", .0, 90), ("Run", .2, 60), ("Jump", .35, 60), ("Jump", 1, 45), ("Land", .28, 45),
-         ("Wave", .5, 0), ("Cheer", .6, 0), ("Bow", .5, 45), ("Think", .5, 20), ("Stretch", .5, 0), ("Sit", 0, 45), ("Dance", .1, 0), ("Dance", .6, 30)]
+         ("Wave", .5, 0), ("Cheer", .6, 0), ("Bow", .5, 45), ("Think", .5, 20), ("Stretch", .5, 0), ("Sit", 0, 45), ("Seiza", 0, 45), ("Dance", .6, 30)]
+WEAR = [(0, k, "Idle", 0, 18) for k in range(1, 13)] + [(1, 5, "Walk", 3, 60), (1, 5, "Seiza", 0, 45), (1, 6, "Run", 6, 60), (1, 10, "Walk", 4, 50), (1, 10, "Seiza", 0, 35), (1, 11, "Dance", 30, 20), (1, 11, "Jump", 14, 60), (1, 2, "Run", 14, 70), (1, 7, "Walk", 14, 110), (1, 9, "Think", 50, 20), (1, 3, "Run", 6, 70), (1, 12, "Stretch", 50, 20)]
 FACES = ["", "Blink", "Wink_L+Smile", "Joy+Grin", "Joy+Laugh", "Smile", "Wide+O", "EyeAngry+BrowAngry+I", "EyeSad+BrowSad+Frown", "HalfLid+Pout", "A", "I", "U", "E", "O", "Close"]
 
 
@@ -197,6 +198,11 @@ def render(job):
             arm.update_tag(); bpy.context.view_layer.update()
             f = os.path.join(tmp, f"expr_{k:02d}.png"); B.shot(f, azimuth=8, target=(0, 0, 1.535), scale=.23); fs.append(f)
         B.sheet(fs, path("renders", "stage_05_expressions.png"), 5, labels=[e or "Basis" for e in FACES])
+    if job == "wear":                                                                    # できあがった .blend の中のスクリプトで着替えて撮る
+        ns = {"__name__": "panel"}; exec(bpy.data.texts["着せ替え.py"].as_string(), ns); L = ns["wear_list"](); B.setup_render((330, 560), 6, bg="#ffffff"); fs, lab = [], []
+        for t, k, c, f, a in WEAR:
+            ns["dress"](k); ns["play"](c); bpy.context.scene.frame_set(f); bpy.context.view_layer.update(); p = os.path.join(tmp, f"wear_{len(fs):02d}.png"); B.shot(p, azimuth=a, target=(0, 0, .86), scale=2.0); fs.append(p); lab.append(f"{L[k]['id']} {c}")
+        B.sheet(fs[:12], path("renders", "stage_07_wear.png"), 6, labels=lab[:12]); B.sheet(fs[12:], path("renders", "stage_07_wear_motion.png"), 6, labels=lab[12:])
     if job == "iou":
         B.setup_render((560, 960), 1, bg=None); pose_all(arm)
         for a in ANG:
@@ -279,7 +285,7 @@ def main():
             if not o.only is None:
                 report(chk, iou=False); chk = None
     if o.only in (None, "render"):
-        jobs = ["body", "poses", "expressions", "hair", "face", "hero", "iou", "head"]
+        jobs = ["wear", "body", "poses", "expressions", "hair", "face", "hero", "iou", "head"]
         run, t0 = [], time.time()
         while jobs or run:
             while jobs and len(run) < 4:

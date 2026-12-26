@@ -14,13 +14,15 @@ for (const [id, tints] of L) {
     const A = __akane, ch = A.ch, w = ch.wear, out = []; const draw = A.renderer.render; A.renderer.render = () => {}; await w.set(id); const s = w.dynamic.includes(w.skirt) ? w.skirt : null;
     const see = (re) => { let v = 0; ch.model.traverse((o) => { if (!o.isSkinnedMesh || !re.test(o.name + '|' + (o.parent?.name || ''))) return; let q = o, on = true; while (q) { on &&= q.visible; q = q.parent; } v += on; }); return v; };
     const casual = id === 'casual'; if (!!see(/Akane_(Shirt|Jeans|Arms|Neck)/) !== casual) out.push('Tシャツの出し入れ'); if (!!see(/wear_Akane_Body/) === casual) out.push('素体の出し入れ');
+    const hem = s ? w.now.h.skirt.z1 / 1000 : 0, off = ch.sitting() === 'Sit' ? 'Seiza' : 'Sit';                                             // すそより下の節には布が無い。座り方は服で決まる
     for (const c of Object.keys(ch.act)) {
+      if (c === off) continue;
       ch.reset(); if (['Idle', 'Walk', 'Run'].includes(c)) { ch.stop(0); ch.setSpeed(c === 'Idle' ? 0 : ch.info.clips[c].speed); } else { ch.setSpeed(0); ch.play(c, .01); if (c === 'Fall') ch.act.Fall.play(); }
       let deep = 0, len = 0, nan = false, slow = 0; const F = Math.ceil(ch.info.clips[c].sec * 60);
       for (let i = 0; i < F; i++) {
         ch.update(1 / 60); if (!s) continue; if (!(i % 6)) for (let j = 0; j < 12; j++) for (let k = 1; k <= 5; k++) {
           const q = s.p[j][k], g = s.p[j][k - 1]; if (!Number.isFinite(q.x + q.y + q.z)) nan = true; len = Math.max(len, Math.abs(q.distanceTo(g) / s.len[j][k - 1] - 1));
-          const t = q.clone(); s.push(t, 0, [Math.sin(j * Math.PI / 6), -Math.cos(j * Math.PI / 6)], 9, true); if (i > 20) deep = Math.max(deep, t.distanceTo(q) * 1000);           // 余裕 0 の断面で押し出された分 = 脚の中にいた深さ
+          if (s.rest[j][k].y < hem - .04) continue; const t = q.clone(); s.push(t, 0, [Math.sin(j * Math.PI / 6), -Math.cos(j * Math.PI / 6)], 9, true); if (i > 20) deep = Math.max(deep, t.distanceTo(q) * 1000);           // 余裕 0 の断面で押し出された分 = 脚の中にいた深さ
         }
       }
       if (nan) out.push(c + ' 計算の破綻'); if (len > .5) out.push(c + ' 布が伸びすぎ ' + len.toFixed(2)); if (deep > 25) out.push(`${c} 脚の中 ${deep.toFixed(0)} mm`); ch.stop(0);
