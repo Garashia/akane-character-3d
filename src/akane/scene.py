@@ -9,7 +9,7 @@ from . import blend as B
 def face_materials(tex):
     t = lambda n: os.path.join(tex, n)
     M = {}
-    M["skin"] = B.material("AK_Skin", tex=t("face.png"), color=FP.skin, shade=FP.skin_shade, thr=-.16, soft=.26, rim=.05)
+    M["skin"] = B.material("AK_Skin", tex=t("face.png"), color=FP.skin, shade=FP.skin_shade, thr=-.16, soft=.26, rim=.05, lift=t("face_lift.png"), liftk=round(.75 * FP.shade_lift, 4))
     M["wall"] = B.material("AK_LidWall", color="#ffffff", shade="#d0b0b0", rim=0)
     for k, dbl in (("Lash", True), ("Brow", True), ("Eye", False), ("Mouth", True)):
         M[k.lower()] = B.material(f"AK_{k}", color="#ffffff", shade="#ffffff", rim=0, double=dbl)
@@ -26,6 +26,7 @@ def head_objects(coll, tex, size=2048, paint=True):
     if paint:
         fp.paint_face(face, os.path.join(tex, "face.png"), size)
         ear.paint(os.path.join(tex, "ear.png"))
+    fp.paint_lift(face, os.path.join(tex, "face_lift.png"))
     M = face_materials(tex)
     mats = dict(Akane_Head=[M["skin"], M["wall"], M["mouth"]], Akane_Lashes=M["lash"], Akane_Brows=M["brow"], Akane_Mouth=M["mouth"],
                 Akane_MouthLine=M["lash"], Akane_Ears=M["ear"])

@@ -524,9 +524,8 @@ def mouth_inside(M, face):
 
 
 # ---------------------------------------------------------------- textures
-def paint_face(face, out, size=2048):
-    """顔と首のテクスチャ。各テクセルの 3D 位置に対して描く"""
-    s = size
+def texels(face, s):
+    """顔の絵の 1 点ずつが、頭と首のどこに当たるか。(位置 mm, 首かどうか, 左右の角度)"""
     U, Vv = np.meshgrid((np.arange(s) + .5) / s, (np.arange(s) + .5) / s)
     a = (U - .5) * 2
     inv_u = curve([0, .80, 1], [0, 75 / 180, 1])
@@ -547,6 +546,33 @@ def paint_face(face, out, size=2048):
     vn = np.linspace(.20, 0, len(GN))
     f = RegularGridInterpolator((vn[::-1], th0), GN[::-1], bounds_error=False, fill_value=None)
     P[ns] = f(np.stack([Vv[ns], th[ns]], 1))
+    return P, ns, th
+
+
+def facing_up(P):
+    """面の向きの上下成分。下を向いた面で -1"""
+    N_ = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N_ /= np.linalg.norm(N_, axis=-1, keepdims=True) + 1e-9
+    return N_[..., 2] * np.where((N_ * (P - [0, 20, 1530])).sum(-1) < 0, -1, 1)
+
+
+def paint_lift(face, out, size=1024):
+    """影をおさえる絵。白い所ほど影が付きにくく、黒い所は光の向きどおりに影が付く。
+
+    頬の面は光の境目がまだらになりやすく、斜めの影が乗ると凹んで見える。顔の前面を白くし、
+    耳の側とあごの裏へ向かって黒くすることで、影の境目が輪郭に沿ったなめらかな線になる。
+    """
+    P, ns, th = texels(face, size); x, y, z = P[..., 0], P[..., 1], P[..., 2]
+    jaw = 1447 + (y + 66) * .72                                                      # あごの線の高さ
+    m = smoothstep(88, 88 - 34 * FP.lift_w, np.abs(th)) * smoothstep(1650, 1612, z)
+    m = m * (1 - smoothstep(-.30, -.78, facing_up(P)) * smoothstep(16, 6, z - jaw)) * ~ns
+    from scipy.ndimage import gaussian_filter
+    m = gaussian_filter(m, size * .006, mode="nearest"); m[ns] = 0
+    Image.fromarray((np.clip(m[::-1], 0, 1) * 255 + .5).astype(np.uint8)).save(out)
+
+
+def paint_face(face, out, size=2048):
+    """顔と首のテクスチャ。各テクセルの 3D 位置に対して描く"""
+    s = size; P, ns, th = texels(face, s)
     x, y, z = P[..., 0], P[..., 1], P[..., 2]
     ax = np.abs(x)
     front = smoothstep(-5, -30, y)
@@ -607,8 +633,7 @@ def paint_face(face, out, size=2048):
     scalp = np.maximum(scalp, smoothstep(10, 40, y) * smoothstep(1484, 1510, z))                     # 髪に隠れる頭皮は一様な影にする
     c.mix("#d9968a", .36 * FP.fringe * scalp)
     # 顎の裏: 下を向いた面は首と同じ影の色へつなぐ
-    N_ = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N_ /= np.linalg.norm(N_, axis=-1, keepdims=True) + 1e-9
-    nz = N_[..., 2] * np.where((N_ * (P - [0, 20, 1530])).sum(-1) < 0, -1, 1)
+    nz = facing_up(P)
     c.mix("#dba292", .50 * (~ns) * smoothstep(-.50, -.86, nz) * smoothstep(1500, 1480, z) * smoothstep(-74, -56, y))
     jl = z - (1475.4 + .47 * y)                                                 # 顎の線と首の付け根の間
     c.mix("#c98878", .80 * (~ns) * smoothstep(1.0, -6.5, jl) * smoothstep(40, 15, y) * smoothstep(-52, -40, y))

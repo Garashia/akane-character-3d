@@ -101,12 +101,12 @@ MATS = {}
 
 
 def material(name, color="#ffffff", shade="#b08090", tex=None, normal=None, thr=0.05, soft=.25,
-             rim=.06, spec=0.0, vcol=True, nstr=1.0, double=False, alpha=False, flat=False):
-    """tex: 画像パス / normal: 法線マップ / vcol: 頂点カラーを乗算"""
+             rim=.06, spec=0.0, vcol=True, nstr=1.0, double=False, alpha=False, flat=False, lift=None, liftk=0.0):
+    """tex: 画像パス / normal: 法線マップ / vcol: 頂点カラーを乗算 / lift: 影をおさえる絵（白い所ほど影が付きにくい）、liftk: その強さ"""
     # shade は「影になったときの色」。基準色との比をリニア空間で求めて乗算する
     mul = np.clip(to_lin(srgb(shade)) / np.maximum(to_lin(srgb(color)), 1e-3), 0, 1)
     MATS[name] = dict(color=color, shade=[round(float(x), 4) for x in mul], thr=thr, soft=soft, rim=rim, spec=spec, vcol=vcol,
-                      double=double, alpha=alpha, flat=flat, nstr=nstr)
+                      double=double, alpha=alpha, flat=flat, nstr=nstr, **(dict(lift=liftk) if lift else {}))
     m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     m.use_nodes = True
     m.use_backface_culling = not double
@@ -139,6 +139,10 @@ def material(name, color="#ffffff", shade="#b08090", tex=None, normal=None, thr=
         L.new(src, g.inputs["Color"])
     else:
         g.inputs["Color"].default_value = base
+    if lift:                                                                       # 影になる境目を、絵の明るさのぶんだけ遠ざける
+        t = N.new("ShaderNodeTexImage"); t.image = image(lift, data=True); t.location = (-300, -420); t.name = "LiftTex"; t.label = "影をおさえる絵"
+        k = N.new("ShaderNodeMath"); k.operation = "MULTIPLY_ADD"; k.location = (150, -420); k.name = k.label = "影をおさえる強さ"
+        L.new(t.outputs["Color"], k.inputs[0]); k.inputs[1].default_value = -liftk; k.inputs[2].default_value = thr; L.new(k.outputs[0], g.inputs["Threshold"])
     if normal:
         t = N.new("ShaderNodeTexImage"); t.image = image(normal, data=True); t.location = (-300, -300); t.name = "NormalTex"
         nm = N.new("ShaderNodeNormalMap"); nm.location = (100, -300); nm.inputs["Strength"].default_value = nstr

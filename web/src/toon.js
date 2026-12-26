@@ -62,6 +62,9 @@ uniform sampler2D uMap;
 uniform vec3 uTint; uniform float uK;
 vec3 s2l(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 #endif
+#ifdef HAS_LIFT
+uniform sampler2D uLift; uniform float uLiftK;                 // 影をおさえる絵。白い所ほど影が付きにくい
+#endif
 #ifdef HAS_NORMAL
 uniform sampler2D uNormal;
 vec3 bump(vec3 n) {                                       // 接線を画面微分から求める
@@ -101,7 +104,11 @@ void main() {
   base = mix(base, uHl, max(sm(1.02, 1.62, h) * 0.80, uShojo * sm(0.75, 1.75, h) * 0.55));
   #endif
   float nl = dot(N, uLight), soft = uSoft * (1.0 + 0.35 * uShojo);
-  float r = sm(uThr - soft, uThr + soft, nl);
+  float thr = uThr;
+  #ifdef HAS_LIFT
+  thr -= texture2D(uLift, vUv0).r * uLiftK;
+  #endif
+  float r = sm(thr - soft, thr + soft, nl);
   // 影は灰色へ沈めず、ローズからラベンダーへ転ばせる
   vec3 sh = base * uShade;
   vec3 rose = base * mix(vec3(0.80, 0.56, 0.66), vec3(0.97, 0.72, 0.73), uSkin) + vec3(0.012, 0.004, 0.018);
@@ -181,6 +188,7 @@ export function toonMaterial(name, d, maps, vcol, more = {}) {
   const hair = d.kind === 'hair';
   if (d.map) defs.HAS_MAP = 1;
   if (d.normalMap) defs.HAS_NORMAL = 1;
+  if (d.liftMap) defs.HAS_LIFT = 1;
   if (hair) defs.IS_HAIR = 1;
   const flat = d.shade.every((x) => x === 1);
   const m = new THREE.ShaderMaterial({
@@ -191,7 +199,7 @@ export function toonMaterial(name, d, maps, vcol, more = {}) {
       uColor: { value: new THREE.Color(d.color) }, uShade: { value: new THREE.Vector3(...d.shade) },
       uThr: { value: d.thr }, uSoft: { value: d.soft }, uRim: { value: d.rim }, uSpec: { value: d.spec },
       uNstr: { value: d.nstr ?? 1 }, uHl: { value: new THREE.Color(d.hl || '#ffffff') }, uFlat: { value: flat ? 1 : 0 }, uSkin: { value: /Skin|Ear$|LidWall|Nail/.test(name) ? 1 : 0 },
-      uMap: { value: d.map ? maps[d.map] : null }, uNormal: { value: d.normalMap ? maps[d.normalMap] : null }, uTint: { value: new THREE.Color(1, 1, 1) }, uK: { value: 1 },
+      uMap: { value: d.map ? maps[d.map] : null }, uNormal: { value: d.normalMap ? maps[d.normalMap] : null }, uLift: { value: d.liftMap ? maps[d.liftMap] : null }, uLiftK: { value: d.lift ?? 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uK: { value: 1 },
     },
   });
   return m;

@@ -16,7 +16,7 @@ from akane import blend as B, scene, rig, anim, armature, wardrobe
 from akane.core import MM, path, vertex_normals
 from akane.params import P as FP, SCHEMA
 
-VERSION = "3.0"
+VERSION = "3.0.1"
 SHAPE = ("2.0", "2.0", "2.0", "2.1")                                                     # 各工程の形を最後に変えた版
 STAGES = ("01_head", "02_face", "03_hair", "04_body")
 ANG = (0, 45, 90, 135, 180, 225, 270, 315)
@@ -109,9 +109,11 @@ def export(face, parts, obs, bones, arm):
             ms.pop(index=len(ms) - 1)
     for m in bpy.data.materials:                                                   # 書き出し用に標準材質へ差し替え
         if m.name in B.MATS:
-            tex = m.node_tree.nodes.get("BaseTex"); nrm = m.node_tree.nodes.get("NormalTex")
+            tex = m.node_tree.nodes.get("BaseTex"); nrm = m.node_tree.nodes.get("NormalTex"); lif = m.node_tree.nodes.get("LiftTex")
             B.MATS[m.name]["map"] = os.path.basename(tex.image["src"]) if tex else None
             B.MATS[m.name]["normalMap"] = os.path.basename(nrm.image["src"]) if nrm else None
+            if lif:
+                B.MATS[m.name]["liftMap"] = os.path.basename(lif.image["src"])
             N, L = m.node_tree.nodes, m.node_tree.links
             N.clear()
             p = N.new("ShaderNodeBsdfPrincipled"); o = N.new("ShaderNodeOutputMaterial"); L.new(p.outputs[0], o.inputs[0])
