@@ -221,7 +221,9 @@ function bubble(dt) {
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('#say').classList.remove('on'); }
   if (!$('#say').classList.contains('on')) return;
   ch.bones.Head.getWorldPosition(tmp); tmp.y += .10; tmp.addScaledVector(cR, .17); tmp.project(cam); const e = $('#say'), w = e.offsetWidth, h = e.offsetHeight;
-  const x = clamp((tmp.x * .5 + .5) * innerWidth, 10, innerWidth - w - 10), y = clamp((-tmp.y * .5 + .5) * innerHeight - h, 64, innerHeight - h - 90); e.style.transform = `translate(${x}px, ${y}px)`;
+  const ax = (tmp.x * .5 + .5) * innerWidth, x = clamp(ax, 10, innerWidth - w - 10); let y = (-tmp.y * .5 + .5) * innerHeight;
+  if (ax > x) { ch.bones.Head.getWorldPosition(tmp); tmp.y += .27; tmp.project(cam); y += Math.min(0, (-tmp.y * .5 + .5) * innerHeight - y) * clamp((ax - x) / 24, 0, 1); }   // 画面の端で頭の側へ寄るときは、頭の上まで上げる
+  y = clamp(y - h, 64, innerHeight - h - 90); e.style.transform = `translate(${x}px, ${y}px)`;
 }
 let last = 0, acc = 0, cnt = 0, slow = 0;
 function loop(t) {
