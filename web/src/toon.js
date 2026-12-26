@@ -14,12 +14,27 @@ export const light = {
   uDpr: { value: 1 },                                        // 網点の大きさを画面密度にそろえる
 };
 
+// 揺れた髪を、顔の表面の外へ押し戻す。頭は「中心からの距離の表」で表す（build.py が書き出す）
+const HEAD = /* glsl */`
+#ifdef IS_HAIR
+uniform sampler2D uHeadR; uniform vec3 uHeadC; uniform mat4 uHead, uHeadInv;
+float headR(vec3 d) { return textureLod(uHeadR, vec2(atan(d.x, d.z) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415927 + 0.5), 0.0).r * 0.2; }
+vec3 clearHead(vec3 p, vec3 rest) {                          // p: いまのモデル座標、rest: 休み姿勢の位置
+  vec3 r0 = rest - uHeadC, v = (uHeadInv * (modelMatrix * vec4(p, 1.0))).xyz - uHeadC; float l0 = length(r0), l = length(v);
+  float c0 = l0 - headR(r0 / l0), c = l - headR(v / l), lo = min(c0, 0.0012), hi = min(c0, 0.007);      // もとから頭の中にある根元は動かさない
+  if (c >= hi) return p;
+  float w = lo + (hi - lo) * exp((c - hi) / max(hi - lo, 1e-6));                                       // 近づくほど強く押し返し、毛束の重なり順は保つ
+  vec3 d = mat3(uHead) * (v / l * (w - c)); return p + transpose(mat3(modelMatrix)) * d / dot(modelMatrix[0].xyz, modelMatrix[0].xyz);
+}
+#endif`;
+
 const VERT = /* glsl */`
 #include <common>
 #include <color_pars_vertex>
 #include <fog_pars_vertex>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
+${HEAD}
 varying vec2 vUv0; varying vec2 vHair; varying vec3 vN; varying vec3 vP;
 #ifdef IS_HAIR
 attribute vec2 uv1;
@@ -43,6 +58,9 @@ void main() {
   #endif
   #include <morphtarget_vertex>
   #include <skinning_vertex>
+  #ifdef IS_HAIR
+  transformed = clearHead(transformed, position);
+  #endif
   vP = (modelMatrix * vec4(transformed, 1.0)).xyz;
   #include <project_vertex>
   #include <fog_vertex>
@@ -136,6 +154,7 @@ const LVERT = /* glsl */`
 #include <fog_pars_vertex>
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
+${HEAD}
 attribute float _ow;
 #ifdef TUCK
 attribute float aTuck;
@@ -153,6 +172,9 @@ void main() {
   #endif
   #include <morphtarget_vertex>
   #include <skinning_vertex>
+  #ifdef IS_HAIR
+  transformed = clearHead(transformed, position);
+  #endif
   vec4 c = modelViewMatrix * vec4(transformed, 1.0);
   // 遠くでも線が消えず、近くでは太りすぎないようにする
   float px = -c.z * uPix, rel = uWidth / 0.0008;
@@ -181,6 +203,14 @@ void main() {
   #include <fog_fragment>
 }`;
 
+// 頭の表面までの距離の表（0.2 m = 1）と、頭の骨の今の位置。髪の材質が共有する
+export const head = { uHeadR: { value: null }, uHeadC: { value: new THREE.Vector3() }, uHead: { value: new THREE.Matrix4() }, uHeadInv: { value: new THREE.Matrix4() } };
+export function setHead(h) {
+  const b = Uint8Array.from(atob(h.r), (c) => c.charCodeAt(0)), q = new Uint16Array(b.buffer), a = new Uint16Array(q.length);
+  for (let i = 0; i < q.length; i++) a[i] = THREE.DataUtils.toHalfFloat(q[i] / 40000);
+  const t = new THREE.DataTexture(a, h.n[0], h.n[1], THREE.RedFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
+  head.uHeadR.value = t; head.uHeadC.value.fromArray(h.c);
+}
 const fogU = () => THREE.UniformsUtils.clone(THREE.UniformsLib.fog);
 
 export function toonMaterial(name, d, maps, vcol, more = {}) {
@@ -195,7 +225,7 @@ export function toonMaterial(name, d, maps, vcol, more = {}) {
     name, defines: defs, vertexShader: VERT, fragmentShader: FRAG, fog: true, vertexColors: vcol,
     side: d.double ? THREE.DoubleSide : THREE.FrontSide,
     uniforms: {
-      ...fogU(), ...light,
+      ...fogU(), ...light, ...(hair ? head : {}),
       uColor: { value: new THREE.Color(d.color) }, uShade: { value: new THREE.Vector3(...d.shade) },
       uThr: { value: d.thr }, uSoft: { value: d.soft }, uRim: { value: d.rim }, uSpec: { value: d.spec },
       uNstr: { value: d.nstr ?? 1 }, uHl: { value: new THREE.Color(d.hl || '#ffffff') }, uFlat: { value: flat ? 1 : 0 }, uSkin: { value: /Skin|Ear$|LidWall|Nail/.test(name) ? 1 : 0 },
@@ -205,9 +235,9 @@ export function toonMaterial(name, d, maps, vcol, more = {}) {
   return m;
 }
 
-export function outlineMaterial(o, tuck) {
+export function outlineMaterial(o, tuck, hair) {
   return new THREE.ShaderMaterial({
-    name: o.mat, defines: tuck ? { TUCK: 1 } : {}, vertexShader: LVERT, fragmentShader: LFRAG, fog: true, side: THREE.BackSide,
-    uniforms: { ...fogU(), ...light, uWidth: { value: o.w }, uColor: { value: new THREE.Color().setRGB(...o.color) } },
+    name: o.mat, defines: { ...(tuck ? { TUCK: 1 } : {}), ...(hair ? { IS_HAIR: 1 } : {}) }, vertexShader: LVERT, fragmentShader: LFRAG, fog: true, side: THREE.BackSide,
+    uniforms: { ...fogU(), ...light, ...(hair ? head : {}), uWidth: { value: o.w }, uColor: { value: new THREE.Color().setRGB(...o.color) } },
   });
 }

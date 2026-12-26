@@ -232,8 +232,23 @@ def head_weights(m, nhd, nc):
     return norm4(W, len(P))
 
 
-def hair_weights(m, chains=True):
-    t, th = m.attr["t"], m.attr["th"]
+def hair_flow(m, main):
+    """細い毛の、揺れの割り当てに使う位置 0..1。毛の長さではなく、まわりの毛束の値を写す。
+
+    短い毛に長い毛束と同じ割り当てをすると、数 cm の間で根元から毛先までの動きがそろわず、折れ曲がる
+    """
+    from scipy.ndimage import gaussian_filter1d
+    from scipy.spatial import cKDTree
+    k = main.attr["layer"] >= 2; T = cKDTree(main.V[k] / MM); d, i = T.query(m.V / MM, 60); w = np.exp(-(d / np.maximum(d[:, :1] + 12, 1)) ** 2); q = (main.attr["t"][k][i] * w).sum(1) / w.sum(1)
+    c, t, out = m.attr["clump"], np.round(m.attr["t"], 5), np.zeros(len(q))
+    for j in np.unique(c):
+        s = np.where(c == j)[0]; u, inv = np.unique(t[s], return_inverse=True); f = np.bincount(inv, q[s]) / np.bincount(inv)
+        out[s] = np.maximum.accumulate(gaussian_filter1d(f, 5, mode="nearest"))[inv]
+    return out
+
+
+def hair_weights(m, main=None):
+    t, th = hair_flow(m, main) if main is not None else m.attr["t"], m.attr["th"]
     ang = np.array(list(HAIR_G.values()), float)
     names = list(HAIR_G)
     d = np.abs((th[:, None] - ang[None] + 180) % 360 - 180)
@@ -286,7 +301,7 @@ def all_weights(face, parts):
         elif n.startswith("Akane_Eye_") and not n.endswith("Sclera"):
             m.W = {f"Eye_{n.split('_')[2]}": np.ones(len(m.V))}
         elif n in ("Akane_Hair", "Akane_HairFly"):
-            m.W = hair_weights(m)
+            m.W = hair_weights(m, parts["Akane_Hair"] if n == "Akane_HairFly" else None)
         elif n == "Akane_Shirt":
             m.W = shirt_weights(m)
         elif n == "Akane_Jeans":

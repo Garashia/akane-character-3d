@@ -12,11 +12,11 @@ warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import bpy
-from akane import blend as B, scene, rig, anim, armature, wardrobe
+from akane import blend as B, scene, rig, anim, armature, wardrobe, face_parts as fp
 from akane.core import MM, path, vertex_normals
 from akane.params import P as FP, SCHEMA
 
-VERSION = "3.0.1"
+VERSION = "3.0.2"
 SHAPE = ("2.0", "2.0", "2.0", "2.1")                                                     # 各工程の形を最後に変えた版
 STAGES = ("01_head", "02_face", "03_hair", "04_body")
 ANG = (0, 45, 90, 135, 180, 225, 270, 315)
@@ -129,7 +129,8 @@ def export(face, parts, obs, bones, arm):
     info = dict(version=VERSION, height=1.68, materials=B.MATS, outlines=lines,
                 clips={n: dict(sec=sec, loop=loop, speed=round(v, 3)) for n, (_, sec, loop, v) in anim.CLIPS.items()},
                 bones=[dict(n=n, h=[round(float(x) * MM, 5) for x in h], t=[round(float(x) * MM, 5) for x in t], p=p) for n, h, t, p in bones],
-                expressions=sorted({k for m in parts.values() for k in m.keys}))
+                expressions=sorted({k for m in parts.values() for k in m.keys}),
+                head=head_table(face))
     json.dump(info, open(os.path.join(out, "akane.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     textures(os.path.join(out, "tex"))
     import struct
@@ -138,6 +139,12 @@ def export(face, parts, obs, bones, arm):
     if lost:
         raise SystemExit(f"GLB に入っていない動き: {sorted(lost)}")
     print("GLB", round(os.path.getsize(glb) / 1e6, 2), "MB  動き", len(head["animations"]), flush=True)
+
+
+def head_table(face):
+    """髪が顔に埋まらないように、ブラウザが使う「頭の中心から表面までの距離」の表（0.005 mm 単位）"""
+    import base64
+    a = fp.head_radius(face); return dict(c=[0, round(fp.HC[2] * MM, 4), round(-fp.HC[1] * MM, 4)], n=[a.shape[1], a.shape[0]], r=base64.b64encode(np.round(a * 200).astype("<u2").tobytes()).decode())
 
 
 def textures(out):
