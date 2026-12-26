@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>顔の比較・調整ラボ</title><meta name="description" content="手元の絵と 3D の顔を重ね、色の採取、点の配置、線形補間、奥行きの編集ができる道具。画像は端末の外へ送りません。">
-<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="lab.css?v=ef7f63ee"></head><body>
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="lab.css?v=7a8c8ea2"></head><body>
 <header><h1>顔の比較・調整ラボ</h1><a href="../">3D デモ</a><a href="../facelab/">試作の比較</a></header>
 <main>
 <section id="stage">
@@ -22,4 +22,4 @@
   <section><h2>奥行き</h2><p class="note">横から見た図です。点を左右に動かすと奥行きが決まります。決めていない点は、決めた点のあいだを線形補間します。</p><canvas id="yz" aria-label="横から見た図。点を左右に動かして奥行きを決めます"></canvas><div class="row"><label class="s n">奥行き (mm)<input type="number" id="dep" step="0.1"></label><button id="onface">顔の面にのせる</button><label class="s n">浮かせる (mm)<input type="number" id="lift" step="0.1" value="1"></label></div></section>
   <section><h2>立体で確認</h2><div id="v3"></div></section>
   <section><h2>書き出し</h2><div class="row"><button id="save">JSON を保存</button><button id="copy">JSON をコピー</button><label class="btn">JSON を読み込む<input type="file" id="load" accept="application/json"></label></div><p class="note">保存したファイルを <code>src/akane/xy/</code> に置くと、Blender の生成スクリプトで同じ線を使えます。</p></section>
-</aside></main><script type="module" src="lab.js?v=ef7f63ee"></script></body></html>
+</aside></main><script type="module" src="lab.js?v=7a8c8ea2"></script></body></html>

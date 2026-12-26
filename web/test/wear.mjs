@@ -1,35 +1,60 @@
-// 着せ替えの検査: 全部の服 × 全部の動きを実際の画面で動かし、読み込み失敗・計算の破綻・スカートが脚へ潜ること・体の隠し忘れを調べる
-//   node test/wear.mjs [服 ...]
+// 着せ替えと布の検査: 全部の服 × 全部の動きを実際の画面で動かして調べる
+//   読み込み失敗、体の隠し忘れ、計算の破綻、布の伸び、脚への潜り込み、ももが布で覆われている割合、座ったあとの震え、立ったあと元へ戻るか、上着の裾が内側の服へ潜らないか
+//   node test/wear.mjs [-v] [服 ...]     DOCS=… で別の版を、OPT='{"sit":1}' で布の性質（drape.js の DRAPE）を変えて調べる
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const HERE = path.dirname(fileURLToPath(import.meta.url)), D = path.join(HERE, '../../docs'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp' };
+const HERE = path.dirname(fileURLToPath(import.meta.url)), D = process.env.DOCS || path.join(HERE, '../../docs'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(D, p); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 240, height: 320 } }), bad = [];
 p.on('pageerror', (e) => bad.push(e.message)); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) bad.push(m.text().slice(0, 300)); }); p.on('requestfailed', (r) => { if (!/ERR_ABORTED/.test(r.failure()?.errorText || '')) bad.push(r.url()); });
 await p.goto(`http://localhost:${srv.address().port}/?q=low&map=studio&manual`); await p.waitForFunction('document.body.classList.contains("ready")', null, { timeout: 60000 });
-const L = await p.evaluate(async () => (await __akane.ch.wear.index()).map((x) => [x.id, Object.keys(x.tints).length])), want = process.argv.slice(2); let ng = 0, n = 0;
+const L = await p.evaluate(async () => (await __akane.ch.wear.index()).map((x) => [x.id, Object.keys(x.tints).length])), want = process.argv.slice(2).filter((x) => x !== '-v'), V = process.argv.includes('-v'), OPT = JSON.parse(process.env.OPT || '{}'); let ng = 0, n = 0;
 for (const [id, tints] of L) {
   if (want.length && !want.includes(id)) continue;
-  const r = await p.evaluate(async ([id, tints]) => {
-    const A = __akane, ch = A.ch, w = ch.wear, out = []; const draw = A.renderer.render; A.renderer.render = () => {}; await w.set(id); const s = w.dynamic.includes(w.skirt) ? w.skirt : null;
+  const r = await p.evaluate(async ([id, tints, opt]) => {
+    const A = __akane, ch = A.ch, w = ch.wear, out = [], log = []; const draw = A.renderer.render; A.renderer.render = () => {}; let tick = 0; w.gust = () => .6 + .4 * Math.sin(tick++ * .02); await w.set(id); const s = w.drape, hem = w.hem; for (const d of [s, hem]) if (d) d.o.budget = 1e9; if (s) Object.assign(s.o, opt);          // 刻みを減らす仕組みは止めて、毎回同じ結果にする（遅い端末の下限は OPT='{"rate":240}' で調べる）
+   
     const see = (re) => { let v = 0; ch.model.traverse((o) => { if (!o.isSkinnedMesh || !re.test(o.name + '|' + (o.parent?.name || ''))) return; let q = o, on = true; while (q) { on &&= q.visible; q = q.parent; } v += on; }); return v; };
     const casual = id === 'casual'; if (!!see(/Akane_(Shirt|Jeans|Arms|Neck)/) !== casual) out.push('Tシャツの出し入れ'); if (!!see(/wear_Akane_Body/) === casual) out.push('素体の出し入れ');
-    const hem = s ? w.now.h.skirt.z1 / 1000 : 0, off = ch.sitting() === 'Sit' ? 'Seiza' : 'Sit';                                             // すそより下の節には布が無い。座り方は服で決まる
+    const off = ch.sitting() === 'Sit' ? 'Seiza' : 'Sit', v3 = [0, 0, 0];                                                                          // 座り方は服で決まる
+    const finite = (d) => { for (const x of d.shown) if (!Number.isFinite(x)) return false; return true; };
+    let stretched = 0; const stretch = (d) => { let m = 0; stretched = 0; for (let k = 0; k < d.mids; k++) { const a = d.ea[k] * 3, b = d.eb[k] * 3, l = Math.hypot(d.p[a] - d.p[b], d.p[a + 1] - d.p[b + 1], d.p[a + 2] - d.p[b + 2]) / d.el[k]; if (Math.abs(d.ea[k] - d.eb[k]) >= d.C) { m = Math.max(m, l); if (l > 1.5) stretched++; } } return m; };          // 縦糸だけ。横は座ると広がってよい
+    // 断面から押し出される距離 = 体の中にいる深さ。折りたたんだすねは、ももとの間で布がつぶれる所なので数えない
+    const inside = (d, m) => { let q = 0; for (let i = d.C; i < d.N; i++) { v3[0] = d.shown[i * 3]; v3[1] = d.shown[i * 3 + 1]; v3[2] = d.shown[i * 3 + 2]; d.body(v3, 0, m(i), d.M1, -1, 19 | (d.fold[0] ? 0 : 4) | (d.fold[1] ? 0 : 8)); q = Math.max(q, Math.hypot(v3[0] - d.shown[i * 3], v3[1] - d.shown[i * 3 + 1], v3[2] - d.shown[i * 3 + 2])); } return q * 1000; };
+    // もも（付け根からひざ上 10cm まで）の前と外側の面から外向きに線を伸ばし、布に当たる割合
+    const cover = (d) => {
+      const P = d.shown, { C, R, open } = d, T = []; for (let r = 0; r < R - 1; r++) for (let c = 0; c < (open ? C - 1 : C); c++) { const a = c + r * C, b = (c + 1) % C + r * C; T.push([a, b, a + C], [b, b + C, a + C]); } let hit = 0, all = 0;
+      for (const b of [0, 1]) { const S = d.sec[b], e = d.M1[b], s = b ? -1 : 1; for (const y of [.62, .68, .74, .80]) { if (y < d.low + .05) continue; const f = (y - S.y0) / (S.y1 - S.y0) * S.n, i = Math.min(S.n - 1, Math.floor(f)), u = f - i, q = [0, 1, 2, 3].map((k) => S.t[i * 4 + k] * (1 - u) + S.t[i * 4 + 4 + k] * u);
+        for (let k = -2; k <= 4; k++) { const t = k * Math.PI / 8, nx = Math.sin(t) * s, nz = Math.cos(t), x = (q[0] + Math.sin(t) * q[2] * .6) * s, z = q[1] + Math.cos(t) * q[3] * .6, O = [0, 1, 2].map((a) => e[a] * x + e[4 + a] * y + e[8 + a] * z + e[12 + a]), D = [0, 1, 2].map((a) => e[a] * nx + e[8 + a] * nz); all++;
+          for (const [A_, B_, C_] of T) { const a = A_ * 3, b2 = B_ * 3, c = C_ * 3, ux = P[b2] - P[a], uy = P[b2 + 1] - P[a + 1], uz = P[b2 + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], hx = D[1] * vz - D[2] * vy, hy = D[2] * vx - D[0] * vz, hz = D[0] * vy - D[1] * vx, det = ux * hx + uy * hy + uz * hz; if (Math.abs(det) < 1e-12) continue; const sx = O[0] - P[a], sy = O[1] - P[a + 1], sz = O[2] - P[a + 2], U = (sx * hx + sy * hy + sz * hz) / det; if (U < 0 || U > 1) continue; const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, W = (D[0] * qx + D[1] * qy + D[2] * qz) / det; if (W < 0 || U + W > 1) continue; const L = (vx * qx + vy * qy + vz * qz) / det; if (L > 0 && L < .4) { hit++; break; } } } } }
+      return hit / all;
+    };
+    const slit = /pareo|cafe/.test(id), jit = (d, n) => { const L = d.shown.slice(), t = new Float64Array(d.N); for (let f = 0; f < n; f++) { ch.update(1 / 60); for (let i = d.C; i < d.N; i++) t[i] += Math.hypot(d.shown[i * 3] - L[i * 3], d.shown[i * 3 + 1] - L[i * 3 + 1], d.shown[i * 3 + 2] - L[i * 3 + 2]) / n * 1000; L.set(d.shown); } t.sort(); return [t[d.N >> 1], t[Math.floor(d.N * .95)]]; };
+    // 裏地（Inner）がスカートの外に見えている画素: 裏地を描いた絵と描かない絵の差を、水平の 4 方向から数える。速くするため、服と体だけを影なしで描く
+    const inn = [], rest = []; if (s && !slit) ch.model.traverse((o) => { if (/^(wear|line)_Inner$/.test(o.name)) inn.push(o.material); }); if (inn.length) A.scene.traverse((o) => { if ((o.isMesh || o.isPoints || o.isSprite) && !/^wear_(?!Akane_[NP])/.test(o.name) && o.name !== 'line_Inner') rest.push(o); });
+    const peek = () => {
+      const g = A.renderer.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, c = A.cam, keep = [c.position.clone(), c.quaternion.clone(), c.fov], B = [0, 1].map(() => new Uint8Array(W * H * 4)), sm = A.renderer.shadowMap, au = sm.autoUpdate; sm.autoUpdate = false; for (const o of rest) o.layers.disableAll(); let most = 0; const o = ch.root.position, h = c.position.clone().set(o.x, o.y + .72, o.z); c.fov = 2 * Math.atan(.62 / 6) * 180 / Math.PI; c.updateProjectionMatrix();
+      for (let k = 0; k < 4; k++) { c.position.set(h.x + Math.sin(k * 1.571 + .4) * 6, h.y, h.z + Math.cos(k * 1.571 + .4) * 6); c.lookAt(h); c.updateMatrixWorld(); for (const on of [1, 0]) { for (const m of inn) m.colorWrite = m.depthWrite = !!on; draw.call(A.renderer, A.scene, c); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, B[on]); } let n = 0; for (let i = 0; i < B[0].length; i += 4) if (Math.abs(B[0][i] - B[1][i]) + Math.abs(B[0][i + 1] - B[1][i + 1]) + Math.abs(B[0][i + 2] - B[1][i + 2]) > 40) n++; most = Math.max(most, n); }
+      for (const o of rest) o.layers.enable(0); sm.autoUpdate = au; for (const m of inn) m.colorWrite = m.depthWrite = true; c.position.copy(keep[0]); c.quaternion.copy(keep[1]); c.fov = keep[2]; c.updateProjectionMatrix(); return most;
+    };
+    const by = {}, all = { inner: 0, len: 0, knee: 0, kn: 0, ln: 0, deep: 0, cover: 1, hem: 0, hemlen: 0 }, note = (k, v, c, hi = 1) => { if ((v - all[k]) * hi > 0) { all[k] = v; all[k + '@'] = c; } };
     for (const c of Object.keys(ch.act)) {
-      if (c.startsWith(off)) continue;
-      ch.reset(); if (['Idle', 'Walk', 'Run'].includes(c)) { ch.stop(0); ch.setSpeed(c === 'Idle' ? 0 : ch.info.clips[c].speed); } else { ch.setSpeed(0); ch.play(c, .01); if (c === 'Fall') ch.act.Fall.play(); }
-      let deep = 0, len = 0, nan = false, slow = 0; const F = Math.ceil(ch.info.clips[c].sec * 60);
-      for (let i = 0; i < F; i++) {
-        ch.update(1 / 60); if (!s) continue; if (!(i % 6)) for (let j = 0; j < 12; j++) for (let k = 1; k <= 5; k++) {
-          const q = s.p[j][k], g = s.p[j][k - 1]; if (!Number.isFinite(q.x + q.y + q.z)) nan = true; len = Math.max(len, Math.abs(q.distanceTo(g) / s.len[j][k - 1] - 1));
-          if (s.rest[j][k].y < hem - .04) continue; const t = q.clone(); s.push(t, 0, [Math.sin(j * Math.PI / 6), -Math.cos(j * Math.PI / 6)], 9, true); if (i > 20) deep = Math.max(deep, t.distanceTo(q) * 1000);           // 余裕 0 の断面で押し出された分 = 脚の中にいた深さ
-        }
-      }
-      if (nan) out.push(c + ' 計算の破綻'); if (len > .5) out.push(c + ' 布が伸びすぎ ' + len.toFixed(2)); if (deep > 25) out.push(`${c} 脚の中 ${deep.toFixed(0)} mm`); ch.stop(0);
+      if (c.startsWith(off) || (!s && !hem)) continue;
+      ch.stop(0); ch.setSpeed(0); ch.update(1 / 60); ch.reset(); for (let i = 0; i < 20; i++) ch.update(1 / 60);          // いつも、立った姿勢から始める
+      if (['Walk', 'Run'].includes(c)) ch.setSpeed(ch.info.clips[c].speed); else if (c !== 'Idle') { ch.play(c === 'Seiza' ? 'SeizaDown' : c === 'Sit' ? 'SitDown' : c, .2); if (c === 'Fall') ch.act.Fall.play(); }
+      const still = /^(Sit|Seiza)$/.test(c), F = Math.ceil(ch.info.clips[c].sec * 60) + (still ? 60 : /Walk|Run/.test(c) ? 60 : 0); let nan = false;
+      for (let i = 0; i < F; i++) { ch.update(1 / 60); if (i % 6 || i < 18) continue; for (const d of [s, hem]) if (d && !finite(d)) nan = true; if (s) { { const kneel = /^Seiza/.test(c); note(kneel ? 'knee' : 'len', stretch(s), c); note(kneel ? 'kn' : 'ln', stretched, c); } note('deep', inside(s, () => 0), c); if (!(i % 12)) note('cover', cover(s), c, -1); if (inn.length && i % 36 === 18 && !/Down$/.test(c)) { const n = peek(); note('inner', n, c); by[c] = Math.max(by[c] || 0, n); } } if (hem) { note('hem', inside(hem, (k) => Math.max(0, hem.m[k] - .008)), c); note('hemlen', stretch(hem), c); } }
+      if (nan) out.push(c + ' 計算の破綻'); if (still) for (const [d, n] of [[s, '布'], [hem, '裾']]) if (d) { const [a, b] = jit(d, 20); log.push(`${n}の震え ${a.toFixed(2)}/${b.toFixed(2)}mm`); if (a > .6 || b > 2.5) out.push(`${c} ${n}の震え 中央 ${a.toFixed(2)} 95% ${b.toFixed(2)} mm`); } ch.stop(0); ch.setSpeed(0); for (let i = 0; i < 40; i++) ch.update(1 / 60);
     }
+    if (s) {          // 座って立つと、裾は元の高さへ戻る
+      ch.reset(); w.reset(); ch.setSpeed(0); for (let i = 0; i < 60; i++) ch.update(1 / 60); const y0 = Array.from({ length: s.C }, (_, c) => s.shown[(c + (s.R - 1) * s.C) * 3 + 1]); ch.play(ch.sitting() + 'Down', .2); for (let i = 0; i < 150; i++) ch.update(1 / 60); ch.stop(.4); for (let i = 0; i < 210; i++) ch.update(1 / 60); const d = y0.map((y, c) => Math.abs(s.shown[(c + (s.R - 1) * s.C) * 3 + 1] - y) * 1000).sort((a, b) => a - b); log.push(`立ったあとの裾 ${d[s.C >> 1].toFixed(0)}/${d[s.C - 1].toFixed(0)}mm`); if (d[Math.floor(s.C * .9)] > 60) out.push(`立ったあと裾が戻らない ${d[Math.floor(s.C * .9)].toFixed(0)} mm`);
+    }
+    if (s) { log.unshift(`伸び ${all.len.toFixed(2)}×${all.ln}本(${all['len@']}) ひざ ${all.knee.toFixed(2)}×${all.kn}本 潜り ${all.deep.toFixed(0)}mm(${all['deep@']}) 覆い ${(all.cover * 100).toFixed(0)}%(${all['cover@'] || '-'})`); if (all.knee > 4.5 || all.kn > s.C * .5) out.push(`${all['knee@']} ひざまわりの伸び ${all.knee.toFixed(2)} / ${all.kn} 本`); if (all.len > 4 || all.ln > s.C * .3) out.push(`${all['len@']} 布が伸びすぎ ${all.len.toFixed(2)} / ${all.ln} 本`); if (all.deep > 25) out.push(`${all['deep@']} 脚の中 ${all.deep.toFixed(0)} mm`); if (!slit && all.cover < .85) out.push(`${all['cover@']} ももが出ている 覆い ${(all.cover * 100).toFixed(0)}%`); }
+    if (inn.length) { log.push(`裏地 ${all.inner}画素(${Object.entries(by).filter((x) => x[1]).map((x) => x.join(' ')).join(', ') || '-'})`); if (all.inner > 12) out.push(`${all['inner@']} 裏地がのぞいている ${all.inner} 画素`); }
+    if (hem) { log.push(`上着の裾: 潜り ${all.hem.toFixed(0)}mm(${all['hem@'] || '-'}) 伸び ${all.hemlen.toFixed(2)}`); if (all.hem > 12) out.push(`${all['hem@']} 上着の裾が内側の服の中 ${all.hem.toFixed(0)} mm`); if (all.hemlen > 1.35) out.push(`${all['hemlen@']} 上着の裾が伸びすぎ ${all.hemlen.toFixed(2)}`); }
     for (let i = 0; i < tints; i++) await w.set(id, Object.keys(w.list.find((x) => x.id === id).tints)[i]);
-    ch.setSpeed(0); A.renderer.render = draw; A.frame(1 / 60); return out;
-  }, [id, tints]);
+    ch.setSpeed(0); A.renderer.render = draw; A.frame(1 / 60); return { out, log };
+  }, [id, tints, OPT]).then((x) => { if (V) console.log(id.padEnd(9), x.log.join('  ')); return x.out; });
   n++; if (r.length) { ng++; console.log('NG', id, r.join(' / ')); }
 }
 console.log(`服 ${n} 着  NG ${ng}  画面のエラー ${bad.length}`, bad.slice(0, 5)); await b.close(); srv.close(); process.exit(ng || bad.length ? 1 : 0);
