@@ -9,3 +9,4 @@ facelab/runs/*/private/
 facelab/sweeps/
 renders/_tmp/
 web/node_modules/
+.cache/

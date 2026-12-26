@@ -17,6 +17,9 @@ LIMITS = {
     "股 屈曲": (-18, 134, "屈曲 / 伸展"), "股 外転": (-20, 45, "外転 / 内転"), "膝 屈曲": (0, 142, "曲げる"), "足 背屈": (-50, 37, "背屈 / 底屈"),
 }
 
+# 体重で押し曲げる姿勢は、自分の力で曲げられる範囲を超える。正座は深いひざの屈曲と足首の底屈が要る姿勢なので、この動きだけ別の限界にする（数値は自分で決めた）
+PASSIVE = {"Seiza": {"膝 屈曲": (0, 160), "足 背屈": (-80, 37)}}
+
 
 def _euler(R):
     """Pose.rot と同じ順 (Rz Ry Rx) に分解して (x, y, z) を返す"""
@@ -86,7 +89,7 @@ def over(R, tol=1.0):
     out = {}
     for c, r in R.items():
         for k, (a, b) in r.items():
-            lo, hi, _ = LIMITS[k[:-2] if k[-2:] in (" L", " R") else k]
+            j = k[:-2] if k[-2:] in (" L", " R") else k; lo, hi = PASSIVE.get(c, {}).get(j, LIMITS[j][:2])
             if a < lo - tol:
                 out.setdefault(c, {})[k] = (round(a, 1), lo)
             if b > hi + tol:

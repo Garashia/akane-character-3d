@@ -24,6 +24,9 @@ varying vec2 vUv0; varying vec2 vHair; varying vec3 vN; varying vec3 vP;
 #ifdef IS_HAIR
 attribute vec2 uv1;
 #endif
+#ifdef TUCK
+attribute float aTuck;                                       // 服の下の体を、少し内側へ引っ込める量
+#endif
 void main() {
   vUv0 = uv;
   #ifdef IS_HAIR
@@ -35,6 +38,9 @@ void main() {
   #include <skinnormal_vertex>
   vN = normalize(mat3(modelMatrix) * objectNormal);
   #include <begin_vertex>
+  #ifdef TUCK
+  transformed -= normal * aTuck * 0.01275;
+  #endif
   #include <morphtarget_vertex>
   #include <skinning_vertex>
   vP = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -51,6 +57,10 @@ uniform vec3 uColor, uShade, uLight, uSun, uAmb, uRimCol, uHl;
 uniform float uThr, uSoft, uRim, uSpec, uRimAdd, uNstr, uFlat, uShojo, uDpr, uSkin;
 #ifdef HAS_MAP
 uniform sampler2D uMap;
+#endif
+#ifdef TINT
+uniform vec3 uTint; uniform float uK;
+vec3 s2l(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)); }
 #endif
 #ifdef HAS_NORMAL
 uniform sampler2D uNormal;
@@ -73,6 +83,9 @@ void main() {
   vec4 tex = vec4(uColor, 1.0);
   #ifdef HAS_MAP
   tex = texture2D(uMap, vUv0);
+  #endif
+  #ifdef TINT                                              // 服の絵: A が大きい所だけ、布地の色を掛ける
+  tex = vec4(s2l(min(tex.rgb * uK * mix(vec3(1.0), uTint, clamp(tex.a * 2.0 - 1.0, 0.0, 1.0)), 1.0)), 1.0);
   #endif
   vec3 base = tex.rgb;
   #ifdef USE_COLOR
@@ -117,6 +130,9 @@ const LVERT = /* glsl */`
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
 attribute float _ow;
+#ifdef TUCK
+attribute float aTuck;
+#endif
 uniform float uWidth, uLine, uShojo, uPix;
 uniform vec3 uLight;
 varying float vLit, vFar;
@@ -125,6 +141,9 @@ void main() {
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <begin_vertex>
+  #ifdef TUCK
+  transformed -= normal * aTuck * 0.01275;
+  #endif
   #include <morphtarget_vertex>
   #include <skinning_vertex>
   vec4 c = modelViewMatrix * vec4(transformed, 1.0);
@@ -157,8 +176,8 @@ void main() {
 
 const fogU = () => THREE.UniformsUtils.clone(THREE.UniformsLib.fog);
 
-export function toonMaterial(name, d, maps, vcol) {
-  const defs = {};
+export function toonMaterial(name, d, maps, vcol, more = {}) {
+  const defs = { ...more };
   const hair = d.kind === 'hair';
   if (d.map) defs.HAS_MAP = 1;
   if (d.normalMap) defs.HAS_NORMAL = 1;
@@ -172,15 +191,15 @@ export function toonMaterial(name, d, maps, vcol) {
       uColor: { value: new THREE.Color(d.color) }, uShade: { value: new THREE.Vector3(...d.shade) },
       uThr: { value: d.thr }, uSoft: { value: d.soft }, uRim: { value: d.rim }, uSpec: { value: d.spec },
       uNstr: { value: d.nstr ?? 1 }, uHl: { value: new THREE.Color(d.hl || '#ffffff') }, uFlat: { value: flat ? 1 : 0 }, uSkin: { value: /Skin|Ear$|LidWall|Nail/.test(name) ? 1 : 0 },
-      uMap: { value: d.map ? maps[d.map] : null }, uNormal: { value: d.normalMap ? maps[d.normalMap] : null },
+      uMap: { value: d.map ? maps[d.map] : null }, uNormal: { value: d.normalMap ? maps[d.normalMap] : null }, uTint: { value: new THREE.Color(1, 1, 1) }, uK: { value: 1 },
     },
   });
   return m;
 }
 
-export function outlineMaterial(o) {
+export function outlineMaterial(o, tuck) {
   return new THREE.ShaderMaterial({
-    name: o.mat, vertexShader: LVERT, fragmentShader: LFRAG, fog: true, side: THREE.BackSide,
+    name: o.mat, defines: tuck ? { TUCK: 1 } : {}, vertexShader: LVERT, fragmentShader: LFRAG, fog: true, side: THREE.BackSide,
     uniforms: { ...fogU(), ...light, uWidth: { value: o.w }, uColor: { value: new THREE.Color().setRGB(...o.color) } },
   });
 }

@@ -93,7 +93,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !e.target.closest('button')) { jumpQ = true; e.preventDefault(); }
   else if (/^Digit[1-7]$/.test(e.code)) emote(EMOTES[+e.code[5] - 1].id);
   else if (e.code === 'KeyE') cycleFace(1); else if (e.code === 'KeyQ') cycleFace(-1);
-  else if (e.code === 'KeyM') sheet('maps'); else if (e.code === 'KeyT') chat(); else if (e.code === 'KeyH') document.body.classList.toggle('hideui'); else if (e.code === 'Escape') sheet(null);
+  else if (e.code === 'KeyM') sheet('maps'); else if (e.code === 'KeyC') sheet('wear'); else if (e.code === 'KeyT') chat(); else if (e.code === 'KeyH') document.body.classList.toggle('hideui'); else if (e.code === 'Escape') sheet(null);
 });
 addEventListener('keyup', (e) => { if (KEYS[e.code]) key[KEYS[e.code]] = 0; });
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });
@@ -122,8 +122,23 @@ function say(t, sec = 3) { if (!t) return; $('#say').textContent = t; sayT = sec
 function chat() { const L = LINES[W.id]; say(L[lineI++ % L.length], 3.4); if (!ch.emote && ch.faceId === 'normal') { ch.tmpFace = ['smile', 'joy', 'surprise', 'smile'][lineI % 4]; ch.applyGoal(); clearTimeout(chat.t); chat.t = setTimeout(() => { if (!ch.emote) { ch.tmpFace = null; ch.applyGoal(); } }, 3400); } }
 function emote(id) { if (!ch || P.air || P.prep > 0) return; ch.doEmote(id); marks(); }
 function cycleFace(d) { const i = FACES.findIndex((f) => f.id === ch.faceId); setFace(FACES[(i + d + FACES.length) % FACES.length].id); }
+const FIT = { field: ['sundress', 'sport', 'hoodie'], beach: ['bikini', 'pareo', 'sundress'], night: ['yukata', 'dress'], snow: ['coat', 'knit'], studio: ['office', 'cafe'] };
+const SAY = { casual: 'やっぱり、\nいつものが落ち着くね', bikini: '海、行きたくなっちゃった！', pareo: 'リゾートっぽいでしょ？', sport: 'よーし、走るぞー！', hoodie: 'だぼっとしてて\n楽なんだ', sundress: 'くるって回ると、\nふわってするよ', knit: 'ニット、あったかい…', coat: 'これなら雪でも平気！', office: 'お仕事モード、です', cafe: 'いらっしゃいませ！', yukata: '花火、見に行こうよ', dress: 'ちょっと、\n緊張するかも…', pajama: 'ふぁ…\nもう寝る時間？' };
+let fitting = 0;
+async function dress(id, tint, quiet) {
+  if (!ch) return; const n = ++fitting, b = document.querySelector(`.fit[data-id="${id}"]`); b?.classList.add('busy');
+  try {
+    if (!(await ch.wear.set(id, tint ?? store.get('tint.' + id, null)))) return;
+    store.set('wear', ch.wear.id); if (ch.wear.tint) store.set('tint.' + ch.wear.id, ch.wear.tint); place(); if (ch.emote === 'Sit' && ch.cur !== ch.sitting()) ch.play(ch.sitting(), .5); if (!quiet) { say(SAY[ch.wear.id], 3); }
+  } catch (e) { console.error(e); if (n === fitting) toast('服を読みこめませんでした。通信環境を確認して、もう一度選んでください'); } finally { b?.classList.remove('busy'); marks(); }
+}
 function setFace(id) { ch.setFace(id); marks(); }
-function marks() { document.querySelectorAll('.emo').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === ch.emote)); document.querySelectorAll('.fac').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === ch.faceId)); }
+function marks() { document.querySelectorAll('.emo').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === ch.emote)); document.querySelectorAll('.fac').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === ch.faceId)); fits(); }
+function fits() {
+  const w = ch?.wear; if (!w?.list) return; document.querySelectorAll('.fit').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.id === w.id); b.classList.toggle('pick', !!FIT[W?.id]?.includes(b.dataset.id)); });
+  const T = Object.entries(w.list.find((x) => x.id === w.id).tints), R = $('#tints'); R.textContent = ''; R.hidden = $('#tinth').hidden = T.length < 2;
+  for (const [n] of T) { const b = el('button', 'tier', n); b.setAttribute('aria-pressed', n === w.tint); b.onclick = () => dress(w.id, n, true); R.append(b); }
+}
 let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3600); }
 function sheet(id) { document.querySelectorAll('.sheet').forEach((s) => s.classList.toggle('on', s.id === id && !s.classList.contains('on'))); document.querySelectorAll('[data-sheet]').forEach((b) => b.setAttribute('aria-expanded', $('#' + b.dataset.sheet).classList.contains('on'))); }
 
@@ -140,10 +155,12 @@ function buildUI() {
   slider('#shojo', 'shojo'); slider('#line', 'line');
   $('#sparkle').checked = S.sparkle; $('#sparkle').onchange = (e) => { S.sparkle = e.target.checked; store.set('sparkle', S.sparkle); };
   for (const [k, t] of Object.entries(TIERS)) { const b = el('button', 'tier', t.label); b.setAttribute('aria-pressed', S.tier === k); b.onclick = () => { S.tier = k; store.set('tier', k); scaleDpr = 1; document.querySelectorAll('.tier').forEach((x) => x.setAttribute('aria-pressed', x === b)); go(W.id); }; $('#tiers').append(b); }
+  // 着せ替え
+  ch.wear.index().then((L) => { for (const w of L) { const b = el('button', 'fit', `<span class="pic"><img alt="" loading="lazy" src="model/wear/${w.id}.webp?v=${__MARK__}"></span><span>${w.label}</span>`); b.dataset.id = w.id; b.onclick = () => dress(w.id); $('#wear .grid').append(b); } marks(); }).catch((e) => { console.error(e); $('#wear .grid').textContent = '服の一覧を読めませんでした。通信環境を確認してください。'; });
   // しらべる
-  const PARTS = { hair: ['髪', /Hair/], body: ['体と服', /Shirt|Jeans|Shoes|Arms|Ankles|Hands|Nail/], acc: ['イヤリング', /Earring/], face: ['頭と目鼻', /Head|Ears|Eye|Lash|Brow/] };
-  for (const [k, [t, re]] of Object.entries(PARTS)) toggle(t, true, (on) => { ch.model.traverse((o) => { if (o.isMesh && re.test(o.name + '|' + (o.parent?.name || '')) && !(k === 'body' && /Hair|Head/.test(o.name))) o.visible = on; }); });
-  toggle('輪郭線', true, (on) => ch.outlines.forEach((o) => { o.layers.set(on ? 0 : 5); })); toggle('骨格', false, (on) => { ch.skelHelper.visible = on; });
+  const PARTS = { hair: ['髪', /Hair/], body: ['体と服', /(?!)/], acc: ['イヤリング', /Earring/], face: ['頭と目鼻', /Head|Ears|Eye|Lash|Brow/] };
+  for (const [k, [t, re]] of Object.entries(PARTS)) toggle(t, true, (on) => { if (k === 'body') return ch.wear.show(on); ch.model.traverse((o) => { if (o.isMesh && re.test(o.name + '|' + (o.parent?.name || '')) && !(k === 'body' && /Hair|Head/.test(o.name))) o.visible = on; }); });
+  toggle('輪郭線', true, (on) => { ch.lineOff = !on; ch.outlines.forEach((o) => { o.layers.set(on ? 0 : 5); }); }); toggle('骨格', false, (on) => { ch.skelHelper.visible = on; });
   function toggle(t, on, fn) { const l = el('label', 'chk', `<input type="checkbox" ${on ? 'checked' : ''}><span>${t}</span>`); l.firstChild.onchange = (e) => fn(e.target.checked); $('#parts').append(l); }
   for (const [t, a] of [['正面', 0], ['斜め', 45], ['横', 90], ['斜め後ろ', 135], ['後ろ', 180]]) { const b = el('button', 'tier', t); b.onclick = () => { C.tYaw = P.yaw + a * Math.PI / 180; C.tPitch = .02; }; $('#angles').append(b); }
   for (const [t, d] of [['顔', .78], ['上半身', 1.5], ['全身', 3.2]]) { const b = el('button', 'tier', t); b.onclick = () => { C.tDist = d; C.tPitch = .02; }; $('#angles').append(b); }
@@ -154,7 +171,7 @@ function photo() {
 }
 
 // ---------------------------------------------------------------- 更新
-function place() { ch.root.position.copy(P.pos); ch.root.rotation.y = P.yaw; ch.root.updateMatrixWorld(true); }
+function place() { ch.root.position.copy(P.pos); ch.root.position.y += ch.wear.lift; ch.root.rotation.y = P.yaw; ch.root.updateMatrixWorld(true); }
 function move(dt) {
   let x = (key.r || 0) - (key.l || 0) + stick.x, z = (key.u || 0) - (key.d || 0) - stick.y; const mag = Math.min(1, Math.hypot(x, z));
   const go = mag > .12, run = (key.run || runLock || (stick.id !== null && mag > .96 && runLock)), max = run ? 3.5 : 1.42, sp = go ? (P.prep > 0 && !run ? .35 : 1) * max * ch.feet.pace * (stick.id !== null ? sstep(mag, .1, .85) : 1) : 0;
@@ -224,8 +241,9 @@ $('#ver').textContent = `版 ${__VERSION__}（${__MARK__}）`;
   try {
     ch = await loadCharacter('model/', (k) => { $('#bar').style.width = Math.min(100, k * 100) + '%'; });
     scene.add(ch.root, ch.skelHelper); ch.onEmoteEnd = marks; buildUI();
+    const fit = qs.get('wear') || store.get('wear', 'casual'); if (fit !== 'casual') await dress(fit, qs.get('tint') ?? undefined, true);
     await go(qs.get('map') || store.get('map', 'field'), true); marks(); renderer.compile(scene, cam);
-    window.__akane = { key, stick, ch, C, P, S, go, emote, setFace, frame, scene, cam, renderer, get W() { return W; } };
+    window.__akane = { key, stick, ch, C, P, S, go, emote, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
     $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready');
     if (qs.has('manual')) return;                                      // 検査用: 自動で進めず frame() を外から呼ぶ
     requestAnimationFrame((t) => { last = t; loop(t); });

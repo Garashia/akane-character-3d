@@ -122,6 +122,54 @@ def shirt_weights(m):
     return norm4(smooth(W, m.V, m.F, 4), n)
 
 
+def body_weights(b, top=None):
+    """素体。b は suit.Suit、top は頭のメッシュ側の首の輪のウェイト（つなぎ目をそろえる）"""
+    from .suit import TOP, N
+    P, n = b.V, len(b.V)
+    W = {k: np.asarray(v, float).copy() for k, v in torso(P).items()}
+    lw = leg_split(P); h = smoothstep(1035, 965, P[:, 2]) * (np.abs(b.part) != 1); h = np.where(np.abs(b.part) == 2, 1, h)
+    for k in set(W) | set(lw):
+        W[k] = W.get(k, 0 * h) * (1 - h) + lw.get(k, 0 * h) * h
+    for t, s in (("L", 1), ("R", -1)):
+        q = P * [s, 1, 1]; on = b.part == s; R = b.arm[s]
+        srow = np.where(on, b.row, -1.0); srow[R[0]] = 0; srow[R[-1]] = len(R) - 1
+        d = np.min(np.linalg.norm(q[:, None] - q[R[0]][None], axis=2), axis=1)
+        tp = smoothstep(1280, 1350, q[:, 2]); r0 = lerp(.22, .46, tp); near = (b.part == 0) & (q[:, 0] > 0)
+        a = np.where(on, lerp(r0, 1, smoothstep(0, 5.5, srow)), r0 * np.exp(-(d / lerp(18, 32, tp)) ** 2) * near)
+        full = smoothstep(.42, 1.0, a); half = np.where(a < .5, smoothstep(0, .5, a), 1 - full)
+        clav = .70 * smoothstep(20, 100, q[:, 0]) * smoothstep(1275, 1345, q[:, 2]) * (near | on)
+        rest = 1 - np.clip(full + half, 0, 1)
+        for k in W:
+            if not k.endswith(("_L", "_R")):
+                W[k] = np.where(near | on, W[k] * rest * (1 - clav), W[k])
+        W[f"UpperArm_{t}"] = full; W[f"ArmHalf_{t}"] = half; W[f"Shoulder_{t}"] = rest * clav
+        bust = .62 * np.exp(-((q[:, 0] - 62) / 44) ** 2 - ((q[:, 2] - 1240) / 46) ** 2) * smoothstep(-62, -112, q[:, 1]) * (b.part == 0)
+        W[f"Bust_{t}"] = bust; W["Chest"] = np.clip(W["Chest"] - bust, 0, 1)
+        # 足先
+        L = b.part == 2 * s; f = smoothstep(134, 88, P[:, 2]) * L
+        toe = smoothstep(-48, -84, P[:, 1]) * L
+        W[f"LowerLeg_{t}"] = W[f"LowerLeg_{t}"] * (1 - f); W[f"Foot_{t}"] = f * (1 - toe); W[f"Toe_{t}"] = f * toe
+    hold = (b.row == 100) & (np.abs(b.part) == 1)
+    W = smooth(W, P, b.F, 5, hold=hold * 1.0)
+    # 前腕と手
+    m = Mesh("a"); i = np.where(hold)[0]; mp = np.full(n, -1); mp[i] = np.arange(len(i))
+    m.V = P[i] * MM; m.F = [tuple(int(mp[k]) for k in f) for f in b.F if all(hold[k] for k in f)]
+    A = arm_weights(m)
+    for k, v in A.items():
+        W.setdefault(k, np.zeros(n)); W[k][i] = v
+    for k in W:
+        if k not in A:
+            W[k][i] = 0
+    W = norm4(W, n)
+    if top is not None:
+        for r in range(6):
+            t = 1 - r / 6; ix = b.idx[TOP - r]
+            for k in set(W) | set(top):
+                W.setdefault(k, np.zeros(n)); W[k][ix] = lerp(W[k][ix], top.get(k, np.zeros(N)), t)
+        W = norm4(W, n)
+    return W
+
+
 def jeans_weights(m):
     return norm4(smooth(leg_split(m.V / MM), m.V, m.F, 5), len(m.V))
 
@@ -313,6 +361,20 @@ class Pose:
                 Rp, op = W[p]
                 W[n] = (Rp @ r, op + Rp @ (h - self.B[p][0]))
         return W
+
+    def carry(self, names):
+        """骨ごとの「休み姿勢の座標 → 今の座標」(R, t)。必要な骨とその親だけを計算する"""
+        W = {}
+
+        def go(n):
+            if n not in W:
+                h, _, p = self.B[n]; r = self.R.get(n, np.eye(3))
+                if p is None:
+                    W[n] = (r, h + self.T - r @ h)
+                else:
+                    Rp, tp = go(p); R = Rp @ r; W[n] = (R, Rp @ h + tp - R @ h)
+            return W[n]
+        return {n: go(n) for n in names}
 
     def rs(self, name, side, x=0, y=0, z=0):
         """左側の値で書き、右側では鏡像にする"""

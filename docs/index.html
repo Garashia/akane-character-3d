@@ -7,7 +7,7 @@
 <meta name="description" content="赤いショートボブの大人の女性「あかね」を動かして遊べる 3D デモ。草原・海辺・夜桜・雪原を歩けます。スマホと PC に対応。">
 <meta name="theme-color" content="#fbe3ea">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="app.css?v=2db77de8">
+<link rel="stylesheet" href="app.css?v=111a3147">
 </head>
 <body>
 <canvas id="view" aria-label="あかねのいる 3D の世界。ドラッグで見まわし、タップで話しかけます"></canvas>
@@ -15,6 +15,7 @@
 <header>
   <button id="mapname" data-sheet="maps" aria-expanded="false" aria-label="マップを選ぶ"></button>
   <nav>
+    <button data-sheet="wear" aria-expanded="false" aria-label="着がえる" title="着がえる"><svg viewBox="0 0 24 24"><path d="M12 9.2c0-1.4 2-1.5 2-3.2a2 2 0 0 0-4 0M12 9.2l8.6 6.1c.9.7.4 2.2-.8 2.2H4.2c-1.2 0-1.7-1.5-.8-2.2z"/></svg></button>
     <button data-sheet="look" aria-expanded="false" aria-label="モデルをしらべる" title="モデルをしらべる"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
     <button id="photo" aria-label="写真をとる" title="写真をとる"><svg viewBox="0 0 24 24"><path d="M3.5 8h4l1.6-2.5h5.8L16.5 8h4v11h-17z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
     <button data-sheet="conf" aria-expanded="false" aria-label="設定" title="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/></svg></button>
@@ -28,14 +29,15 @@
   <button id="run" aria-pressed="false" aria-label="走る">走る</button>
   <button id="jump" aria-label="ジャンプ">ジャンプ</button>
 </div>
-<p id="keys"><b>WASD</b>あるく <b>Shift</b>走る <b>Space</b>ジャンプ <b>1–7</b>しぐさ <b>Q E</b>表情 <b>T</b>話す <b>M</b>マップ <b>H</b>表示を消す</p>
+<p id="keys"><b>WASD</b>あるく <b>Shift</b>走る <b>Space</b>ジャンプ <b>1–7</b>しぐさ <b>Q E</b>表情 <b>T</b>話す <b>C</b>着がえ <b>M</b>マップ <b>H</b>表示を消す</p>
 <section class="sheet" id="maps"><h2>どこへ行く？</h2><button class="x" aria-label="閉じる">×</button><div class="grid wide"></div></section>
 <section class="sheet" id="acts"><h2>しぐさ</h2><button class="x" aria-label="閉じる">×</button><div class="grid"></div><h2>表情</h2><div class="grid faces"></div></section>
+<section class="sheet" id="wear"><h2>着がえる</h2><button class="x" aria-label="閉じる">×</button><div class="grid fits"></div><h2 id="tinth">色</h2><div class="row" id="tints"></div></section>
 <section class="sheet" id="look"><h2>見る向き</h2><button class="x" aria-label="閉じる">×</button><div class="row" id="angles"></div><h2>表示する部分</h2><div class="row" id="parts"></div>
   <p class="links"><a href="lab/">顔の比較・調整ラボ</a><a href="gallery/">制作の記録</a><a href="https://github.com/Garashia/akane-character-3d">Blender ファイルとソース</a></p></section>
 <section class="sheet" id="conf"><h2>少女漫画の濃さ</h2><button class="x" aria-label="閉じる">×</button><input type="range" id="shojo" min="0" max="1" step="0.01" aria-label="少女漫画の濃さ"><h2>線の太さ</h2><input type="range" id="line" min="0.3" max="2" step="0.05" aria-label="線の太さ"><label class="chk"><input type="checkbox" id="sparkle"><span>きらきら</span></label><h2>画質</h2><div class="row" id="tiers"></div><p class="ver" id="ver"></p></section>
 <div id="boot"><div><strong>あかね</strong><div class="track"><div id="bar"></div></div><p id="bootmsg">よみこみ中…</p></div></div>
 <div id="nogl"><div><h1>あかね</h1><p>お使いの環境では 3D 表示（WebGL）が使えないため、静止画をお見せしています。ブラウザの設定でハードウェア アクセラレーションを有効にすると、動かせるようになることがあります。</p><img src="gallery/img/hero_full.webp" alt="あかねの全身" loading="lazy"><img src="gallery/img/turn.webp" alt="あかねを 8 方向から見た図" loading="lazy"><p><a href="gallery/">制作の記録を見る</a></p></div></div>
-<script type="module" src="app.js?v=2db77de8"></script>
+<script type="module" src="app.js?v=111a3147"></script>
 </body>
 </html>

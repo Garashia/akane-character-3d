@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Feet } from './feet.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMaterial, outlineMaterial } from './toon.js';
+import { Wardrobe } from './wear.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
@@ -38,7 +39,7 @@ export async function loadCharacter(base, onProgress) {
     maps[n] = t;
   }));
   const gltf = await new Promise((ok, ng) => new GLTFLoader().load(base + 'akane.glb' + VER, ok, (e) => onProgress?.(e.loaded / (e.total || 10.2e6)), ng));
-  return new Character(gltf, info, maps);
+  const ch = new Character(gltf, info, maps); ch.wear = new Wardrobe(ch, base, VER); return ch;
 }
 
 export class Character {
@@ -106,9 +107,10 @@ export class Character {
   doEmote(id) {
     const e = EMOTES.find((x) => x.id === id); if (!e) return;
     if (this.emote === id) { this.stop(id === 'Sit' ? 0.8 : 0.3); return; }
-    this.play(id, id === 'Sit' ? 0.8 : 0.25); this.emote = id;
+    this.play(id === 'Sit' ? this.sitting() : id, id === 'Sit' ? 0.8 : 0.25); this.emote = id;
     if (this.faceId === 'normal') { this.tmpFace = e.face; this.applyGoal(); }
   }
+  sitting() { return this.wear?.now?.h.kneel ? 'Seiza' : 'Sit'; }                         // スカートや浴衣のときは正座
   setSpeed(v) { this.speed = v; }
 
   // ---- 表情
@@ -185,10 +187,10 @@ export class Character {
     this.mixer.update(dt);
     for (const n of ['Walk', 'Run']) this.act[n].time = this.phase * i[n].sec;
     this.root.updateMatrixWorld(true);
-    this.feet.update(dt, { ground: this.ground, lie: this.cur === 'Sit' });
-    this.updateFace(dt); this.updateLook(dt); this.springs.update(dt);
+    this.feet.update(dt, { ground: this.ground, lie: this.cur === 'Sit' || this.cur === 'Seiza', kneel: this.cur === 'Seiza' });
+    this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
   }
-  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); }
+  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.wear?.reset(); }
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 
