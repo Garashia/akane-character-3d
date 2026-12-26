@@ -4,6 +4,7 @@ import { Feet } from './feet.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMaterial, outlineMaterial, head, setHead } from './toon.js';
 import { Wardrobe } from './wear.js';
+import { Gaze } from './gaze.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
@@ -54,7 +55,8 @@ export class Character {
     for (const o of list) {
       const n = o.material.name, d = info.materials[n];
       if (o.geometry.attributes.color && o.geometry.attributes.color.itemSize === 4) stripAlpha(o.geometry);
-      o.material = mats[n] ||= toonMaterial(n, d, maps, d.vcol && !!o.geometry.attributes.color);
+      const eye = /_Eye_[LR]_(Iris|Pupil|Ring|Light)/.test(o.name) ? o.name : '';                      // 目の部品は 1 つずつ別に動かすので、材質も分ける
+      o.material = mats[n + eye] ||= toonMaterial(n, d, maps, d.vcol && !!o.geometry.attributes.color, eye ? { IS_EYE: 1 } : {});
       o.frustumCulled = false; o.castShadow = !/Eye|Lash|Brow|Mouth|Fly/.test(o.name + (o.parent?.name || ''));
       const part = info.outlines[o.name] ? o.name : o.parent?.name;
       this.skins.push(o);
@@ -88,9 +90,9 @@ export class Character {
       else if (n === this.cur && n !== 'Fall') this.stop(0.25);
     });
     // 表情
-    this.face = {}; this.goal = {}; this.tmpFace = null; this.blinkT = 2; this.blinkP = -1; this.talkT = 0;
+    this.face = {}; this.goal = {}; this.tmpFace = null; this.blinkT = 2; this.blinkP = -1; this.talkT = 0; this.pop = 0; this.lidNow = 0;
     this.setFace('normal');
-    this.look = new THREE.Vector2(); this.lookTarget = null; this.lookBase = null; this.lookSnap = true; this.feet = new Feet(this); this.ground = null; this.eyeRest = ['Eye_L', 'Eye_R'].map((n) => this.bones[n].quaternion.clone());
+    this.look = new THREE.Vector2(); this.lookTarget = null; this.lookBase = null; this.lookSnap = true; this.feet = new Feet(this); this.ground = null; this.gaze = new Gaze(this, info);
     this.mixer.update(0); this.model.updateMatrixWorld(true);
     this.springs = new Springs(this, info);
     this.skelHelper = new THREE.SkeletonHelper(this.model); this.skelHelper.visible = false;
@@ -141,13 +143,19 @@ export class Character {
       if (this.blinkT < 0 && this.blinkP < 0) { this.blinkP = 0; this.blinkT = 1.8 + Math.random() * 3.6; if (Math.random() < 0.18) this.blinkT = 0.28; }
     }
     let b = 0;
-    if (this.blinkP >= 0) { this.blinkP += dt / 0.19; b = this.blinkP < 0.4 ? this.blinkP / 0.4 : Math.max(0, 1 - (this.blinkP - 0.4) / 0.6); if (this.blinkP >= 1) this.blinkP = -1; }
+    if (this.blinkP >= 0) {                                 // すばやく閉じ、少しとどまり、ゆるやかに開いて、開ききるとわずかに見開く
+      this.blinkP += dt / 0.25; const p = this.blinkP; b = p < 0.28 ? Math.sin(p / 0.28 * Math.PI / 2) : p < 0.40 ? 1 : Math.max(0, 1 - (p - 0.40) / 0.60); if (p > 0.40) b = b * b * (3 - 2 * b);
+      if (p >= 1) { this.blinkP = -1; this.pop = 0.16; }
+    }
+    this.pop = damp(this.pop, 0, 10, dt);
+    const f = this.face, open = Math.max(0, 1 - Math.max(f.Blink || 0, f.Joy || 0, f.Wink_L || 0, f.Wink_R || 0, 0.7 * (f.HalfLid || 0)));
     for (const k of this.info.expressions) {
       if (k === 'Blink_L' || k === 'Blink_R') continue;
       const rate = 'AIUEO'.includes(k) || k === 'Close' ? 26 : 11;
       const x = this.face[k] = damp(this.face[k] || 0, g[k] || 0, rate, dt);
       let y = x < 0.002 ? 0 : x;
-      if (k === 'Blink') y = Math.max(y, b * (1 - 0.35 * (this.face.HalfLid || 0)));
+      if (k === 'Blink') { y = Math.max(y, b * (1 - 0.35 * (this.face.HalfLid || 0)), this.gaze.lid * open); this.lidNow = y; }
+      if (k === 'Wide') y = Math.max(y, Math.max(this.gaze.wide, this.pop) * open * (1 - b));
       this.setMorph(k, y);
     }
   }
@@ -173,7 +181,7 @@ export class Character {
     };
     this.lookBase = [this.bones.Neck, H].map((b) => [b, b.quaternion.clone()]);
     turn(this.bones.Neck, x * 0.32, y * 0.25); turn(H, x * 0.40, y * 0.42);
-    ['Eye_L', 'Eye_R'].forEach((n, i) => { this.bones[n].quaternion.copy(this.eyeRest[i]); turn(this.bones[n], clamp(x * 0.075, -0.040, 0.040), clamp(y * 0.05, -0.017, 0.017)) });       // 眼球面に沿って最大 3.6mm
+    this.gaze.update(dt);                                    // 首が向ききれない残りは目で追う
   }
 
   update(dt, grounded = true) {

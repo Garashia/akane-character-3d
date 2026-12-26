@@ -39,6 +39,10 @@ varying vec2 vUv0; varying vec2 vHair; varying vec3 vN; varying vec3 vP;
 #ifdef IS_HAIR
 attribute vec2 uv1;
 #endif
+#ifdef IS_EYE                                                // 目の部品ごとの動き。uEyeC: 虹彩の中心と左右、uEyeM: ずらす量と大きさ
+uniform vec3 uEyeC, uBall2; uniform vec4 uEyeM, uBall; varying vec2 vEye;
+float eyeBall(vec2 p) { vec2 q = p - uBall.xy, k = q / uBall2.xy; return uBall.z - uBall.w * q.x - uBall2.z * (1.0 - sqrt(clamp(1.0 - dot(k, k), 0.06, 1.0))); }
+#endif
 #ifdef TUCK
 attribute float aTuck;                                       // 服の下の体を、少し内側へ引っ込める量
 #endif
@@ -57,6 +61,10 @@ void main() {
   transformed -= normal * aTuck * 0.01275;
   #endif
   #include <morphtarget_vertex>
+  #ifdef IS_EYE
+  { vec2 a = vec2(transformed.x * uEyeC.z, transformed.y), b = (a - uEyeC.xy) * uEyeM.zw + uEyeC.xy + vec2(uEyeM.x * uEyeC.z, uEyeM.y);   // 眼球の面に沿わせるので、どこを見ても白目に沈まない
+    transformed.z += eyeBall(b) - eyeBall(a); transformed.xy = vec2(b.x * uEyeC.z, b.y); vEye = b; }
+  #endif
   #include <skinning_vertex>
   #ifdef IS_HAIR
   transformed = clearHead(transformed, position);
@@ -83,6 +91,9 @@ vec3 s2l(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), st
 #ifdef HAS_LIFT
 uniform sampler2D uLift; uniform float uLiftK;                 // 影をおさえる絵。白い所ほど影が付きにくい
 #endif
+#ifdef IS_EYE
+varying vec2 vEye; uniform float uEyeLo[8];                   // 下まぶたの縁の線（7 次式）
+#endif
 #ifdef HAS_NORMAL
 uniform sampler2D uNormal;
 vec3 bump(vec3 n) {                                       // 接線を画面微分から求める
@@ -96,6 +107,9 @@ vec3 bump(vec3 n) {                                       // 接線を画面微�
 #endif
 float sm(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 void main() {
+  #ifdef IS_EYE
+  float ex = (vEye.x - 0.038) * 50.0; float ey = 0.0; for (int i = 7; i >= 0; i--) ey = ey * ex + uEyeLo[i]; if (vEye.y < ey) discard;      // 黒目が下まぶたの縁へ重ならないように切る
+  #endif
   vec3 N = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
   #ifdef HAS_NORMAL
   N = bump(N);
@@ -229,6 +243,7 @@ export function toonMaterial(name, d, maps, vcol, more = {}) {
       uColor: { value: new THREE.Color(d.color) }, uShade: { value: new THREE.Vector3(...d.shade) },
       uThr: { value: d.thr }, uSoft: { value: d.soft }, uRim: { value: d.rim }, uSpec: { value: d.spec },
       uNstr: { value: d.nstr ?? 1 }, uHl: { value: new THREE.Color(d.hl || '#ffffff') }, uFlat: { value: flat ? 1 : 0 }, uSkin: { value: /Skin|Ear$|LidWall|Nail/.test(name) ? 1 : 0 },
+      ...(more.IS_EYE ? { uEyeC: { value: new THREE.Vector3() }, uEyeM: { value: new THREE.Vector4(0, 0, 1, 1) }, uBall: { value: new THREE.Vector4() }, uBall2: { value: new THREE.Vector3(1, 1, 0) }, uEyeLo: { value: new Array(8).fill(0) } } : {}),
       uMap: { value: d.map ? maps[d.map] : null }, uNormal: { value: d.normalMap ? maps[d.normalMap] : null }, uLift: { value: d.liftMap ? maps[d.liftMap] : null }, uLiftK: { value: d.lift ?? 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uK: { value: 1 },
     },
   });
