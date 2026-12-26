@@ -16,7 +16,7 @@ from akane import blend as B, scene, rig, anim, armature, wardrobe, face_parts a
 from akane.core import MM, path, vertex_normals
 from akane.params import P as FP, SCHEMA
 
-VERSION = "3.0.2"
+VERSION = "3.1.0"
 SHAPE = ("2.0", "2.0", "2.0", "2.1")                                                     # 各工程の形を最後に変えた版
 STAGES = ("01_head", "02_face", "03_hair", "04_body")
 ANG = (0, 45, 90, 135, 180, 225, 270, 315)
@@ -130,7 +130,7 @@ def export(face, parts, obs, bones, arm):
                 clips={n: dict(sec=sec, loop=loop, speed=round(v, 3)) for n, (_, sec, loop, v) in anim.CLIPS.items()},
                 bones=[dict(n=n, h=[round(float(x) * MM, 5) for x in h], t=[round(float(x) * MM, 5) for x in t], p=p) for n, h, t, p in bones],
                 expressions=sorted({k for m in parts.values() for k in m.keys}),
-                head=head_table(face))
+                head=head_table(face), eye=eye_table())
     json.dump(info, open(os.path.join(out, "akane.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     textures(os.path.join(out, "tex"))
     import struct
@@ -139,6 +139,16 @@ def export(face, parts, obs, bones, arm):
     if lost:
         raise SystemExit(f"GLB に入っていない動き: {sorted(lost)}")
     print("GLB", round(os.path.getsize(glb) / 1e6, 2), "MB  動き", len(head["animations"]), flush=True)
+
+
+def eye_table():
+    """黒目をブラウザで動かすための、虹彩の中心と眼球の面の式 (m)。head.eye_ball と同じ形"""
+    from akane.head import eye_ball
+    from akane.core import spline
+    k = lambda *a: [round(float(x), 6) for x in a]
+    lo = spline(fp.EYE_LO, 400); lo = np.polyfit((lo[:, 0] - 38) / 20, lo[:, 1] * MM, 7)[::-1]          # 下まぶたの縁
+    return dict(c=k(fp.IRIS["x"] * MM, fp.IRIS["z"] * MM), front=k(-eye_ball(fp.IRIS["x"], fp.IRIS["z"]) * MM)[0],
+                ball=k((37 + FP.eye_x) * MM, (1544 + FP.eye_z) * MM, -FP.ball_y * MM, np.tan(np.radians(FP.ball_yaw))), ball2=k(31 * MM, 27 * MM, FP.ball_round * MM), lo=k(*lo))
 
 
 def head_table(face):

@@ -18,7 +18,7 @@ const TIERS = {
   high: { grass: 62000, fx: 420, dpr: 2, min: 1.5, shadow: 2048, range: 13, label: 'きれい' },
 };
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('akane.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('akane.' + k, JSON.stringify(v)); } catch { /* 保存できない環境では既定値で動く */ } } };
-const S = { tier: qs.get('q') || store.get('tier', touch ? 'mid' : 'high'), shojo: +(qs.get('shojo') ?? store.get('shojo', .85)), line: store.get('line', 1), sparkle: store.get('sparkle', !calm) };
+const S = { tier: qs.get('q') || store.get('tier', touch ? 'mid' : 'high'), shojo: +(qs.get('shojo') ?? store.get('shojo', .85)), line: store.get('line', 1), sparkle: store.get('sparkle', !calm), look: store.get('look', true) };
 if (!TIERS[S.tier]) S.tier = 'mid';
 
 // ---------------------------------------------------------------- 描画
@@ -160,6 +160,7 @@ function buildUI() {
   // しらべる
   const PARTS = { hair: ['髪', /Hair/], body: ['体と服', /(?!)/], acc: ['イヤリング', /Earring/], face: ['頭と目鼻', /Head|Ears|Eye|Lash|Brow/] };
   for (const [k, [t, re]] of Object.entries(PARTS)) toggle(t, true, (on) => { if (k === 'body') return ch.wear.show(on); ch.model.traverse((o) => { if (o.isMesh && re.test(o.name + '|' + (o.parent?.name || '')) && !(k === 'body' && /Hair|Head/.test(o.name))) o.visible = on; }); });
+  toggle('カメラ目線', S.look, (on) => { S.look = on; store.set('look', on); });
   toggle('輪郭線', true, (on) => { ch.lineOff = !on; ch.outlines.forEach((o) => { o.layers.set(on ? 0 : 5); }); }); toggle('骨格', false, (on) => { ch.skelHelper.visible = on; });
   function toggle(t, on, fn) { const l = el('label', 'chk', `<input type="checkbox" ${on ? 'checked' : ''}><span>${t}</span>`); l.firstChild.onchange = (e) => fn(e.target.checked); $('#parts').append(l); }
   for (const [t, a] of [['正面', 0], ['斜め', 45], ['横', 90], ['斜め後ろ', 135], ['後ろ', 180]]) { const b = el('button', 'tier', t); b.onclick = () => { C.tYaw = P.yaw + a * Math.PI / 180; C.tPitch = .02; }; $('#angles').append(b); }
@@ -208,7 +209,7 @@ function frame(dt, still) {
   cB.set(Math.sin(C.yaw), 0, Math.cos(C.yaw)); cR.set(cB.z, 0, -cB.x); cU.set(0, 1, 0); Lv.copy(cR).multiplyScalar(.22).addScaledVector(cU, .60).addScaledVector(cB, .78);
   toonLight.uLight.value.copy(Lv).multiplyScalar(W.night > .9 ? .9 : .72).addScaledVector(tmp.copy(W.sunDir).normalize(), W.night > .9 ? .1 : .28).normalize();
   toonLight.uShojo.value = S.shojo; toonLight.uLine.value = S.line;
-  ch.lookTarget = P.air || ch.speed > 2.4 ? null : cam.position;
+  ch.lookTarget = S.look && !(P.air || ch.speed > 2.4) ? cam.position : null; ch.gaze.target = cam.position; ch.gaze.on = S.look; ch.gaze.dark = W.night ? 1 : 0;
   if (dt > 0) ch.update(dt); stamp();
   W.uT.value = T; W.uP.value.copy(P.pos); W.uPx.value = renderer.domElement.height / 900; for (const f of W.tick) f(T);
   sun.target.position.copy(P.pos); sun.position.copy(P.pos).addScaledVector(tmp.copy(W.sunDir).normalize(), 28);
