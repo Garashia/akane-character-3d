@@ -114,9 +114,9 @@ def slim(P, sk):
     z, z1 = P[:, 2], sk["z1"]; return (9.0 if z1 < 300 else 5.0) * smoothstep(z1 + 10, z1 + 130, z) * smoothstep(985, 900, z) * (np.abs(P[:, 0]) < 170)
 
 
-def tuck(o, src, P, part, sk):
+def tuck(o, src, P, part, sk, seen=None):
     """体の頂点ごとの引っ込め量 mm。消す所は nan。src: 部品の頂点 → 素体の頂点"""
-    c = o.cover if o.cover is not None else np.full(len(P), -99.0); t = np.maximum(smoothstep(0, 12, c) * TUCK + smoothstep(9, SEEN, c) * 6, slim(P, sk) * (np.abs(part) != 1)); return np.where(c > SEEN, np.nan, t)[src]
+    c = o.cover if o.cover is not None else np.full(len(P), -99.0); t = np.maximum(smoothstep(0, 12, c) * TUCK + smoothstep(9, SEEN, c) * 6, slim(P, sk) * (np.abs(part) != 1)); return np.where(c > (seen or SEEN), np.nan, t)[src]
 
 
 # ------------------------------------------------------------------ ブラウザ用のファイル
@@ -202,7 +202,7 @@ def build(name, b, W, parts, out):
         m.garment = None; R.append(dict(name=g.name, mesh=m, mat=mt, lw=lw, line=lc, nrm=lum))
     hide = {}
     for n, m in parts.items():
-        t = tuck(o, m.src, b.V, b.part, sk); hide[n] = np.where(np.isnan(t), 255, np.round(np.nan_to_num(t) / UNIT)).astype("u1"); p.h.setdefault("tuck", {})[n] = p.put(hide[n])
+        t = tuck(o, m.src, b.V, b.part, sk, 14 if n == "Akane_Plain" else None); hide[n] = np.where(np.isnan(t), 255, np.round(np.nan_to_num(t) / UNIT)).astype("u1"); p.h.setdefault("tuck", {})[n] = p.put(hide[n])
     p.h["unit"] = UNIT; size = p.save(os.path.join(out, o.id + ".bin"))
     return dict(id=o.id, label=o.label, lift=o.lift, kneel=bool(info.get("kneel")), info=info, tints=o.tints, skirt=sk, parts=R, hide=hide, tex=T, size=size, cover=o.cover)
 
