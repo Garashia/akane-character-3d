@@ -4,6 +4,10 @@ import { loadCharacter, FACES, EMOTES } from './character.js';
 import { MAPS } from './worlds.js';
 import { light as toonLight } from './toon.js';
 import { Post, Sparkles } from './post.js';
+import { Action, ACT, MOVES } from './action.js';
+import { Effects } from './fx.js';
+import { Seats } from './seats.js';
+import { TRICKS } from './fingers.js';
 
 const $ = (s) => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp, sstep = THREE.MathUtils.smoothstep;
@@ -32,7 +36,7 @@ const sun = new THREE.DirectionalLight('#fff', 2), hemi = new THREE.HemisphereLi
 const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec2 v; void main() { v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'varying vec2 v; uniform float k; void main() { gl_FragColor = vec4(.22, .10, .20, .38 * k * pow(max(0.0, 1.0 - length(v)), 1.4)); }' }));
 blob.renderOrder = 2; scene.add(blob);
 
-let W = null, ch = null, busy = false, scaleDpr = 1;
+let W = null, ch = null, busy = false, scaleDpr = 1, act = null, seats = null, still = 0, met = false, fidget = 22; const fx = new Effects(scene);      // act: 勢いのある動き、seats: 腰掛ける所、still: 動かずにいる秒数、met: 一度でも操作したか
 const P = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, vy: 0, air: false, landT: 0 }, D = new Drive(), GO = { rest: new THREE.Vector3() };
 const C = { yaw: 0, pitch: .10, dist: 3.4, tDist: 3.4, tYaw: 0, tPitch: .10, h: 1.1, free: false };
 
@@ -41,10 +45,12 @@ const STEPS = 90, foot = new THREE.InstancedMesh(new THREE.CircleGeometry(.06, 1
 foot.frustumCulled = false; scene.add(foot); let stepN = 0, lastHalf = 0;
 function clearSteps() { const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < STEPS; i++) foot.setMatrixAt(i, z); foot.instanceMatrix.needsUpdate = true; }
 function stamp() {
-  const half = Math.floor(ch.phase * 2); if (half === lastHalf || W.step === 'none' || P.air || ch.speed < .3) { lastHalf = half; return; } lastHalf = half;
+  const half = Math.floor(ch.phase * 2); if (half === lastHalf || P.air || ch.cur || ch.speed < .3) { lastHalf = half; return; } lastHalf = half;
   const s = half ? 1 : -1, x = P.pos.x + Math.cos(P.yaw) * .075 * s, z = P.pos.z - Math.sin(P.yaw) * .075 * s, y = W.height(x, z); if (W.id === 'beach' && y < .06) return;
+  if (W.step === 'none') { if (act.dash > .45) fx.dust(tmp.set(x, y, z), tgt.set(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), 1); return; }
   const e = .12, n = new THREE.Vector3(W.height(x - e, z) - W.height(x + e, z), 2 * e, W.height(x, z - e) - W.height(x, z + e)).normalize();
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), P.yaw));
+  if (act.dash > .45) fx.dust(tmp.set(x, y, z), tgt.set(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), 2);
   foot.setMatrixAt(stepN++ % STEPS, new THREE.Matrix4().compose(new THREE.Vector3(x, y + .012, z), q, new THREE.Vector3(1, 1, 1))); foot.instanceMatrix.needsUpdate = true;
 }
 
@@ -64,7 +70,8 @@ async function go(id, instant) {
   foot.material.color.set(W.step === 'snow' ? '#7f92cf' : '#a9845a'); clearSteps();
   P.pos.set(W.spawn[0], 0, W.spawn[1]); P.pos.y = W.height(P.pos.x, P.pos.z); P.yaw = W.spawn[2]; P.vel.set(0, 0, 0); P.vy = 0; P.air = false; P.prep = 0;
   C.yaw = C.tYaw = P.yaw + (id === 'studio' ? 0 : .32); C.tPitch = C.pitch = .08; C.tDist = C.dist = innerWidth < innerHeight ? 3.9 : 3.3; C.h = 1.05;
-  if (ch) { ch.ground = W; ch.lookSnap = true; place(); ch.springs.wind.set(...W.wind); ch.reset(); }
+  fx.reset(); fx.ground({ field: '#e6dcc0', beach: '#f3e2bd', night: '#cbbccd', snow: '#ffffff', studio: '#ffffff' }[W.id]); still = 0;
+  if (ch) { if (act) { act.reset(); if (seats.busy) ch.stop(0); seats.reset(); if (MOVES.test(ch.cur || '')) ch.stop(0); D.reset(P.yaw); } ch.ground = W; ch.lookSnap = true; place(); ch.springs.wind.set(...W.wind); ch.reset(); }
   document.body.dataset.map = W.id; $('#mapname').innerHTML = `<b>${m.icon}</b>${m.label}`; document.querySelectorAll('.map').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === W.id));
   store.set('map', W.id); applyTier(); $('#say').classList.remove('on'); busy = false; $('#fade').classList.remove('on'); toast(W.hint); clearTimeout(go.t); go.t = setTimeout(() => say(HELLO[W.id], 4.2), 3300);
 }
@@ -142,13 +149,14 @@ function resize() {
 addEventListener('resize', resize);
 
 // ---------------------------------------------------------------- 入力
-const key = {}, stick = { x: 0, y: 0, id: null }; let runLock = false, jumpQ = false;
+const key = {}, stick = { x: 0, y: 0, id: null }; let runLock = false, jumpQ = false, hitQ = false, dodgeQ = false;
 const KEYS = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
 addEventListener('keydown', (e) => {
   if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey) return;
   if (KEYS[e.code]) { key[KEYS[e.code]] = 1; if (e.code.startsWith('Arrow')) e.preventDefault(); return; }
   if (e.repeat) return;
   if (e.code === 'Space' && !e.target.closest('button')) { jumpQ = true; e.preventDefault(); }
+  else if (e.code === 'KeyJ') hitQ = true; else if (e.code === 'KeyK') dodgeQ = true; else if (e.code === 'KeyF') sitHere(); else if (e.code === 'KeyR') trick(TRICKS[trickI++ % TRICKS.length].id);
   else if (/^Digit[1-7]$/.test(e.code)) emote(EMOTES[+e.code[5] - 1].id);
   else if (e.code === 'KeyE') cycleFace(1); else if (e.code === 'KeyQ') cycleFace(-1);
   else if (e.code === 'KeyM') sheet('maps'); else if (e.code === 'KeyC') sheet('wear'); else if (e.code === 'KeyT') chat(); else if (e.code === 'KeyH') document.body.classList.toggle('hideui'); else if (e.code === 'Escape') sheet(null);
@@ -178,7 +186,21 @@ function poke(x, y) {                                                // キャ�
 let sayT = 0, lineI = 0;
 function say(t, sec = 3) { if (!t) return; $('#say').textContent = t; sayT = sec; $('#say').classList.add('on'); ch?.talk(Math.min(sec - .6, t.length * .13)); }
 function chat() { const L = LINES[W.id]; say(L[lineI++ % L.length], 3.4); if (!ch.emote && ch.faceId === 'normal') { ch.tmpFace = ['smile', 'joy', 'surprise', 'smile'][lineI % 4]; ch.applyGoal(); clearTimeout(chat.t); chat.t = setTimeout(() => { if (!ch.emote) { ch.tmpFace = null; ch.applyGoal(); } }, 3400); } }
-function emote(id) { if (!ch || P.air || P.prep > 0) return; ch.doEmote(id); marks(); }
+const free = () => ch && !P.air && !(P.prep > 0) && !act.busy && (!seats.busy || seats.state === 'sit');
+function emote(id) {                                                 // 腰掛ける所が近くにあれば、「すわる」でそこへ座る
+  if (!free()) return; met = true; still = 0; if (id === 'Sit' && !ch.emote && sitHere()) return; if (seats.state === 'sit') { ch.rise(1.45); marks(); return; } if (ch.cur === 'Shift') ch.stop(.2); ch.doEmote(id); marks();
+}
+let trickI = 0;
+function trick(id) { if (!free()) return; met = true; still = 0; if (seats.state === 'sit') { ch.rise(1.45); return; } ch.doTrick(id); marks(); const L = SIGN[id]; if (L && ch.emote === id) say(L, 2.6); }
+function sitHere() { if (!free() || seats.busy) return false; met = true; if (ch.emote) { ch.stop(.25); marks(); } return seats.use(); }
+const SIGN = {
+  peace: "ピース。\n……二本で足りるんだ、平和。", fox: "こん。\n……今のは、きつねが言った。", ok: "いいよ。\n何の話かは、あとで聞く。", heart: "小さいけど、\n中身は入ってる。",
+  count: "いち、に、さん……\n用事、五つもあった。", ripple: "指の準備体操。\n本番の予定はないけど。", snap: "ぱちん。\n……何も起きないね。", coin: "これだけは、\n少し自信がある。",
+};
+const REST = {
+  field: ["特等席ね。\n風の通り道だし。", "ここに根が生えても、\n草原なら自然だと思う。"], beach: ["流木って、\nここまで旅してきたのね。", "波の観客席。\n入場は無料。"],
+  night: ["座って見る桜は、\n少しだけ偉そう。", "お茶が欲しい。\nあとは全部そろってる。"], snow: ["あったかい。\n手から先に帰ってきた。", "火って、見てると\n考え事が溶けるね。"], studio: ["この椅子、\n無口でいい感じ。", "座っただけなのに、\n考え事が進む。"],
+};
 function cycleFace(d) { const i = FACES.findIndex((f) => f.id === ch.faceId); setFace(FACES[(i + d + FACES.length) % FACES.length].id); }
 const FIT = { field: ['sundress', 'sport', 'hoodie'], beach: ['bikini', 'pareo', 'sundress'], night: ['yukata', 'dress'], snow: ['coat', 'knit'], studio: ['office', 'cafe'] };
 const SAY = {
@@ -201,7 +223,7 @@ async function dress(id, tint, quiet) {
   if (!ch) return; const n = ++fitting, b = document.querySelector(`.fit[data-id="${id}"]`); b?.classList.add('busy');
   try {
     if (!(await ch.wear.set(id, tint ?? store.get('tint.' + id, null)))) return;
-    store.set('wear', ch.wear.id); if (ch.wear.tint) store.set('tint.' + ch.wear.id, ch.wear.tint); place(); if (/^(Sit|Seiza)$/.test(ch.cur) && ch.cur !== ch.sitting()) ch.play(ch.sitting(), .5); if (!quiet) { say(SAY[ch.wear.id], 3); }
+    store.set('wear', ch.wear.id); if (ch.wear.tint) store.set('tint.' + ch.wear.id, ch.wear.tint); place(); if (act.state === 'combo') act.end(.2); if (/^(Sit|Seiza)$/.test(ch.cur) && ch.cur !== ch.sitting()) ch.play(ch.sitting(), .5); if (!quiet) { say(SAY[ch.wear.id], 3); }
   } catch (e) { console.error(e); if (n === fitting) toast('服を読みこめませんでした。通信環境を確認して、もう一度選んでください'); } finally { b?.classList.remove('busy'); marks(); }
 }
 function setFace(id) { ch.setFace(id); marks(); }
@@ -218,11 +240,13 @@ function sheet(id) { document.querySelectorAll('.sheet').forEach((s) => s.classL
 function buildUI() {
   for (const m of MAPS) { const b = el('button', 'map', `<i>${m.icon}</i><span>${m.label}</span>`); b.dataset.id = m.id; b.onclick = () => { sheet(null); go(m.id); }; $('#maps .grid').append(b); }
   for (const e of EMOTES) { const b = el('button', 'emo', `<i>${e.icon}</i><span>${e.label}</span>`); b.dataset.id = e.id; b.onclick = () => emote(e.id); $('#acts .grid').append(b); }
+  for (const e of TRICKS) { const b = el('button', 'emo', `<i>${e.icon}</i><span>${e.label}</span>`); b.dataset.id = e.id; b.onclick = () => trick(e.id); $('#acts .hands').append(b); }
   for (const f of FACES) { const b = el('button', 'fac', `<i>${f.icon}</i><span>${f.label}</span>`); b.dataset.id = f.id; b.onclick = () => setFace(f.id); $('#acts .faces').append(b); }
   document.querySelectorAll('[data-sheet]').forEach((b) => { b.onclick = () => sheet(b.dataset.sheet); });
   document.querySelectorAll('.sheet .x').forEach((b) => { b.onclick = () => sheet(null); });
   $('#jump').onpointerdown = (e) => { e.preventDefault(); jumpQ = true; }; $('#run').onclick = () => { runLock = !runLock; $('#run').setAttribute('aria-pressed', runLock); };
-  $('#photo').onclick = photo; $('#talk').onclick = chat;
+  $('#hit').onpointerdown = (e) => { e.preventDefault(); hitQ = true; }; $('#dodge').onpointerdown = (e) => { e.preventDefault(); dodgeQ = true; }; $('#sit').onclick = () => { if (seats.state === 'sit') ch.rise(1.45); else sitHere(); };
+  $('#photo').onclick = photo; $('#talk').onclick = () => { met = true; chat(); };
   const slider = (sel, k, fn) => { const i = $(sel); i.value = S[k]; i.oninput = () => { S[k] = +i.value; store.set(k, S[k]); fn?.(); }; fn?.(); };
   slider('#shojo', 'shojo'); slider('#line', 'line');
   $('#sparkle').checked = S.sparkle; $('#sparkle').onchange = (e) => { S.sparkle = e.target.checked; store.set('sparkle', S.sparkle); };
@@ -246,50 +270,75 @@ function photo() {
 // ---------------------------------------------------------------- 更新
 function place() { ch.root.position.copy(P.pos); ch.root.position.y += ch.wear.lift; ch.root.rotation.y = P.yaw; ch.root.updateMatrixWorld(true); }
 function move(dt) {
-  let x = (key.r || 0) - (key.l || 0) + stick.x, z = (key.u || 0) - (key.d || 0) - stick.y; const mag = Math.min(1, Math.hypot(x, z));
-  const up1 = ch.seated(), go = mag > .12 && !up1, run = (key.run || runLock || (stick.id !== null && mag > .96 && runLock)), max = run ? 3.5 : 1.42, sp = go ? (P.prep > 0 && !run ? .35 : 1) * max * ch.feet.pace * (stick.id !== null ? sstep(mag, .1, .85) : 1) : 0;
-  if (up1 && (mag > .12 || jumpQ)) { ch.rise(1.35); jumpQ = false; }                                   // 座っているときは、立ち上がってから動く
-  if (go && ch.emote) { ch.stop(.18); marks(); }
-  const a = Math.atan2(x, z), dir = C.yaw + Math.PI - a;                                  // カメラから見た奥が前
-  if (D.yaw !== P.yaw) D.reset(P.yaw); D.update(dt, go ? dir : null, sp, P.vel, P.air); P.yaw = D.yaw;     // 体の向きに沿って、加速・減速しながら進む
-  let nx = P.pos.x + P.vel.x * dt, nz = P.pos.z + P.vel.z * dt;
-  for (const [sx, sz, r] of W.solid) { const dx = nx - sx, dz = nz - sz, R = r + .20, d2 = dx * dx + dz * dz; if (d2 < R * R) { const d = Math.sqrt(d2) || 1e-3; nx = sx + dx / d * R; nz = sz + dz / d * R; } }
+  let x = (key.r || 0) - (key.l || 0) + stick.x, z = (key.u || 0) - (key.d || 0) - stick.y; const mag = Math.min(1, Math.hypot(x, z)), inp = { go: mag > .12, jump: jumpQ, auto: null };
+  if (inp.go || jumpQ || hitQ || dodgeQ) { met = true; still = 0; } else still += dt;
+  const seated = seats.update(dt, inp), auto = inp.auto, up1 = ch.seated(), grounded = !P.air && !(P.prep > 0);
+  if (up1 && !seated && (inp.go || jumpQ)) { ch.rise(1.35); jumpQ = false; }                                   // 座っているときは、立ち上がってから動く
+  const go = (inp.go || !!auto) && !up1 && !seated, run = !auto && (key.run || runLock), a = Math.atan2(x, z), dir = auto ? auto.dir : C.yaw + Math.PI - a;                                  // カメラから見た奥が前
+  if (seated || up1) hitQ = dodgeQ = false; if (seated) jumpQ = false;
+  if (go && (ch.emote || ch.cur === 'Shift')) { ch.stop(.18); marks(); }
+  // 勢いのある動き。引き受けている間は、速さと向きを action.js が決める
+  if (hitQ && grounded) { act.attack(go ? dir : undefined); marks(); } if (dodgeQ && grounded) { act.dodge(); marks(); } hitQ = dodgeQ = false;
+  if (jumpQ && act.busy && act.state !== 'turn') act.end(.1);
+  let held = !seated && grounded && act.update(dt, { go, dir }); if (!grounded || seated) act.state = null;
+  const v0 = Math.hypot(P.vel.x, P.vel.z), err = go ? Math.atan2(Math.sin(dir - P.yaw), Math.cos(dir - P.yaw)) : 0, top = act.top(dt, go && run && !held && !P.air, err);
+  if (!held && !seated && grounded && !ch.cur) {
+    if (go && v0 > ACT.turn.min && Math.abs(err) > ACT.turn.angle) { act.turn(dir); held = act.update(dt, { go, dir }); } else if (!go && v0 > ACT.brake.min) { act.brake(); held = act.update(dt, { go, dir }); }
+  }
+  if (held) { act.fast *= Math.pow(.5, dt / .4); if (jumpQ) jumpQ = false; }
+  else if (!seated) {
+    const max = auto ? auto.top : run ? top : 1.42, sp = go ? (P.prep > 0 && !run ? .35 : 1) * max * ch.feet.pace * (stick.id !== null && !auto ? sstep(mag, .1, .85) : 1) : 0;
+    if (D.yaw !== P.yaw) D.reset(P.yaw); D.update(dt, go ? dir : null, sp, P.vel, P.air); P.yaw = D.yaw;     // 体の向きに沿って、加速・減速しながら進む
+  }
+  let nx = P.pos.x + P.vel.x * dt + (held ? act.push.x : 0), nz = P.pos.z + P.vel.z * dt + (held ? act.push.z : 0);
+  if (!seated) for (const [sx, sz, r] of W.solid) { const dx = nx - sx, dz = nz - sz, R = r + .20, d2 = dx * dx + dz * dz; if (d2 < R * R) { const d = Math.sqrt(d2) || 1e-3; nx = sx + dx / d * R; nz = sz + dz / d * R; } }
   const R = Math.hypot(nx, nz); if (R > W.bound) { nx *= W.bound / R; nz *= W.bound / R; } if (W.minZ !== undefined) nz = Math.max(nz, W.minZ);
   const real = dt > 0 ? Math.hypot(nx - P.pos.x, nz - P.pos.z) / dt : 0; P.pos.x = nx; P.pos.z = nz; const g = W.height(nx, nz);
-  if (jumpQ && !P.air && !(P.prep > 0)) { const v = Math.hypot(P.vel.x, P.vel.z); P.prep = v > 1.8 ? .10 : .30; if (ch.emote) ch.stop(.1); ch.play('Jump', v > 1.8 ? .20 : .08); ch.act.Jump.time = .30 - P.prep; } jumpQ = false;     // しゃがんで伸び上がってから離れる
-  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = 2.9; P.late = -P.prep; } }
-  if (P.air) { const h = P.late ?? dt; P.late = null; P.vy -= 9.8 * h; P.pos.y += (P.vy + 4.9 * h) * h; if (P.vy < 0 && P.pos.y <= g) { ch.kick = { v: new THREE.Vector3(0, P.vy, 0), t: Math.max(0, dt - (g - P.pos.y) / -P.vy) }; P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .16); else { ch.stop(.17); ch.phase = 0; } } } else P.pos.y = g;
+  if (jumpQ && !P.air && !(P.prep > 0)) {                                                    // しゃがんで伸び上がってから離れる。走っているときは、いま着いている足で踏み切って跳び込む
+    const v = Math.hypot(P.vel.x, P.vel.z), leap = v > 2.2 && !act.calm, p = ch.phase; P.prep = v > 1.8 ? .10 : .30; if (ch.emote) ch.stop(.1); P.leap = leap ? (p > .35 && p < .86 ? 'Leap' : 'LeapR') : null;
+    if (leap) ch.play(P.leap, .16); else { ch.play('Jump', v > 1.8 ? .20 : .15); ch.act.Jump.time = .30 - P.prep; } marks();
+  } jumpQ = false;
+  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = 2.9; P.late = -P.prep; if (P.leap) fx.dust(P.pos, tmp.copy(P.vel).multiplyScalar(-.15), 4); } }
+  if (P.air) { const h = P.late ?? dt; P.late = null; P.vy -= 9.8 * h; P.pos.y += (P.vy + 4.9 * h) * h; if (P.vy < 0 && P.pos.y <= g) { ch.kick = { v: new THREE.Vector3(0, P.vy, 0), t: Math.max(0, dt - (g - P.pos.y) / -P.vy) }; P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .16); else { ch.stop(.17); ch.phase = P.leap === 'LeapR' ? .5 : 0; if (P.leap) fx.dust(P.pos, tmp.copy(P.vel).multiplyScalar(.12), 4); } } } else P.pos.y = g;
   if (!P.air && ch.cur === 'Land' && Math.hypot(P.vel.x, P.vel.z) > .8) ch.stop(.24);
-  const up = Math.max(0, P.pos.y - g); Object.assign(GO, { moving: go, air: P.air, fall: P.air ? (P.vy + Math.sqrt(P.vy * P.vy + 19.6 * up)) / 9.8 : 0, vel: Math.hypot(P.vel.x, P.vel.z), acc: P.air ? 0 : D.ac, spin: D.spin, err: D.err }); GO.rest.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)).multiplyScalar(P.air ? 0 : D.rest || 0); ch.go = GO;
-  const v = Math.hypot(P.vel.x, P.vel.z); ch.setSpeed(damp(ch.speed || 0, Math.min(real, v), real < v * .6 ? 7 : 18, dt));     // 壁に当たって進めないときは足踏みしない
+  const up = Math.max(0, P.pos.y - g), free_ = !held && !seated; Object.assign(GO, { moving: go || (held && act.state !== 'guard'), air: P.air, fall: P.air ? (P.vy + Math.sqrt(P.vy * P.vy + 19.6 * up)) / 9.8 : 0, vel: Math.hypot(P.vel.x, P.vel.z), acc: P.air || !free_ ? 0 : D.ac, spin: free_ ? D.spin : 0, err: free_ ? D.err : 0 }); GO.rest.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)).multiplyScalar(P.air || !free_ ? 0 : D.rest || 0); if (seats.state === 'align') GO.rest.set(seats.left.x, 0, seats.left.z); ch.go = GO;
+  ch.vigor = act.busy ? 1 : clamp((Math.hypot(P.vel.x, P.vel.z) - 1.9) / 1.2, 0, 1) * .8;                                                                    // 布は、この間だけ大きくめくれないようにする
+  const v = Math.hypot(P.vel.x, P.vel.z); if (!seated) ch.setSpeed(damp(ch.speed || 0, Math.min(real, v), real < v * .6 ? 7 : 18, dt));     // 壁に当たって進めないときは足踏みしない
+  if (P.air || go) still = 0; if (met && still > fidget && !ch.cur) { ch.play('Shift', .5); fidget = still + 12 + 12 * Math.random(); } if (still < 1) fidget = 20;                          // しばらく動かずにいると、重心を移してひと息つく（操作する前は動かない）
 }
 const tgt = new THREE.Vector3(), tmp = new THREE.Vector3();
 function camera(dt) {
   const moving = Math.hypot(P.vel.x, P.vel.z) > .4;
   if (moving && !ptr.size) { let d = P.yaw + Math.PI - C.tYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 2.2) C.tYaw += d * Math.min(1, dt * .55); }
+  C.fast = damp(C.fast || 0, act.dash, 5, dt); const fv = (cam.aspect < 1 ? 52 : 40) + 7 * C.fast; if (Math.abs(fv - cam.fov) > .01) { cam.fov = fv; cam.updateProjectionMatrix(); toonLight.uPix.value = 2 * Math.tan(cam.fov * Math.PI / 360) / renderer.domElement.height; }
   C.yaw = damp(C.yaw, C.tYaw, 14, dt); C.pitch = damp(C.pitch, C.tPitch, 14, dt); C.dist = damp(C.dist, C.tDist, 9, dt);
-  const sit = ch.emote === 'Sit' ? .52 : 0; C.h = damp(C.h, THREE.MathUtils.lerp(1.49, cam.aspect < 1 ? .92 : 1.0, sstep(C.dist, .7, 3.2)) - sit, 7, dt);
+  const sit = ch.emote === 'Sit' ? (seats.state === 'sit' ? .30 : seats.busy ? 0 : .52) : 0; C.h = damp(C.h, THREE.MathUtils.lerp(1.49, cam.aspect < 1 ? .92 : 1.0, sstep(C.dist, .7, 3.2)) - sit, 7, dt);
   tgt.set(P.pos.x, P.pos.y + C.h, P.pos.z); const cp = Math.cos(C.pitch);
   cam.position.set(tgt.x + Math.sin(C.yaw) * cp * C.dist, tgt.y + Math.sin(C.pitch) * C.dist, tgt.z + Math.cos(C.yaw) * cp * C.dist);
-  const g = W.height(cam.position.x, cam.position.z) + .22; if (cam.position.y < g) cam.position.y = g; cam.lookAt(tgt); cam.updateMatrixWorld();
+  const g = W.height(cam.position.x, cam.position.z) + .22; if (cam.position.y < g) cam.position.y = g; if (act.shake > 1e-4 && !calm) { cam.position.x += Math.sin(T * 91) * act.shake; cam.position.y += Math.sin(T * 113 + 1) * act.shake; } cam.lookAt(tgt); cam.updateMatrixWorld();
 }
 const cR = new THREE.Vector3(), cU = new THREE.Vector3(), cB = new THREE.Vector3(), Lv = new THREE.Vector3();
 let T = 0;
-function frame(dt, still) {
-  T += dt; if (!still) { move(dt); }
+function frame(dt, shot) {
+  if (act.freeze > 0 && !shot) { act.freeze -= dt; dt *= .06; }                           // 当たった瞬間だけ、時間をほとんど止める
+  T += dt; if (!shot) { move(dt); }
   place(); camera(dt);
   // 顔がきれいに見えるよう、光は太陽とカメラ寄りの正面光を混ぜる
   cB.set(Math.sin(C.yaw), 0, Math.cos(C.yaw)); cR.set(cB.z, 0, -cB.x); cU.set(0, 1, 0); Lv.copy(cR).multiplyScalar(.22).addScaledVector(cU, .60).addScaledVector(cB, .78);
   toonLight.uLight.value.copy(Lv).multiplyScalar(W.night > .9 ? .9 : .72).addScaledVector(tmp.copy(W.sunDir).normalize(), W.night > .9 ? .1 : .28).normalize();
   toonLight.uShojo.value = S.shojo; toonLight.uLine.value = S.line;
-  ch.lookTarget = S.look && !(P.air || ch.speed > 2.4) ? cam.position : null; ch.gaze.target = cam.position; ch.gaze.on = S.look; ch.gaze.dark = W.night ? 1 : 0;
-  if (dt > 0) ch.update(dt); stamp();
+  ch.lookTarget = S.look && !(P.air || ch.speed > 2.4 || act.state === 'guard') ? cam.position : null; ch.gaze.target = cam.position; ch.gaze.on = S.look; ch.gaze.dark = W.night ? 1 : 0;
+  if (dt > 0) { ch.update(dt); act.after(dt); } stamp(); fx.update(dt, renderer.domElement.height); sitButton();
   W.uT.value = T; W.uP.value.copy(P.pos); W.uPx.value = renderer.domElement.height / 900; for (const f of W.tick) f(T);
   sun.target.position.copy(P.pos); sun.position.copy(P.pos).addScaledVector(tmp.copy(W.sunDir).normalize(), 28);
   const gy = W.height(P.pos.x, P.pos.z); blob.position.set(P.pos.x, gy, P.pos.z).addScaledVector(ch.feet.n, .02); blob.quaternion.setFromUnitVectors(tmp.set(0, 1, 0), ch.feet.n); blob.material.uniforms.k.value = (sun.castShadow ? .75 : 1.25) * (1 - sstep(P.pos.y - gy, 0, .9) * .6);
   spark.obj.position.copy(P.pos); spark.update(calm ? T * .2 : T, S.sparkle ? S.shojo * (W.night ? 1 : .8) : 0, renderer.domElement.height / 900);
   post.render(scene, cam, S.shojo, W.night);
   bubble(dt);
+}
+let near0, restI = 0;
+function sitButton() {                                                // 腰掛ける所のそばへ来たときだけ出す
+  const n = !seats.busy && !ch.emote && !P.air && !act.busy ? seats.near() : null, m = n ? 'sit' : seats.state === 'sit' && ch.cur !== 'ChairDown' ? 'up' : ''; if (m === near0) return; near0 = m; const b = $('#sit'); b.classList.toggle('on', !!m); if (m) b.innerHTML = touch ? (m === 'sit' ? 'ここに座る' : '立つ') : m === 'sit' ? '<kbd>F</kbd>ここに座る' : '立つ';
 }
 function bubble(dt) {
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('#say').classList.remove('on'); }
@@ -316,10 +365,11 @@ $('#ver').textContent = `版 ${__VERSION__}（${__MARK__}）`;
 (async () => {
   try {
     ch = await loadCharacter('model/', (k) => { $('#bar').style.width = Math.min(100, k * 100) + '%'; });
-    scene.add(ch.root, ch.skelHelper); ch.onEmoteEnd = marks; buildUI();
+    scene.add(ch.root, ch.skelHelper); ch.onEmoteEnd = marks; act = new Action({ ch, P, D, fx, world: () => W }); seats = new Seats({ ch, P, D, world: () => W }); ch.finished = (n) => act.finished(n); ch.fingers.onsnap = (p) => fx.spark(p);
+    seats.onsit = () => { marks(); const L = REST[W.id]; setTimeout(() => { if (seats.state === 'sit') say(L[restI++ % L.length], 3.4); }, 1900); }; buildUI();
     const fit = qs.get('wear') || store.get('wear', 'casual'); if (fit !== 'casual') await dress(fit, qs.get('tint') ?? undefined, true);
     await go(qs.get('map') || store.get('map', 'field'), true); marks(); renderer.compile(scene, cam);
-    window.__akane = { key, stick, ch, C, P, S, go, emote, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
+    window.__akane = { TRICKS, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: () => { jumpQ = true; }, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
     $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready');
     if (qs.has('manual')) return;                                      // 検査用: 自動で進めず frame() を外から呼ぶ
     requestAnimationFrame((t) => { last = t; loop(t); });

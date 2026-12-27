@@ -25,8 +25,11 @@ export const DRAPE = {
   floor: .010, grip: .2,        // 地面から離す距離と、すべりにくさ
   self: .012,                   // 布どうしの近づける限度
   sit: .7,                     // 深く座ったとき、横糸が伸びてよい割合。足りないと裾がももの上へずり上がる
+  pin: .65,                     // 太ももと座面にはさまれた布の、すべりにくさ 0..1
+  lap: 4,                       // 椅子に腰掛けるとき、裾をひざの方へなでつける力 m/s²（手で押さえて座るしぐさの代わり。ないと裾がももの上へずり上がる）
   step: .85,                    // 大またのとき、裾まわりが足りない分だけ横糸を広げる上限（浴衣は打ち合わせが開く分）
   cone: .62,                    // 裾が上がってよい限度（腰からの道のりに対する、下がりの割合）。ジャンプでめくれないように
+  keep: [.80, 1.1, 5],          // 勢いのある動きの間だけ使う控えめな設定: 裾が下がっている割合の下限、重さの上乗せ、動きの減り方の上乗せ 1/s
   pop: .0025,                   // 1 刻みにめり込みを戻す量のうち、勢いに変えてよい上限
   still: [.10, .002, .010],     // ならし: 小さな動き（2mm まで）は 1 コマに 10% だけ追い、大きな動き（10mm から）はそのまま通す
   rest: 14,                     // 座って体が止まっているときに足す、動きの減り方 1/s
@@ -192,10 +195,12 @@ export class Drape {
   goals(g, M) { const e = M[4], P = this.rest; for (let j = 0; j < this.N * 3; j += 3) { const x = P[j], y = P[j + 1], z = P[j + 2]; g[j] = e[0] * x + e[4] * y + e[8] * z + e[12]; g[j + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; g[j + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; } }
   turn() { return this.M1[4]; }                                                               // 点 i の、休み姿勢 → 今の向き
   update(dt) {
-    const t0 = performance.now(), o = this.o, { p, q, v, g, g0, n, N, C, hold } = this, mk = () => BONES.map(() => new Float64Array(16)), Mt = (this.Mt ||= mk()), Mp = (this.Mp ||= mk()), M1 = (this.M1 ||= mk()), M0 = (this.M0 ||= mk());
+    const t0 = performance.now(), o = this.o, { p, q, v, g, g0, n, N, C, hold, rest } = this, mk = () => BONES.map(() => new Float64Array(16)), Mt = (this.Mt ||= mk()), Mp = (this.Mp ||= mk()), M1 = (this.M1 ||= mk()), M0 = (this.M0 ||= mk());
     BONES.forEach((b, i) => { M1[i].set(this.get(b).elements); if (!this.ready) M0[i].set(M1[i]); }); const H = M1[4], H0 = M0[4];
+    // 着た直後は、まっすぐ立った脚（腰と同じ行列）から今の脚へ動かしながらなじませる。いきなり今の姿勢に着せると、開いた足が裾を踏み抜く
+    const up = !this.whole && H[13] + H[5] - this.floor.y > .85; if (this.warm && up) { const a = smooth(2, 28, this.warm); for (const m of M1) if (m !== H) for (let k = 0; k < 15; k++) m[k] = H[k] + (m[k] - H[k]) * a; }
     this.g0.set(g); this.goals(g, M1); const jump = Math.hypot(H[12] + H[4] - H0[12] - H0[4], H[13] + H[5] - H0[13] - H0[5], H[14] + H[6] - H0[14] - H0[6]);
-    if (!this.ready || jump > .6) { p.set(g); q.set(g); this.g0.set(g); v.fill(0); this.side.set(this.side0); M1.forEach((m, i) => M0[i].set(m)); this.ready = true; if (!this.warm) { this.warm = true; for (let i = 0; i < 40; i++) this.update(1 / 60); this.warm = false; } }
+    if (!this.ready || jump > .6) { p.set(g); q.set(g); this.g0.set(g); v.fill(0); this.side.set(this.side0); M1.forEach((m, i) => M0[i].set(m)); this.ready = true; if (!this.warm) { for (this.warm = 1; this.warm <= 40; this.warm++) { if (this.warm === 1 && up) for (const m of M0) m.set(H); this.update(1 / 60); } this.warm = 0; return; } }
     if (dt > 0) {
       const S = clamp(Math.min(Math.ceil(dt * o.rate), Math.max(Math.ceil(dt * o.least), Math.floor(o.budget / (this.cost || .1)))), 2, 26), t1 = performance.now(), h = dt / S, ih2 = 1 / (h * h), U = this.up, F = this.floor, w = this.wind;
       // 体の動きの一部は、布もいっしょに運ぶ
@@ -205,13 +210,15 @@ export class Drape {
       if (this.whole) for (const i of [0, 1]) this.ease[i] = 1 - smooth(.45, .95, this.bent[i]);          // 上着の裾は、ももが深く曲がったら腰の折れ目へ入れる
       const lift = (n_) => { const e = M1[n_]; return smooth(.35, .8, H[4] * e[4] + H[5] * e[5] + H[6] * e[6]); }, _0 = (this.loose = 0), fl = this.bent.forEach((_, i, B) => { const e = M1[i]; B[i] = smooth(.92, .3, H[4] * e[4] + H[5] * e[5] + H[6] * e[6]); const l = M1[i + 2]; const c = e[4] * l[4] + e[5] * l[5] + e[6] * l[6]; this.fold[i] = c < .1; this.loose += (smooth(.35, -.5, c) / 2); }), ks = o.shape * (this.whole ? 1 : Math.min(lift(0), lift(1)) * smooth(.5, .9, H[5]));
       this.frames(p, this.F); for (let i = 0; i < N; i++) { n[i * 3] = this.F[i * 9 + 6]; n[i * 3 + 1] = this.F[i * 9 + 7]; n[i * 3 + 2] = this.F[i * 9 + 8]; } { let sp = 0; for (let b = 0; b < 5; b++) { const A = M0[b], B = M1[b]; for (const y of [0, .4]) sp = Math.max(sp, Math.hypot(B[12] + B[4] * y - A[12] - A[4] * y, B[13] + B[5] * y - A[13] - A[5] * y, B[14] + B[6] * y - A[14] - A[6] * y)); } this.calm += (smooth(.25, .06, sp / dt) * smooth(.2, .8, this.loose) - this.calm) * (1 - Math.exp(-6 * dt)); }          // 座って止まっている度合い
-      this.palms(M1); this.broad(); const pairs = this.near(), damp = Math.exp(-(o.damp + o.rest * this.calm) * h), an = 1 - Math.exp(-o.air * h), at = 1 - Math.exp(-o.skim * h);
+      this.palms(M1); this.broad(); const pairs = this.near(), keep = this.whole ? 0 : this.keep || 0, grav = o.gravity * (1 + o.keep[1] * keep), damp = Math.exp(-(o.damp + o.rest * this.calm + o.keep[2] * keep) * h), an = 1 - Math.exp(-o.air * h), at = 1 - Math.exp(-o.skim * h);
       for (let s = 1; s <= S; s++) {
         const a = s / S, a1 = (s - 1) / S; for (let b = 0; b < 7; b++) { const A = M0[b], B = M1[b], T = Mt[b], T1 = Mp[b]; for (let k = 0; k < 15; k++) { T[k] = A[k] + (B[k] - A[k]) * a; T1[k] = A[k] + (B[k] - A[k]) * a1; } }
         { const A = Mt[2], B = Mp[2], E = Mt[3], G = Mp[3]; for (let k = 0; k < 3; k++) this.drag[k] = ((A[12 + k] - B[12 + k] + (A[4 + k] - B[4 + k]) * .3) + (E[12 + k] - G[12 + k] + (E[4 + k] - G[4 + k]) * .3)) / 2; } const X = fz0.x + fd[0] * a, Y = fz0.y + fd[1] * a, Z = fz0.z + fd[2] * a;
         // 速さ: 重さ、空気、仕立ての形
+        const lap = this.seat && !this.whole ? o.lap * h : 0, TL = Mt[0], TR = Mt[1];
         for (let i = C; i < N; i++) {
-          const j = i * 3; let x = v[j], y = v[j + 1] - o.gravity * h, z = v[j + 2]; const rx = w.x - x - fx / dt, ry = w.y - y, rz = w.z - z - fz / dt, d = (rx * n[j] + ry * n[j + 1] + rz * n[j + 2]) * an; x += n[j] * d + rx * at; y += n[j + 1] * d + ry * at; z += n[j + 2] * d + rz * at;
+          const j = i * 3; let x = v[j], y = v[j + 1] - grav * h, z = v[j + 2]; const rx = w.x - x - fx / dt, ry = w.y - y, rz = w.z - z - fz / dt, d = (rx * n[j] + ry * n[j + 1] + rz * n[j + 2]) * an; x += n[j] * d + rx * at; y += n[j + 1] * d + ry * at; z += n[j + 2] * d + rz * at;
+          if (lap) { const T = rest[j] > 0 ? TL : TR, k = lap * smooth(-.45, .25, rest[j + 2] / (Math.abs(rest[j]) + Math.abs(rest[j + 2]) + 1e-6)); x -= T[4] * k; y -= T[5] * k; z -= T[6] * k; }
           const kh = ks * hold[i] * h; x += (g[j] - p[j]) * kh; y += (g[j + 1] - p[j + 1]) * kh; z += (g[j + 2] - p[j + 2]) * kh; x = bx + (x - bx) * damp; y = by + (y - by) * damp; z = bz + (z - bz) * damp; const L = Math.sqrt((x - bx) * (x - bx) + (y - by) * (y - by) + (z - bz) * (z - bz)); if (L > o.speed) { const k = o.speed / L; x = bx + (x - bx) * k; y = by + (y - by) * k; z = bz + (z - bz) * k; }
           v[j] = x; v[j + 1] = y; v[j + 2] = z; q[j] = p[j]; q[j + 1] = p[j + 1]; q[j + 2] = p[j + 2]; p[j] += x * h; p[j + 1] += y * h; p[j + 2] += z * h;
         }
@@ -240,12 +247,13 @@ export class Drape {
   }
   // 糸の長さをそろえる（1 刻みに 1 回）
   solve(ih2) {
-    const { p, ea, eb, el, ec, ew, M, C, N, reach, o } = this, pr = o.press, sit = this.loose * o.sit, wide = this.wide, H = this.M1[4], F = this.floor, U = this.up, tall = (H[12] + H[4] - F.x) * U.x + (H[13] + H[5] - F.y) * U.y + (H[14] + H[6] - F.z) * U.z, cone = this.whole ? 0 : o.cone * (1 - smooth(.35, .9, Math.max(this.bent[0], this.bent[1]))) * smooth(.78, .90, tall);          // 腰が低いとき（座る・ひざをつく）は使わない
+    const { p, q, ea, eb, el, ec, ew, M, C, N, reach, o } = this, pr = o.press, sit = this.loose * o.sit, wide = this.wide, H = this.M1[4], F = this.floor, U = this.up, tall = (H[12] + H[4] - F.x) * U.x + (H[13] + H[5] - F.y) * U.y + (H[14] + H[6] - F.z) * U.z, K = this.whole ? 0 : (this.keep || 0) * o.keep[0], cone = this.whole ? 0 : o.cone * (1 - smooth(.35, .9, Math.max(this.bent[0], this.bent[1]))) * smooth(.78, .90, tall);          // 腰が低いとき（座る・ひざをつく）は使わない
     for (let k = 0; k < M; k++) {
       const a = ea[k], b = eb[k], i = a * 3, j = b * 3, wa = a < C ? 0 : 1, wb = b < C ? 0 : 1, x = p[i] - p[j], y = p[i + 1] - p[j + 1], z = p[i + 2] - p[j + 2], l = Math.sqrt(x * x + y * y + z * z); if (l < 1e-9 || !(wa + wb)) continue;
       const L = el[k]; let s; if (l < L) s = (L - l) / l / (wa + wb + (ec[k] < pr ? pr : ec[k]) * ih2); else { const T = L * (1 + Math.max(sit, wide * this.lowr[b]) * ew[k]); if (l < T) continue; s = (T - l) / l / (wa + wb + ec[k] * ih2); } if (wa) { p[i] += x * s; p[i + 1] += y * s; p[i + 2] += z * s; } if (wb) { p[j] -= x * s; p[j + 1] -= y * s; p[j + 2] -= z * s; }
     }
     for (let i = C; i < N; i++) { const j = i * 3, a = (i % C) * 3, x = p[j] - p[a], y = p[j + 1] - p[a + 1], z = p[j + 2] - p[a + 2], L = reach[i] * o.stretch, d = x * x + y * y + z * z; if (d > L * L) { const s = L / Math.sqrt(d); p[j] = p[a] + x * s; p[j + 1] = p[a + 1] + y * s; p[j + 2] = p[a + 2] + z * s; }
+      if (K) { const h = (p[j] - p[a]) * U.x + (p[j + 1] - p[a + 1]) * U.y + (p[j + 2] - p[a + 2]) * U.z + reach[i] * K; if (h > 0) { const k = h * .5; p[j] -= U.x * k; p[j + 1] -= U.y * k; p[j + 2] -= U.z * k; q[j] -= U.x * k; q[j + 1] -= U.y * k; q[j + 2] -= U.z * k; } }
       if (cone) { const h = (p[j] - p[a]) * H[4] + (p[j + 1] - p[a + 1]) * H[5] + (p[j + 2] - p[a + 2]) * H[6] + reach[i] * cone; if (h > 0) { const k = h * .25; p[j] -= H[4] * k; p[j + 1] -= H[5] * k; p[j + 2] -= H[6] * k; } } }
   }
   // 体と地面。点だけでなく、糸のまん中も見る（ひざの角が網目を突き抜けないように）
@@ -259,6 +267,10 @@ export class Drape {
       const j = i * 3, d = (p[j] - X) * U.x + (p[j + 1] - Y) * U.y + (p[j + 2] - Z) * U.z - o.floor; if (d < 0) { p[j] -= U.x * d; p[j + 1] -= U.y * d; p[j + 2] -= U.z * d; p[j] += (q[j] - p[j]) * o.grip; p[j + 2] += (q[j + 2] - p[j + 2]) * o.grip; touch[i] |= 2; }
       if (mk[i] & 32 && this.foot(p, j, m[i], mat)) touch[i] |= 1;          // 足 → 体の順。逆にすると、座りこむ瞬間に、かかとが布をお尻の中へ押しこむ
       const x = p[j], y = p[j + 1], z = p[j + 2]; if (mk[i] & 31 && this.body(p, j, m[i], mat, i, mk[i])) { touch[i] |= 1; const dx = p[j] - x, dy = p[j + 1] - y, dz = p[j + 2] - z, l = Math.sqrt(dx * dx + dy * dy + dz * dz); if (l > o.pop) { const f = 1 - o.pop / l; q[j] += dx * f; q[j + 1] += dy * f; q[j + 2] += dz * f; } }
+      const T = this.seat; if (T) {                                       // 腰掛けている座面。体の下に敷いた所は少し沈んでよい。前の縁では、縁の前へ垂らす
+        const x = p[j] - T.x, z = p[j + 2] - T.z, a = x * T.c - z * T.s, b = x * T.s + z * T.c, up = T.top + (touch[i] & 1 ? -.014 : .005) - p[j + 1], fr = T.d - b;
+        if (up > 0 && up < .34 && fr > 0 && b > -T.d && a < T.w && a > -T.w) { if (up < fr) { const g = touch[i] & 1 ? o.pin : o.grip; p[j + 1] += up; q[j + 1] += up; p[j] += (q[j] - p[j]) * g; p[j + 2] += (q[j + 2] - p[j + 2]) * g; } else { p[j] += T.s * fr; p[j + 2] += T.c * fr; q[j] += T.s * fr; q[j + 2] += T.c * fr; } }
+      }
       if (mk[i] & 64) for (const L of this.press) {
         const ux = L[3] - L[0], uy = L[4] - L[1], uz = L[5] - L[2], t = clamp(((p[j] - L[0]) * ux + (p[j + 1] - L[1]) * uy + (p[j + 2] - L[2]) * uz) / (ux * ux + uy * uy + uz * uz), -.1, 1.7), x = p[j] - L[0] - ux * t, y = p[j + 1] - L[1] - uy * t, z = p[j + 2] - L[2] - uz * t, h = x * L[6] + y * L[7] + z * L[8]; if (h > o.palm || h < -.09) continue;
         const l2 = x * x + y * y + z * z - h * h, w = l2 < .0025 ? 1 : l2 < .0064 ? (.0064 - l2) / .0039 : 0; if (!w) continue; const k = (o.palm - h) * w; p[j] += L[6] * k; p[j + 1] += L[7] * k; p[j + 2] += L[8] * k; q[j] += (p[j] - q[j]) * .5; q[j + 1] += (p[j + 1] - q[j + 1]) * .5; q[j + 2] += (p[j + 2] - q[j + 2]) * .5;

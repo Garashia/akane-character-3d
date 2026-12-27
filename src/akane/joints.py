@@ -19,6 +19,7 @@ LIMITS = {
 
 # 体重で押し曲げる姿勢は、自分の力で曲げられる範囲を超える。正座は深いひざの屈曲と足首の底屈が要る姿勢なので、この動きだけ別の限界にする（数値は自分で決めた）
 PASSIVE = {"Seiza": {"膝 屈曲": (0, 160), "足 背屈": (-80, 37)}}
+PASSIVE["Kick"] = PASSIVE["SpinKick"] = {"股 外転": (-20, 72), "膝 屈曲": (0, 146)}          # 蹴りは勢いで脚が上がるので、ゆっくり動かしたときの範囲を超える（自分で決めた値）
 PASSIVE["SeizaDown"] = PASSIVE["Seiza"]                                              # 最後が正座の姿勢なので同じ
 
 
@@ -47,7 +48,9 @@ def angles(P):
         put = lambda k, v: out.__setitem__(f"{k} {t}", float(v))
         # 股・膝・足
         th, sh = unit(o(f"LowerLeg_{t}") - o(f"UpperLeg_{t}")), unit(o(f"Foot_{t}") - o(f"LowerLeg_{t}"))
-        d = R("Hips").T @ th; put("股 屈曲", D(np.arctan2(-d[1], -d[2]))); put("股 外転", D(np.arcsin(np.clip(d[0], -1, 1))))
+        d = R("Hips").T @ th; put("股 外転", D(np.arcsin(np.clip(d[0], -1, 1))))
+        if abs(d[0]) < .77:                                                          # 脚が真横へ上がっているときは、前後の角度が定まらない
+            put("股 屈曲", D(np.arctan2(-d[1], -d[2])))
         put("膝 屈曲", D(np.arccos(np.clip(th @ sh, -1, 1))))
         v = R(f"Foot_{t}").T @ -sh; put("足 背屈", D(np.arctan2(-v[1], v[2])))
         # 肩

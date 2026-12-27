@@ -19,7 +19,6 @@ export const EYE = {
 };
 // 表情ごとの大きさ: 虹彩、瞳、光、光のうるみ
 const FEEL = { Wide: [0.90, 0.84, 0.92, 0], EyeSad: [1.03, 1.08, 1.20, 1], Smile: [1.0, 1.05, 1.08, 0.15], EyeAngry: [0.97, 0.90, 0.86, 0], HalfLid: [1.0, 1.04, 0.95, 0] };
-const OFF = new Set(['Bow', 'Stretch']);                              // 顔を伏せる・そらす動きでは追わない
 const clamp = THREE.MathUtils.clamp, V = () => new THREE.Vector3(), ss = THREE.MathUtils.smoothstep;
 const soft = (x, m) => x / Math.pow(1 + Math.pow(Math.abs(x) / m, 4), 0.25);          // 端へ近づくほどゆっくり止まる
 class Spring {                                                      // ばね。コマの長さが変わっても同じ動きになるように刻む
@@ -45,7 +44,7 @@ export class Gaze {
   update(dt) {
     const { ch, M, I } = this; M.multiplyMatrices(this.sk.bones[this.bone].matrixWorld, this.sk.boneInverses[this.bone]); I.copy(M).invert(); this.t += dt;
     // 見る向き。頭の実際の向きを基準にするので、首がどう動いても目が合う
-    let k = this.on && this.target && !OFF.has(ch.cur) ? 1 : 0; const g = [[0, 0], [0, 0]];
+    let k = this.on && this.target ? 1 : 0; const g = [[0, 0], [0, 0]];
     if (this.target) {
       const cam = this.p.copy(this.target).applyMatrix4(I), mid = Math.atan2(cam.x, cam.z - this.eyes[0].c.z), up = Math.atan2(cam.y - this.eyes[0].c.y, Math.hypot(cam.x, cam.z - this.eyes[0].c.z));
       k *= (1 - ss(Math.abs(mid), ...EYE.side)) * (1 - ss(Math.abs(up), ...EYE.tall));

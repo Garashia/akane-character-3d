@@ -28,10 +28,13 @@
   <button data-sheet="acts" aria-expanded="false" aria-label="しぐさと表情"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 14c1.9 2.7 5.5 2.7 7.4 0M9 9.6v.6M15 9.6v.6"/></svg></button>
   <button id="run" aria-pressed="false" aria-label="走る">走る</button>
   <button id="jump" aria-label="ジャンプ">ジャンプ</button>
+  <button id="dodge" aria-label="よける">よける</button>
+  <button id="hit" aria-label="アクション">アクション</button>
 </div>
-<p id="keys"><b>WASD</b>あるく <b>Shift</b>走る <b>Space</b>ジャンプ <b>1–7</b>しぐさ <b>Q E</b>表情 <b>T</b>話す <b>C</b>着がえ <b>M</b>マップ <b>H</b>表示を消す</p>
+<button id="sit">ここに座る</button>
+<p id="keys"><b>WASD</b>あるく <b>Shift</b>走る <b>Space</b>ジャンプ <b>J</b>アクション <b>K</b>よける <b>F</b>腰掛ける <b>1–7</b>しぐさ <b>R</b>指 <b>Q E</b>表情 <b>T</b>話す <b>C</b>着がえ <b>M</b>マップ <b>H</b>表示を消す</p>
 <section class="sheet" id="maps"><h2>どこへ行く？</h2><button class="x" aria-label="閉じる">×</button><div class="grid wide"></div></section>
-<section class="sheet" id="acts"><h2>しぐさ</h2><button class="x" aria-label="閉じる">×</button><div class="grid"></div><h2>表情</h2><div class="grid faces"></div></section>
+<section class="sheet" id="acts"><h2>しぐさ</h2><button class="x" aria-label="閉じる">×</button><div class="grid"></div><h2>指</h2><div class="grid hands"></div><h2>表情</h2><div class="grid faces"></div></section>
 <section class="sheet" id="wear"><h2>着がえる</h2><button class="x" aria-label="閉じる">×</button><div class="grid fits"></div><h2 id="tinth">色</h2><div class="row" id="tints"></div></section>
 <section class="sheet" id="look"><h2>見る向き</h2><button class="x" aria-label="閉じる">×</button><div class="row" id="angles"></div><h2>表示する部分</h2><div class="row" id="parts"></div>
   <p class="links"><a href="lab/">顔の比較・調整ラボ</a><a href="gallery/">制作の記録</a><a href="https://github.com/Garashia/akane-character-3d">Blender ファイルとソース</a></p></section>

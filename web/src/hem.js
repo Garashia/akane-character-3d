@@ -95,7 +95,7 @@ export function hemLine(d, U) {
   U.uHemT.value.set(d.top, d.rt ||= Math.hypot(d.rest[0], d.rest[2] - CZ) + .012); U.uHemK.value = d.whole ? 1 : clamp(1 - d.loose * 1.6 - Math.max(...d.bent) * .9, 0, 1);          // 深く座ると、角度の表では表せないので消す
 }
 
-export const hemUniforms = () => ({ uHemInv: { value: new THREE.Matrix4() }, uHem: { value: new Float32Array(LINE * 3).fill(9) }, uHemK: { value: 0 }, uHemT: { value: new THREE.Vector2(1, .15) } });
+export const hemUniforms = () => ({ uHemInv: { value: new THREE.Matrix4() }, uHem: { value: new Float32Array(LINE * 3).fill(9) }, uHemK: { value: 0 }, uHemT: { value: new THREE.Vector2(1, .15) }, uBack: { value: new THREE.Vector3() } });
 
 // 動かない重なりの影: 服の端（袖口、襟、靴下の口など）から 2cm 以内にある、内側の服と肌に付ける 0..1 の値
 const RANK = [[/Inner/, 0], [/Tights|Leggings|Socks/, 1], [/Pants|Slacks|Shorts|Pleats|Jeans/, 2], [/Blouse|CafeShirt/, 3], [/Boots|Shoes|Pumps|Loafers|Slippers/, 3], [/Apron|Coat|Jacket/, 5], [/Scarf|Obi/, 6]], rank = (n) => (RANK.find(([r]) => r.test(n)) || [0, 4])[1];

@@ -45,7 +45,8 @@ uniform vec3 uEyeC, uBall2; uniform vec4 uEyeM, uBall; varying vec2 vEye;
 float eyeBall(vec2 p) { vec2 q = p - uBall.xy, k = q / uBall2.xy; return uBall.z - uBall.w * q.x - uBall2.z * (1.0 - sqrt(clamp(1.0 - dot(k, k), 0.06, 1.0))); }
 #endif
 #ifdef LAYER
-attribute float aOver; varying float vOver;                  // 外側の服の端が近いほど 1（hem.js の overlap）
+uniform vec3 uBack;                                          // スカートや上着の下になる高さ（下と上）と、奥行きだけ後ろへ下げる量。強く動いて布と脚が重なっても、内側の服が表へ突き抜けない
+attribute float aOver, _ow; varying float vOver, vPit;                  // 外側の服の端が近いほど 1（hem.js の overlap）
 #endif
 #ifdef TUCK
 attribute float aTuck;                                       // 服の下の体を、少し内側へ引っ込める量
@@ -53,7 +54,7 @@ attribute float aTuck;                                       // 服の下の体�
 void main() {
   vUv0 = uv;
   #ifdef LAYER
-  vOver = aOver;
+  vOver = aOver; vPit = max(-_ow, 0.0);                       // わきの奥ほど 1（wear.js の pit）
   #endif
   #ifdef IS_HAIR
   vHair = uv1;
@@ -78,6 +79,10 @@ void main() {
   #endif
   vP = (modelMatrix * vec4(transformed, 1.0)).xyz;
   #include <project_vertex>
+  #ifdef LAYER
+  { float k = uBack.z * smoothstep(uBack.x, uBack.x + 0.04, position.y) * (1.0 - smoothstep(uBack.y - 0.04, uBack.y, position.y)) * step(abs(position.x), 0.24);
+    vec4 q = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - k, 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }
+  #endif
   #include <fog_vertex>
 }`;
 
@@ -97,7 +102,7 @@ vec3 s2l(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), st
 #endif
 float sm(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 #ifdef LAYER
-varying float vOver; uniform vec3 uHem[32]; uniform mat4 uHemInv; uniform float uHemK; uniform vec2 uHemT;
+varying float vOver, vPit; uniform vec3 uHem[32]; uniform mat4 uHemInv; uniform float uHemK; uniform vec2 uHemT;
 float under(vec3 p) {                                         // 上に重なる服が落とす影 0..1
   vec3 q = (uHemInv * vec4(p, 1.0)).xyz; q.z += 0.01; float a = atan(q.x, q.z) / 6.2831853; a = (a - floor(a)) * 32.0; int i = int(a) % 32; vec3 h = mix(uHem[i], uHem[(i + 1) % 32], fract(a));
   float w = 0.006 + h.y * 1.35, d = h.x - q.y;                // 影の長さは、すき間が大きいほど長い
@@ -142,6 +147,9 @@ void main() {
   #ifdef USE_COLOR
   base *= clamp(vColor.rgb, 0.0, 1.0);                      // 1 画素より細い面では補間値が範囲を外れるので収める
   #endif
+  #ifdef LAYER                                             // わきなど、布が大きく折れて面の向きが裏返った所は、見えている側へ向け直す（そこだけ明るく光らないように）
+  float face; { vec3 G = cross(dFdx(vP), dFdy(vP)); G *= inversesqrt(max(dot(G, G), 1e-20)); G *= dot(G, V) < 0.0 ? -1.0 : 1.0; N = normalize(mix(N, G, sm(0.62, 0.20, dot(N, G)))); face = dot(G, V); }
+  #endif
   float ndv = dot(N, V);
   #ifdef IS_HAIR
   vec2 hv = clamp(vHair, 0.0, 1.0);
@@ -174,6 +182,9 @@ void main() {
   col *= mix(vec3(1.0), mix(vec3(0.90, 0.80, 0.90), vec3(0.965, 0.865, 0.885), uSkin), tone * uShojo * 0.62);
   col *= mix(vec3(1.0), vec3(0.80, 0.74, 0.82), occ * 0.75);                                  // 服の重なりの影は、ふつうの影より一段だけ濃い
   float t = sm(0.0, 1.0, clamp((0.45 - ndv) / 0.40, 0.0, 1.0)) * (1.0 - occ);
+  #ifdef LAYER
+  t *= (1.0 - sm(0.60, 0.88, face)) * (1.0 - sm(0.0, 0.35, vPit));                                                            // 縁の光は、面がほんとうに横を向いている所だけ。わきの下へは回り込ませない
+  #endif
   float add = t * uRim + uSpec * sm(0.90, 0.985, dot(normalize(V + uLight), N));
   col = mix(col, 1.0 - (1.0 - min(col, 1.0)) * (1.0 - vec3(1.0, 0.86, 0.84) * uSun), clamp(add, 0.0, 1.0));
   col += uRimCol * uRimAdd * t * (1.0 - uFlat) * (0.35 + 0.65 * r);
@@ -194,8 +205,11 @@ attribute float _ow;
 attribute float aTuck;
 #endif
 uniform float uWidth, uLine, uShojo, uPix;
+#ifdef FOLD
+uniform vec3 uBack;
+#endif
 uniform vec3 uLight;
-varying float vLit, vFar;
+varying float vLit, vFar, vCut;
 void main() {
   #include <beginnormal_vertex>
   #include <skinbase_vertex>
@@ -210,16 +224,24 @@ void main() {
   transformed = clearHead(transformed, position);
   #endif
   vec4 c = modelViewMatrix * vec4(transformed, 1.0);
+  vCut = _ow < -0.15 ? 2.0 : 0.0;                           // わきの折れ目の奥には線を描かない
+  #ifdef FOLD
+  vCut += max(dot(normalize(mat3(modelViewMatrix) * objectNormal), -normalize(c.xyz)), 0.0);   // 折れて裏返った面は、こちらを向いたまま裏として描かれる。そこの線は消す
+  #endif
   // 遠くでも線が消えず、近くでは太りすぎないようにする
   float px = -c.z * uPix, rel = uWidth / 0.0008;
   float hair = step(uWidth, 0.00038);                        // 髪は毛束が細かいので太らせず、遠くでは線の色を髪へなじませる
   vFar = hair * smoothstep(0.5, 2.2, px / uWidth * 0.5);
-  float w = max(uWidth * clamp(-c.z * 0.55, 0.35, 1.5), min(px * 1.05, 0.006) * rel * (1.0 - hair)) * uLine * _ow;
+  float w = max(uWidth * clamp(-c.z * 0.55, 0.35, 1.5), min(px * 1.05, 0.006) * rel * (1.0 - hair)) * uLine * max(_ow, 0.0);
   // 光の側は細く、影の側は太い、ペンの入り抜き
   float nl = dot(normalize(mat3(modelMatrix) * objectNormal), uLight); vLit = clamp(nl * 0.5 + 0.5, 0.0, 1.0);
   w *= mix(1.0, mix(1.25, 0.45, vLit), uShojo);
   transformed += normalize(objectNormal) * w;
   #include <project_vertex>
+  #ifdef FOLD
+  { float k = uBack.z * smoothstep(uBack.x, uBack.x + 0.04, position.y) * (1.0 - smoothstep(uBack.y - 0.04, uBack.y, position.y)) * step(abs(position.x), 0.24);
+    vec4 q = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - k, 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }
+  #endif
   gl_Position.z += 0.00002 * gl_Position.w;
   #include <fog_vertex>
 }`;
@@ -228,8 +250,9 @@ const LFRAG = /* glsl */`
 #include <fog_pars_fragment>
 uniform vec3 uColor, uAmb;
 uniform float uShojo;
-varying float vLit, vFar;
+varying float vLit, vFar, vCut;
 void main() {
+  if (vCut > 0.45) discard;
   vec3 c = mix(uColor, uColor * 1.5 + vec3(0.075, 0.010, 0.022), uShojo * (0.35 + 0.65 * vLit));   // 色トレス
   c = mix(c, vec3(0.26, 0.030, 0.045), vFar * 0.85);
   gl_FragColor = vec4(c * uAmb, 1.0);
@@ -270,9 +293,9 @@ export function toonMaterial(name, d, maps, vcol, more = {}) {
   return m;
 }
 
-export function outlineMaterial(o, tuck, hair) {
+export function outlineMaterial(o, tuck, hair, fold) {
   return new THREE.ShaderMaterial({
-    name: o.mat, defines: { ...(tuck ? { TUCK: 1 } : {}), ...(hair ? { IS_HAIR: 1 } : {}) }, vertexShader: LVERT, fragmentShader: LFRAG, fog: true, side: THREE.BackSide,
-    uniforms: { ...fogU(), ...light, ...(hair ? head : {}), uWidth: { value: o.w }, uColor: { value: new THREE.Color().setRGB(...o.color) } },
+    name: o.mat, defines: { ...(tuck ? { TUCK: 1 } : {}), ...(hair ? { IS_HAIR: 1 } : {}), ...(fold ? { FOLD: 1 } : {}) }, vertexShader: LVERT, fragmentShader: LFRAG, fog: true, side: THREE.BackSide,
+    uniforms: { ...fogU(), ...light, ...(hair ? head : {}), uWidth: { value: o.w }, uBack: { value: new THREE.Vector3() }, uColor: { value: new THREE.Color().setRGB(...o.color) } },
   });
 }

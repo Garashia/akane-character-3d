@@ -7,6 +7,7 @@ import { Wardrobe } from './wear.js';
 import { Gaze } from './gaze.js';
 import { refine } from './smooth.js';
 import { Pose, Body, Soft, smooth } from './motion.js';
+import { Fingers, TRICKS } from './fingers.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
@@ -82,22 +83,23 @@ export class Character {
     this.act = {};
     for (const c of gltf.animations) {
       const i = info.clips[c.name]; if (!i) continue;
-      if (!/Walk|Run/.test(c.name)) smooth(c);                                              // 1 秒 30 コマの記録を曲線でつなぐ。歩きと走りは、足が着く瞬間の角を残すため直線のまま
+      if (!/^(Walk|Run|Dash)$/.test(c.name)) smooth(c);                                              // 1 秒 30 コマの記録を曲線でつなぐ。歩きと走りは、足が着く瞬間の角を残すため直線のまま
       const a = this.act[c.name] = this.mixer.clipAction(c);
       if (!i.loop) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; }
     }
-    for (const n of ['Idle', 'Walk', 'Run']) { this.act[n].play(); this.act[n].setEffectiveWeight(n === 'Idle' ? 1 : 0); if (n !== 'Idle') this.act[n].setEffectiveTimeScale(0); }      // 歩きと走りの時刻は、足の運び（phase）から直接決める
+    for (const n of ['Idle', 'Walk', 'Run', 'Dash']) { this.act[n].play(); this.act[n].setEffectiveWeight(n === 'Idle' ? 1 : 0); if (n !== 'Idle') this.act[n].setEffectiveTimeScale(0); }      // 歩きと走りの時刻は、足の運び（phase）から直接決める
     this.cur = null; this.emote = null; this.next = null; this.half = 0; this.kick = null; this.go = null;
     this.mixer.addEventListener('finished', (e) => {
       const n = e.action.getClip().name;
-      if (n === this.cur && n !== 'Fall') this.next = n;                                       // 切り替えは次のコマの頭で行う
+      if (n === this.cur) this.next = n;                                       // 切り替えは次のコマの頭で行う
     });
     // 表情
     this.face = {}; this.goal = {}; this.tmpFace = null; this.blinkT = 2; this.blinkP = -1; this.talkT = 0; this.pop = 0; this.lidNow = 0;
     this.setFace('normal');
     this.look = new THREE.Vector2(); this.lookTarget = null; this.lookSnap = true; this.feet = new Feet(this); this.ground = null; this.gaze = new Gaze(this, info);
     this.mixer.update(0); this.model.updateMatrixWorld(true);
-    this.pose = new Pose(this); this.body = new Body(this); this.springs = new Springs(this, info); this.soft = new Soft(this, info);
+    this.pose = new Pose(this); this.body = new Body(this); this.springs = new Springs(this, info); this.soft = new Soft(this, info); this.fingers = new Fingers(this, info); this.fingers.onend = (k) => { if (this.cur === k.arm) this.stop(0.35); };
+    this.chair = null; this.pin = null;                                                     // chair: 腰掛けている所（seats.js）。pin: 地面に固定する足（action.js）
     this.skelHelper = new THREE.SkeletonHelper(this.model); this.skelHelper.visible = false;
     this.skelHelper.material.depthTest = false; this.skelHelper.material.linewidth = 2; this.skelHelper.renderOrder = 10;
   }
@@ -107,11 +109,12 @@ export class Character {
   play(name, fade = 0.18) {
     const a = this.act[name]; if (!a) return;
     if (this.cur && this.cur !== name) this.act[this.cur].stop();
+    if (this.fingers.trick && this.fingers.trick.arm !== name) this.fingers.end();
     a.reset().setEffectiveWeight(1).play(); this.cur = name; this.join(fade);
   }
   stop(fade = 0.2) {
     if (!this.cur) return;
-    this.act[this.cur].stop(); this.cur = null; this.rising = false; this.join(fade);
+    this.act[this.cur].stop(); this.cur = null; this.rising = false; this.fingers.end(); this.join(fade);
     if (this.emote) { this.emote = null; this.tmpFace = null; this.applyGoal(); this.onEmoteEnd?.(); }
   }
   join(fade) { this.half = fade > 0 ? clamp(fade * 0.5, 0.045, 0.22) : 1e-4; }
@@ -121,16 +124,27 @@ export class Character {
     if (id === 'Sit') this.sit(); else { if (this.emote === 'Sit') { this.rise(); return; } this.play(id, 0.25); } this.emote = id;
     if (this.faceId === 'normal') { this.tmpFace = e.face; this.applyGoal(); }
   }
-  sitting() { return this.wear?.now?.h.kneel ? 'Seiza' : 'Sit'; }                         // スカートや浴衣のときは正座
+  // 指のしぐさ。腕の動きを再生し、指は fingers.js が動かす
+  doTrick(id) {
+    const k = TRICKS.find((x) => x.id === id); if (!k) return; if (this.emote === id) { this.stop(0.35); return; } if (this.emote === 'Sit') { this.rise(); return; }
+    if (this.emote) this.stop(0.25); this.play(k.arm, 0.28); this.fingers.start(id); this.emote = id; if (this.faceId === 'normal') { this.tmpFace = k.face; this.applyGoal(); }
+  }
+  sitting() { return this.chair ? 'Chair' : this.wear?.now?.h.kneel ? 'Seiza' : 'Sit'; }                         // 腰掛ける所の前ならそこへ。床ではスカートや浴衣のとき正座
   // 座る・立つ。腰の下ろし方を決めた動き（SitDown / SeizaDown）を通す。立つときは逆に再生する
   sit() { const a = this.act[this.sitting() + 'Down'], t = this.rising ? a.time : 0; this.rising = false; this.play(this.sitting() + 'Down', 0.2); a.setEffectiveTimeScale(1); a.time = t; }
   rise(rate = 1.15) {
-    if (this.rising || !this.seated()) return; const n = this.cur.replace('Down', '') + 'Down', a = this.act[n], t = this.cur === n ? a.time : a.getClip().duration; this.rising = true;
+    if (this.rising || !this.seated()) return; const n = /^Chair/.test(this.cur) ? 'ChairDown' : this.cur.replace('Down', '') + 'Down', a = this.act[n], t = this.cur === n ? a.time : a.getClip().duration; this.rising = true;
     this.play(n, 0.2); a.time = t; a.setEffectiveTimeScale(-rate);
   }
-  seated() { return /^(Sit|Seiza)/.test(this.cur || ''); }
-  low() { const a = this.act[this.cur]; return this.cur === 'Sit' || this.cur === 'Seiza' || (this.seated() && a.time / a.getClip().duration > 0.55); }        // 腰が床の近くにあるか
+  seated() { return /^(Sit|Seiza|Chair)/.test(this.cur || ''); }
+  low() { const a = this.act[this.cur]; if (/^Chair/.test(this.cur || '')) return false; return this.cur === 'Sit' || this.cur === 'Seiza' || (this.seated() && a.time / a.getClip().duration > 0.55); }        // 腰が床の近くにあるか
   setSpeed(v) { this.speed = v; }
+  // 次の dt 秒で、いまの動きが体を前へ運ぶ距離（m）。anim.py の STEP の記録を曲線でつないで読む
+  stride(dt) {
+    const s = this.info.clips[this.cur]?.step, a = this.act[this.cur]; if (!s) return 0; const n = s.length - 1, D = a.getClip().duration;
+    const at = (t) => { const u = clamp(t / D, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), f = u - i, p1 = s[i], p2 = s[i + 1], p0 = s[Math.max(0, i - 1)], p3 = s[Math.min(n, i + 2)]; return p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0))); };
+    return at(a.time + dt) - at(a.time);
+  }
 
   // ---- 表情
   setFace(id) { this.faceId = id; this.tmpFace = null; this.applyGoal(); }
@@ -177,11 +191,11 @@ export class Character {
   updateLook(dt) {
     let yaw = 0, pitch = 0;
     const H = this.bones.Head;
-    if (this.lookTarget && !['Bow', 'Dance', 'Stretch', 'Cheer'].includes(this.cur)) {
+    if (this.lookTarget && !/^(Bow|Dance|Stretch|Cheer|Turn[LR]|BrakeR?|Leap.*|OneTwo|Kick|Spin.*|Palm|Dodge)$/.test(this.cur || '')) {
       const p = this.root.worldToLocal(this.lookTarget.clone()), h = this.root.worldToLocal(H.getWorldPosition(V()));
       p.sub(h); p.y -= 0.07;
       const y = Math.atan2(p.x, p.z), pt = Math.atan2(p.y, Math.hypot(p.x, p.z));
-      const f = Math.abs(y) > 1.9 ? 0 : this.cur === 'Think' ? .25 : 1;            // あごに手を当てているときは首を大きく回さない
+      const f = Math.abs(y) > 1.9 ? 0 : this.cur === 'Think' ? .25 : this.cur === 'Coin' ? .35 : 1;            // あごに手を当てているときは首を大きく回さない
       yaw = clamp(y, -1.05, 1.05) * f; pitch = clamp(pt, -0.6, 0.6) * f;
     }
     if (this.lookSnap) { this.look.set(yaw, pitch); this.lookSnap = false; }                   // 開いた直後は、はじめからこちらを見ている
@@ -199,25 +213,26 @@ export class Character {
 
   update(dt, grounded = true) {
     const v = this.speed || 0, i = this.info.clips;
-    if (this.next) { const n = this.next; this.next = null; if (n === this.cur) n === 'Jump' ? this.play('Fall', 0.16) : /Down$/.test(n) && !this.rising ? this.play(this.sitting(), 0.4) : this.stop(0.3); }
-    const w = i.Walk.speed, r = i.Run.speed;
-    const run = clamp((v - w * 1.15) / (r * 0.82 - w * 1.15), 0, 1), walk = clamp(v / (w * 0.7), 0, 1) * (1 - run), idle = 1 - Math.min(1, walk + run);
-    const on = this.cur ? 0 : 1; this.act.Idle.setEffectiveWeight(idle * on + 1e-4); this.act.Walk.setEffectiveWeight(walk * on); this.act.Run.setEffectiveWeight(run * on);
+    if (this.next) { const n = this.next; this.next = null; if (n === this.cur && !this.finished?.(n)) AIR[n] ? this.play(AIR[n], 0.16) : /Down$/.test(n) && !this.rising ? this.play(this.chair?.loop || this.sitting(), 0.4) : this.stop(0.3); }
+    const w = i.Walk.speed, r = i.Run.speed, d = i.Dash.speed;
+    const run = clamp((v - w * 1.15) / (r * 0.82 - w * 1.15), 0, 1), dash = clamp((v - r * 1.17) / (d * 0.92 - r * 1.17), 0, 1), walk = clamp(v / (w * 0.7), 0, 1) * (1 - run), idle = 1 - Math.min(1, walk + run);
+    const on = this.cur ? 0 : 1; this.act.Idle.setEffectiveWeight(idle * on + 1e-4); this.act.Walk.setEffectiveWeight(walk * on); this.act.Run.setEffectiveWeight(run * (1 - dash) * on); this.act.Dash.setEffectiveWeight(run * dash * on);
     // 止まっているところから歩き出すときは、曲がる側の足が地面を離れるところから始める（左右の足がそろった姿勢から自然につながる）
     if (this.go?.moving && !this.went && v < 0.3) this.phase = this.go.err > 0 ? 0.62 : 0.12; this.went = !!this.go?.moving;
     // 歩幅をそろえて足のすべりを抑える
-    const cad = 1 / lerp(i.Walk.sec, i.Run.sec, run) * clamp(v / Math.max(lerp(w, r, run), 0.1), 0.6, 1.6) / this.feet.stride;
+    const cad = 1 / lerp(lerp(i.Walk.sec, i.Run.sec, run), i.Dash.sec, dash) * clamp(v / Math.max(lerp(lerp(w, r, run), d, dash), 0.1), 0.6, 1.6) / this.feet.stride;
     this.phase = ((this.phase || 0) + cad * dt) % 1;
     this.pose.restore(); const half = this.half, kick = this.kick; this.half = 0; this.kick = null;
-    const step = (k) => { for (const n of ['Walk', 'Run']) this.act[n].time = ((this.phase + k) % 1 + 1) % 1 * i[n].sec; };
+    const step = (k) => { for (const n of ['Walk', 'Run', 'Dash']) this.act[n].time = ((this.phase + k) % 1 + 1) % 1 * i[n].sec; };
     if (half) { step(-cad * dt); this.mixer.update(0); this.pose.before(); }
     step(0); this.mixer.update(dt); this.pose.after(dt, half, kick);
     this.root.updateMatrixWorld(true);
     this.feet.update(dt, { ground: this.ground, lie: this.low(), kneel: this.low() && /^Seiza/.test(this.cur) });
-    this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); this.soft.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
+    this.fingers.update(dt); this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); this.soft.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
   }
-  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.soft.reset(); this.body.reset(); this.wear?.reset(); }
+  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.soft.reset(); this.body.reset(); this.fingers.reset(); this.wear?.reset(); }
 }
+const AIR = { Jump: 'Fall', Leap: 'LeapFall', LeapR: 'LeapFallR' };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 function stripAlpha(g) {
