@@ -33,10 +33,10 @@ def bending_length(h, bend):
 
 
 if __name__ == "__main__":
-    src = open(os.path.join(R, "web/src/drape.js")).read(); wear = open(os.path.join(R, "web/src/wear.js")).read()
-    f = lambda k: float(re.search(rf"\b{k}: ([\d.e-]+)", src).group(1)); base = f("bend"); row = f("row"); out = {}
-    print(f"標準 bend {base:g} 間隔 {row * 100:.1f}cm → 曲げ長さ {bending_length(row, base):.2f} cm")
-    for m in re.finditer(r"(\w+): \{([^{}]*)\}", wear):
-        if "shape:" not in m[2] : continue
-        b = re.search(r"bend: ([\d.e-]+)", m[2]); b = float(b[1]) if b else base; out[m[1]] = round(bending_length(row, b), 2); print(f"{m[1]:9s} bend {b:g} → {out[m[1]]:.2f} cm")
-    json.dump(out, open(os.path.join(R, "analysis/bending.json"), "w"), indent=1)
+    read = lambda n: open(os.path.join(R, "web/src", n)).read(); num = lambda t, k: float(re.search(rf"\b{k}: ([\d.e-]+)", t).group(1))
+    wear = read("wear.js"); blocks = (("すそ", "drape.js", re.search(r"const CLOTH = \{(.*?)\n\};", wear, re.S)[1]), ("上着の裾", "hem.js", re.search(r"const HEMS = \{(.*?)\n\};", wear, re.S)[1])); out = {}
+    for kind, f, body in blocks:
+        t = read(f); base, row = num(t, "bend"), num(t, "row"); print(f"{kind} 標準 bend {base:g} 間隔 {row * 100:.1f}cm → 曲げ長さ {bending_length(row, base):.2f} cm")
+        for m in re.finditer(r"(\w+): \{([^{}]*)\}", body):
+            b = re.search(r"bend: ([\d.e-]+)", m[2]); b = float(b[1]) if b else base; out[f"{m[1]} {kind}"] = round(bending_length(row, b), 2); print(f"  {m[1]:9s} bend {b:g} → {out[f'{m[1]} {kind}']:.2f} cm")
+    json.dump(out, open(os.path.join(R, "analysis/bending.json"), "w"), indent=1, ensure_ascii=False)

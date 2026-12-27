@@ -88,7 +88,8 @@ export class Action {
   // 姿勢が決まったあと。軌跡を描き、的に当たったかを調べる
   after(dt) {
     const { ch, fx } = this, n = ch.cur, act = ch.act[n]; if (this.state !== 'combo' || !act) { fx.trail(null); return; } const t = act.time, tr = (ACT.trail[n] || []).find((x) => t >= x[0] && t <= x[1]);
-    fx.trail(tr ? this.limb(tr[2]) : null); for (const [i, h] of (ACT.hit[n] || []).entries()) if (!this.done[i] && t >= h[0] && t <= h[1]) for (const T of this.world().targets || []) { const [p] = this.limb(h[2]); if (T.test(p, .13)) { this.done[i] = true; T.knock(V(T.x - this.P.pos.x, 0, T.z - this.P.pos.z).normalize(), h[3]); this.freeze = ACT.stop * Math.min(1.3, .7 + h[3] * .35); this.shake = .010 * h[3]; fx.burst(p, h[3]); this.onhit?.(n, h[3]); break; } }
+    fx.trail(tr ? this.limb(tr[2]) : null); for (const [i, h] of (ACT.hit[n] || []).entries()) if (!this.done[i] && t >= h[0] && t <= h[1]) for (const T of this.world().targets || []) { const [a, b] = this.limb(h[2]), p = [0, .4, .8].map((k) => a.clone().lerp(b, k)).find((q) => T.test(q, .13)); if (p) {          // 先端の 1 点だけだと、的が近いとき、先端が的の向こうを通って空振りになる
+      this.done[i] = true; T.knock(V(T.x - this.P.pos.x, 0, T.z - this.P.pos.z).normalize(), h[3]); this.freeze = ACT.stop * Math.min(1.3, .7 + h[3] * .35); this.shake = .010 * h[3]; fx.burst(p, h[3]); this.onhit?.(n, h[3]); break; } }
     void dt;
   }
   limb(k) { const B = this.ch.bones, f = k[0] === 'F', s = k.at(-1), a = V(), b = V(); if (f) { B['Toe_' + s].getWorldPosition(a); B['LowerLeg_' + s].getWorldPosition(b).lerp(a, .55); } else { B['Middle2_' + s].getWorldPosition(a); B['LowerArm_' + s].getWorldPosition(b).lerp(a, .5); } return [a, b]; }

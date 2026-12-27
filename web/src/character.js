@@ -14,6 +14,9 @@ import { Arms } from './trunk.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
 
+// すそのある服の全力疾走で、ひざを高く上げる動きを混ぜる割合。残りは「走る」の動き。裾がももの上へずり上がらないように
+const SKIRT_DASH = .35;
+
 // 表情の組み合わせ。名前はモデルのシェイプキー
 export const FACES = [
   { id: 'normal', label: 'ふつう', icon: '🙂', k: {} },
@@ -213,11 +216,14 @@ export class Character {
     this.gaze.update(dt);                                    // 首が向ききれない残りは目で追う
   }
 
+  // すそのある服を着ているか
+  get skirt() { const w = this.wear; return !!(w?.now && (w.now.h.kneel || w.id === 'pareo')); }
+
   update(dt, grounded = true) {
     const v = this.speed || 0, i = this.info.clips;
-    if (this.next) { const n = this.next; this.next = null; if (n === this.cur && !this.finished?.(n)) AIR[n] ? this.play(AIR[n], 0.16) : /Down$/.test(n) && !this.rising ? this.play(this.chair?.loop || this.sitting(), 0.4) : this.stop(0.3); }
+    if (this.next) { const n = this.next; this.next = null; if (n === this.cur && !this.finished?.(n)) AIR[n] ? this.play(AIR[n], AIR[n] === 'Fall' ? .28 : .16) : /Down$/.test(n) && !this.rising ? this.play(this.chair?.loop || this.sitting(), 0.4) : this.stop(0.3); }
     const w = i.Walk.speed, r = i.Run.speed, d = i.Dash.speed;
-    const run = clamp((v - w * 1.15) / (r * 0.82 - w * 1.15), 0, 1), dash = clamp((v - r * 1.17) / (d * 0.92 - r * 1.17), 0, 1), walk = clamp(v / (w * 0.7), 0, 1) * (1 - run), idle = 1 - Math.min(1, walk + run);
+    const run = clamp((v - w * 1.15) / (r * 0.82 - w * 1.15), 0, 1), dash = clamp((v - r * 1.17) / (d * 0.92 - r * 1.17), 0, 1) * (this.skirt ? SKIRT_DASH : 1), walk = clamp(v / (w * 0.7), 0, 1) * (1 - run), idle = 1 - Math.min(1, walk + run);
     const on = this.cur ? 0 : 1; this.act.Idle.setEffectiveWeight(idle * on + 1e-4); this.act.Walk.setEffectiveWeight(walk * on); this.act.Run.setEffectiveWeight(run * (1 - dash) * on); this.act.Dash.setEffectiveWeight(run * dash * on);
     // 止まっているところから歩き出すときは、曲がる側の足が地面を離れるところから始める（左右の足がそろった姿勢から自然につながる）
     if (this.go?.moving && !this.went && v < 0.3) this.phase = this.go.err > 0 ? 0.62 : 0.12; this.went = !!this.go?.moving;
@@ -234,6 +240,7 @@ export class Character {
   }
   reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.locks.reset(); this.soft.reset(); this.body.reset(); this.fingers.reset(); this.arms.reset(); this.wear?.reset(); }
 }
+// 跳ぶ動きが終わったあとに続ける、落ちる動き。その場の跳躍は腕を高く上げているので、ゆっくり切り替える（速いと、頂点で腕を振り下ろして見える）
 const AIR = { Jump: 'Fall', JumpDeep: 'Fall', Leap: 'LeapFall', LeapR: 'LeapFallR' };
 const lerp = (a, b, t) => a + (b - a) * t;
 

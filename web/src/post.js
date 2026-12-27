@@ -13,13 +13,22 @@ void main() {
   gl_FragColor = vec4(c / s, 1.0);
 }`;
 const FINAL = /* glsl */`
-varying vec2 vUv; uniform sampler2D tex, soft; uniform float uShojo, uNight, uTime; uniform vec2 res;
+varying vec2 vUv; uniform sampler2D tex, soft; uniform float uShojo, uNight, uTime, uEven; uniform vec2 res;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 vec3 toS(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 0.0), vec3(0.41666)) - 0.055, step(0.0031308, c)); }
+// 細い線の段をならす（FXAA）。粗い画面では、幅 1 画素の輪郭線が階段に見えるため。まわりの明るさから線の向きを求め、線に沿って平均する
+float lum(vec3 c) { return sqrt(min(dot(c, vec3(0.299, 0.587, 0.114)), 1.0)); }
+vec3 even(vec3 m) {
+  vec2 e = 1.0 / res; float a = lum(texture2D(tex, vUv + vec2(-e.x, e.y)).rgb), b = lum(texture2D(tex, vUv + e).rgb), c = lum(texture2D(tex, vUv - e).rgb), d = lum(texture2D(tex, vUv + vec2(e.x, -e.y)).rgb), o = lum(m);
+  float lo = min(o, min(min(a, b), min(c, d))), hi = max(o, max(max(a, b), max(c, d))); if (hi - lo < 0.06) return m;
+  vec2 v = vec2(c + d - a - b, a + c - b - d); v = clamp(v / (min(abs(v.x), abs(v.y)) + max((a + b + c + d) * 0.03, 0.008)), -6.0, 6.0) * e;
+  vec3 p = 0.5 * (texture2D(tex, vUv - v / 6.0).rgb + texture2D(tex, vUv + v / 6.0).rgb), q = p * 0.5 + 0.25 * (texture2D(tex, vUv - v * 0.5).rgb + texture2D(tex, vUv + v * 0.5).rgb);
+  float l = lum(q); return l < lo || l > hi ? p : q;
+}
 void main() {
-  vec3 c = texture2D(tex, vUv).rgb, b = texture2D(soft, vUv).rgb;
+  vec3 c = texture2D(tex, vUv).rgb, b = texture2D(soft, vUv).rgb; if (uEven > 0.0) c = mix(c, even(c), uEven);
   c = toS(clamp(c, 0.0, 1.0)); b = toS(clamp(b, 0.0, 1.0));
   // ディフュージョン: ぼかした明部をスクリーン合成
   vec3 g = 1.0 - (1.0 - c) * (1.0 - b * b * mix(0.30, 0.42, uNight));
@@ -47,10 +56,12 @@ export class Post {
     this.a = new THREE.WebGLRenderTarget(4, 4, o); this.b = new THREE.WebGLRenderTarget(4, 4, o);
     const mk = (f, u) => new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
     this.blur = mk(BLUR, { tex: { value: null }, dir: { value: new THREE.Vector2() }, pick: { value: 1 } });
-    this.final = mk(FINAL, { tex: { value: this.main.texture }, soft: { value: this.b.texture }, uShojo: { value: 1 }, uNight: { value: 0 }, uTime: { value: 0 }, res: { value: new THREE.Vector2() } });
+    this.final = mk(FINAL, { tex: { value: this.main.texture }, soft: { value: this.b.texture }, uShojo: { value: 1 }, uNight: { value: 0 }, uTime: { value: 0 }, uEven: { value: 0 }, res: { value: new THREE.Vector2() } });
     this.enabled = true;
   }
-  resize(w, h) {
+  // d: 画面の 1 点あたりの描画の細かさ。粗いほど、線の段を強くならす
+  resize(w, h, d = 2) {
+    this.final.uniforms.uEven.value = Math.min(1, Math.max(0, (2 - d) / .5));
     this.main.setSize(w, h); const k = Math.max(w, h) > 1400 ? 5 : 4;
     this.a.setSize(Math.max(4, w / k | 0), Math.max(4, h / k | 0)); this.b.setSize(this.a.width, this.a.height); this.final.uniforms.res.value.set(w, h);
   }

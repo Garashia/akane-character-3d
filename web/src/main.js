@@ -148,7 +148,7 @@ function applyTier() {
 }
 function resize() {
   const w = innerWidth, h = innerHeight, q = TIERS[S.tier], d = Math.min(Math.max(devicePixelRatio || 1, q.min || 1), q.dpr) * scaleDpr;
-  renderer.setPixelRatio(d); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 52 : 40; cam.updateProjectionMatrix(); post.resize(Math.floor(w * d), Math.floor(h * d)); toonLight.uDpr.value = d; toonLight.uPix.value = 2 * Math.tan(cam.fov * Math.PI / 360) / (h * d);
+  renderer.setPixelRatio(d); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 52 : 40; cam.updateProjectionMatrix(); post.resize(Math.floor(w * d), Math.floor(h * d), d); toonLight.uDpr.value = d; toonLight.uPix.value = 2 * Math.tan(cam.fov * Math.PI / 360) / (h * d);
 }
 addEventListener('resize', resize);
 
@@ -395,7 +395,7 @@ $('#ver').textContent = `版 ${__VERSION__}（${__MARK__}）`;
     seats.onsit = () => { marks(); const L = REST[W.id]; setTimeout(() => { if (seats.state === 'sit') say(L[restI++ % L.length], 3.4); }, 1900); }; buildUI();
     const fit = qs.get('wear') || store.get('wear', 'casual'); if (fit !== 'casual') await dress(fit, qs.get('tint') ?? undefined, true);
     await go(qs.get('map') || store.get('map', 'field'), true); marks(); renderer.compile(scene, cam);
-    window.__akane = { TRICKS, Recorder, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: (hold = false) => { jumpQ = true; jumpHold = hold; }, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
+    window.__akane = { TRICKS, Recorder, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: (hold = false) => { jumpQ = true; jumpHold = hold; }, setFace, dress, frame, scene, cam, renderer, post, get W() { return W; } };
     $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready'); if (!touch && !qs.has('manual')) setTimeout(warm, 12000);
     if (qs.has('manual')) return;                                      // 検査用: 自動で進めず frame() を外から呼ぶ
     requestAnimationFrame((t) => { last = t; loop(t); });

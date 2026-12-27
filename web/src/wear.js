@@ -30,7 +30,7 @@ function geometry(d, at) {
 
 // 布の性質。書かなかった値は drape.js の DRAPE のまま
 const CLOTH = {
-  sundress: { shape: 12, cone: .70, pleat: 1.09 }, knit: { shape: 26, bend: 2e-4, pleat: 1.55 }, coat: { shape: 34, bend: 6e-5, air: 3 }, cafe: { shape: 16 }, yukata: { shape: 20, bend: 3e-4, air: 3, sit: 1.2, pinch: .4 }, dress: { shape: 7, air: 5, pleat: 1.085 }, pareo: { shape: 8 },
+  sundress: { shape: 12, cone: .70, pleat: 1.09 }, knit: { shape: 26, bend: 1.2e-3, pleat: 1.55 }, coat: { shape: 34, bend: 3e-4, air: 3 }, cafe: { shape: 16 }, yukata: { shape: 20, bend: 1.2e-3, air: 3, sit: 1.2, pinch: .4 }, dress: { shape: 7, air: 5, pleat: 1.085 }, pareo: { shape: 8 },
 };
 // 上着の裾の性質。書かなかった値は hem.js の HEM のまま。of: 布にするメッシュ
 const HEMS = {
