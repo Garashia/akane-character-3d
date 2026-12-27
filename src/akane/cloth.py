@@ -293,3 +293,27 @@ class Dress:
 def ground(clips, lift):
     """動きごとの、体の原点から見た地面の高さ mm。履き物の厚みの分だけ下にあるが、座る動きでは腰が地面に着くので 0"""
     return [0.0 if c in ("Sit", "Seiza") else -lift for c in clips]
+
+
+def embed():
+    """.blend に入れる「布の計算.py」の中身。上の計算をそのまま写し、体の形から求めた数値だけを書き込む"""
+    import inspect, json
+    from . import core
+    for b in LEGZ:
+        _sec(b, np.array([sum(LEGZ[b]) / 2]))
+    js = lambda a: json.dumps(np.round(np.asarray(a, float), 2).tolist(), separators=(",", ":")); src = lambda *f: "\n\n\n".join(inspect.getsource(x).rstrip() for x in f)
+    head = f"""# スカートとたもとの布の計算（.blend の中に入っているスクリプト。src/akane/cloth.py から自動で作る）
+#
+# 使い方: 3D ビューで N キー → 「あかね」タブ → 「いまの動きで布を計算」。長さは mm、時間は秒。
+import numpy as np
+
+CH, SEG = {CH}, {SEG}
+ANG = np.arange(CH) * 2 * np.pi / CH
+NODES = np.array({js(NODES)})
+LEGZ = {LEGZ!r}
+_LEG = {{{", ".join(f"{k!r}: np.array({js(v)})" for k, v in _LEG.items())}}}
+MIDS = {MIDS!r}
+SLEEVES = {[(n, np.round(h, 2).tolist(), np.round(t, 2).tolist(), p) for n, h, t, p in extra()]!r}
+"""
+    mid = "\n\nDIR = np.stack([np.sin(ANG), -np.cos(ANG)], 1)\nMID = unit(DIR + np.roll(DIR, -1, 0)); FRONT = np.cos(ANG) > .05\n\n\n"
+    return head + "\n\n" + src(core.smoothstep, core.lerp, core.unit) + mid + src(_sec, push, Sim, turn, Sleeve) + "\n\n\n" + open(core.path("src", "akane", "sway.py"), encoding="utf8").read()

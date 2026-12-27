@@ -132,6 +132,16 @@ def outfit(arm, coll, r, i):
         o = B.to_object(m, mat, c, outline=q["lw"] * MM if q["lw"] else None, line=B.line_material("AK_Line_" + n, q["line"]) if q["lw"] else None); o["part"] = q["name"]; visible(o, arm, [i]); skin_to(o, m, arm)
 
 
+def plain(x):
+    """JSON に書ける形にする"""
+    return {k: np.round(v, 3).tolist() if isinstance(v, (np.ndarray, list, tuple)) else float(v) for k, v in x.items() if k != "floor"} if x else None
+
+
+def texts():
+    """.blend の中に入れるスクリプト"""
+    f = lambda n: open(path("src", "akane", n), encoding="utf8").read(); return {"着せ替え.py": f("panel.py"), "記録の読みこみ.py": f("take.py"), "布の計算.py": cloth.embed()}
+
+
 def build(arm, root):
     """開いている .blend へ、素体と全部の服を足す"""
     D = [R.load(n) for n in R.NAMES]; add_bones(arm); top = B.collection("Wardrobe", root)
@@ -151,6 +161,7 @@ def build(arm, root):
         if os.path.exists(path(".cache", f"cloth_{r['id']}.pkl")):
             cloth_actions(arm, r)
     armature.rest(arm)
-    arm["wardrobe"] = json.dumps([dict(id="casual", label="Tシャツとジーンズ", tints={}, kneel=False)] + [dict(id=r["id"], label=r["label"], tints=r["tints"], kneel=r["kneel"], base={q["name"]: q["mat"].get("color", "#ffffff") for q in r["parts"]}) for r in D], ensure_ascii=False)
+    arm["wardrobe"] = json.dumps([dict(id="casual", label="Tシャツとジーンズ", tints={}, kneel=False)] + [dict(id=r["id"], label=r["label"], tints=r["tints"], kneel=r["kneel"], skirt=plain(r["skirt"]), sleeves=any("Sleeve_L" in q["mesh"].W for q in r["parts"]), base={q["name"]: q["mat"].get("color", "#ffffff") for q in r["parts"]}) for r in D], ensure_ascii=False)
     arm["clips"] = json.dumps({n: dict(n=len(anim.frames_of(n)) - 1, loop=bool(l)) for n, (_, s, l, _) in anim.CLIPS.items()}, ensure_ascii=False)
-    t = bpy.data.texts.new("着せ替え.py"); t.write(open(path("src", "akane", "panel.py"), encoding="utf8").read()); t.use_module = True
+    for n, src in texts().items():
+        t = bpy.data.texts.new(n); t.write(src); t.use_module = n == "着せ替え.py"

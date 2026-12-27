@@ -8,6 +8,7 @@ import { Action, ACT, MOVES } from './action.js';
 import { Effects } from './fx.js';
 import { Seats } from './seats.js';
 import { perch } from './perch.js';
+import { Recorder } from './record.js';
 import { TRICKS } from './fingers.js';
 
 const $ = (s) => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
@@ -249,7 +250,7 @@ function buildUI() {
   document.querySelectorAll('.sheet .x').forEach((b) => { b.onclick = () => sheet(null); });
   $('#jump').onpointerdown = (e) => { e.preventDefault(); jumpQ = jumpHold = true; }; addEventListener('pointerup', () => { jumpHold = false; }); addEventListener('pointercancel', () => { jumpHold = false; }); $('#run').onclick = () => { runLock = !runLock; $('#run').setAttribute('aria-pressed', runLock); };
   $('#hit').onpointerdown = (e) => { e.preventDefault(); hitQ = true; }; $('#dodge').onpointerdown = (e) => { e.preventDefault(); dodgeQ = true; }; $('#sit').onclick = () => { if (seats.state === 'sit') ch.rise(1.45); else sitHere(); };
-  $('#photo').onclick = photo; $('#talk').onclick = () => { met = true; chat(); };
+  $('#photo').onclick = photo; $('#rec').onclick = $('#recdot').onclick = record; $('#talk').onclick = () => { met = true; chat(); };
   const slider = (sel, k, fn) => { const i = $(sel); i.value = S[k]; i.oninput = () => { S[k] = +i.value; store.set(k, S[k]); fn?.(); }; fn?.(); };
   slider('#shojo', 'shojo'); slider('#line', 'line');
   $('#sparkle').checked = S.sparkle; $('#sparkle').onchange = (e) => { S.sparkle = e.target.checked; store.set('sparkle', S.sparkle); };
@@ -268,6 +269,13 @@ function buildUI() {
 function photo() {
   frame(0, true); renderer.domElement.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `akane_${W.id}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
   $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
+}
+
+// 動きの記録。もう一度押すか、20 秒たつか、着がえると終わり、Blender へ持っていけるファイルになる
+let rec = null;
+async function record() {
+  if (!rec?.on) { rec = new Recorder(ch); rec.start(W.id); $('#recdot').classList.add('on'); sheet(null); return; }
+  const id = rec.id; rec.on = false; $('#recdot').classList.remove('on'); const b = await rec.stop(); if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `akane_${id}.akt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Blender の「あかね」タブで読みこめます');
 }
 
 // ---------------------------------------------------------------- 更新
@@ -333,7 +341,7 @@ function frame(dt, shot) {
   toonLight.uLight.value.copy(Lv).multiplyScalar(W.night > .9 ? .9 : .72).addScaledVector(tmp.copy(W.sunDir).normalize(), W.night > .9 ? .1 : .28).normalize();
   toonLight.uShojo.value = S.shojo; toonLight.uLine.value = S.line;
   ch.lookTarget = S.look && !(P.air || ch.speed > 2.4 || act.state === 'guard') ? cam.position : null; ch.gaze.target = cam.position; ch.gaze.on = S.look; ch.gaze.dark = W.night ? 1 : 0;
-  if (dt > 0) { ch.update(dt); act.after(dt); } stamp(); fx.update(dt, renderer.domElement.height); sitButton();
+  if (dt > 0) { ch.update(dt); act.after(dt); if (rec?.on && !rec.sample(dt)) record(); } stamp(); fx.update(dt, renderer.domElement.height); sitButton();
   W.uT.value = T; W.uP.value.copy(P.pos); W.uPx.value = renderer.domElement.height / 900; for (const f of W.tick) f(T);
   sun.target.position.copy(P.pos); sun.position.copy(P.pos).addScaledVector(tmp.copy(W.sunDir).normalize(), 28);
   const gy = W.height(P.pos.x, P.pos.z); blob.position.set(P.pos.x, gy, P.pos.z).addScaledVector(ch.feet.n, .02); blob.quaternion.setFromUnitVectors(tmp.set(0, 1, 0), ch.feet.n); blob.material.uniforms.k.value = (sun.castShadow ? .75 : 1.25) * (1 - sstep(P.pos.y - gy, 0, .9) * .6);
@@ -374,7 +382,7 @@ $('#ver').textContent = `版 ${__VERSION__}（${__MARK__}）`;
     seats.onsit = () => { marks(); const L = REST[W.id]; setTimeout(() => { if (seats.state === 'sit') say(L[restI++ % L.length], 3.4); }, 1900); }; buildUI();
     const fit = qs.get('wear') || store.get('wear', 'casual'); if (fit !== 'casual') await dress(fit, qs.get('tint') ?? undefined, true);
     await go(qs.get('map') || store.get('map', 'field'), true); marks(); renderer.compile(scene, cam);
-    window.__akane = { TRICKS, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: (hold = false) => { jumpQ = true; jumpHold = hold; }, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
+    window.__akane = { TRICKS, Recorder, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: (hold = false) => { jumpQ = true; jumpHold = hold; }, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
     $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready');
     if (qs.has('manual')) return;                                      // 検査用: 自動で進めず frame() を外から呼ぶ
     requestAnimationFrame((t) => { last = t; loop(t); });
