@@ -80,6 +80,7 @@ python tools/ease.py                 # 服のゆとりを測る
 python tools/take_check.py           # ブラウザの記録が、Blender で同じ形になるかの検査
 
 python tools/export_gallery.py       # 記録ページの画像（renders/ から）
+python tools/gallery_refs.py         # 記録ページの、元の絵と 3D の見比べ（refs/ の原画が必要）
 python tools/gallery_figures.py      # 記録ページの図（頭の点、網目、毛束、絵、顔の試作、歩きの角度）
 python tools/export_lab.py           # 調整ラボのデータ
 cd web && npm ci && node build.mjs   # docs/ へ公開用ファイルを書き出す
@@ -95,7 +96,7 @@ node test/take.mjs                   # ブラウザの動きを記録する（to
 node test/hair.mjs                   # 揺れた髪が顔に埋まらないかの検査
 node test/cheek.mjs                  # 頬に影がまだらに乗らないかの検査
 node test/thumbs.mjs                 # 着せ替えの一覧に出す絵（撮ったあとにもう一度 build.mjs）
-node test/shots.mjs                  # 記録ページの図（塗りの段階、目、骨、布の網目、手、坂、座る場所、画面）
+node test/shots.mjs                  # 記録ページの図（9 方向の顔、塗りの段階、目、骨、布の網目、手、坂、座る場所、画面）
 ```
 
 生成は次の順に進みます。前の工程が決まるまで、次の工程には進みません。
@@ -128,6 +129,8 @@ node test/shots.mjs                  # 記録ページの図（塗りの段階�
 
 ## 設定画について
 
-設定画と、設定画を重ねた比較画像は、公開リポジトリに含めていません。比較の点数だけを `facelab/` と `analysis/` に残しています。比較をやり直すには、手元の原画を `refs/` に置いてください。
+顔を作るときに最初に使った絵（9 方向の顔と横顔）は、[記録のページ](https://garashia.github.io/akane-character-3d/gallery/#source)で 3D と見比べられます。画像は `web/gallery/img/ref_*.webp` です。
+
+ほかの設定画の原本と、途中の重ね合わせ画像は、このリポジトリに含めていません。比較の点数は `facelab/` と `analysis/` に残しています。比較をやり直すには、手元の原画を `refs/` に置いてください。
 
 以前のモデルは `archive/v1/` に残しています。

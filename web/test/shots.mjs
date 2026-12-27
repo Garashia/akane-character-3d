@@ -1,6 +1,6 @@
 // 制作の記録のページ (web/gallery) に載せる図を、デモの画面から撮る。先に node build.mjs で docs を作っておく。
 //   node test/shots.mjs                      全部
-//   node test/shots.mjs shade eye            一部だけ（shade / eye / bones / cloth / hands / slope / seats / maps / ui）
+//   node test/shots.mjs shade eye            一部だけ（sheet / shade / eye / bones / cloth / hands / slope / seats / maps / ui）
 // 出力は gallery/img/fig_*.webp
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -31,6 +31,15 @@ async function open(query, w = 380, h = 380, opt = {}) {
 const save = (n, url) => { const d = Buffer.from(url.split(',')[1], 'base64'); fs.writeFileSync(path.join(OUT, n + '.webp'), d); console.log(n, Math.round(d.length / 1024), 'KB'); };
 
 const JOB = {
+  // 最初にもらった 9 方向の顔の絵と、同じ向き・同じ大きさで並べる（目線は正面）
+  async sheet() {
+    const p = await open('q=high&map=studio&look=0', 418, 418); save('ref_heads_3d', await p.evaluate(async () => {
+      const A = __akane; A.S.look = false; A.run(40); A.plain(); A.ch.skins[0].skeleton.pose(); A.scene.updateMatrixWorld(true);
+      const c = document.createElement('canvas'), at = A.bone('Hips'); at.x = A.ch.root.position.x; at.z = A.ch.root.position.z; at.y = A.ch.root.position.y + 1.534; c.width = c.height = 1254; const g = c.getContext('2d');
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const q = at.clone(); q.y += [.012, .013, .006][j]; A.aim(q, [-.58, 0, .58][i], [.42, 0, -.42][j], .322, 9); const im = new Image(); im.src = A.shot(null, false, 418, .96); await im.decode(); g.drawImage(im, i * 418, j * 418); }
+      return c.toDataURL('image/webp', .88);
+    })); await p.close();
+  },
   // 色が付いていく順番
   async shade() {
     const p = await open('q=high&map=studio', 380, 470); await p.evaluate(() => { const A = __akane; A.run(40); A.at = A.bone('Head'); A.at.y += .035; A.aim(A.at, .42, .02, .46); A.mats = new Set(); A.ch.model.traverse((o) => { if (o.isSkinnedMesh && o.material.uniforms?.uShade) A.mats.add(o.material); }); A.was = new Map([...A.mats].map((m) => [m, { thr: m.uniforms.uThr.value, rim: m.uniforms.uRim.value, spec: m.uniforms.uSpec.value, lift: m.uniforms.uLiftK.value, hl: m.uniforms.uHl.value.clone(), soft: m.uniforms.uSoft.value }])); });

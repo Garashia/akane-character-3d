@@ -30,10 +30,11 @@ details.more{margin-top:22px;border:1px solid var(--line);border-radius:8px;back
 .tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.6;white-space:nowrap;box-shadow:0 2px 8px #46303a22}.tip i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
 .toc{font-size:14px;line-height:1.6}.toc>summary{cursor:pointer;font-weight:600}.toc ol{padding:0;list-style:none;margin:10px 0 0}.toc li{margin:0}.toc li a{display:block;padding:4px 0 4px 12px;color:var(--sub);text-decoration:none;border-left:2px solid var(--line)}.toc li a:hover{color:var(--ink)}.toc a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--rose)}
 button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);background:var(--card);border:1px solid var(--rose);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer}:focus-visible{outline:3px solid #c03f5c66;outline-offset:2px}
+.lay{position:relative;--x:50%;overflow:hidden;border-radius:6px;background:var(--card)}.lay img{border-radius:0;user-select:none}.lay img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}.lay::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--x) - 1px);width:2px;background:#fff;box-shadow:0 0 0 1px #46303a55;pointer-events:none}.lay::before{content:"";position:absolute;z-index:1;bottom:14px;left:calc(var(--x) - 15px);width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--rose);pointer-events:none}.lay:has(:focus-visible){outline:3px solid #c03f5c66;outline-offset:2px}.lay input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.tags{display:flex;justify-content:space-between;font-size:14px;font-weight:600;line-height:1.7;margin-top:6px}.ab figcaption{margin-top:2px}
 @media(min-width:1100px){.cols{display:grid;grid-template-columns:176px minmax(0,1fr);gap:48px}.toc{position:sticky;top:28px;align-self:start;max-height:calc(100vh - 56px);overflow-y:auto;margin-top:64px}.toc>summary{list-style:none;pointer-events:none}.toc>summary::-webkit-details-marker{display:none}:root{scroll-padding-top:0}}
 @media(max-width:1099px){.toc{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -20px;padding:0 20px}.toc>summary{padding:12px 0}.toc[open]{padding-bottom:14px}.toc ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 14px;max-height:60vh;overflow-y:auto}.toc li a{padding:8px 0 8px 12px}}
 @media(max-width:900px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.head{grid-template-columns:1fr;gap:24px}.head figure{order:-1;margin:0}.head img{aspect-ratio:1;object-fit:cover;object-position:50% 20%}.g3,.g4,.g5,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.chart .g2,.two{grid-template-columns:1fr}.two ul+ul{margin-top:6px}.ui{grid-template-columns:1fr}.ui figure+figure{max-width:260px}section{padding-top:52px}.s:not(.keep) thead{display:none}.s:not(.keep) tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.s:not(.keep) td,.s:not(.keep) th{display:block;border:0;padding:1px 0}.s:not(.keep) td[data-h]::before{content:attr(data-h) ": ";color:var(--sub);font-size:14px}.g3>:first-child,.g5>:first-child{grid-column:1/-1}.pair{grid-template-columns:1fr}}
+@media(max-width:640px){.head{grid-template-columns:1fr;gap:24px}.head figure{order:-1;margin:0}.head img{aspect-ratio:1;object-fit:cover;object-position:50% 20%}.g3,.g4,.g5,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.chart .g2,.two{grid-template-columns:1fr}.two ul+ul{margin-top:6px}.ui{grid-template-columns:1fr}.ui figure+figure{max-width:260px}section{padding-top:52px}.s:not(.keep) thead{display:none}.s:not(.keep) tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.s:not(.keep) td,.s:not(.keep) th{display:block;border:0;padding:1px 0}.s:not(.keep) td[data-h]::before{content:attr(data-h) ": ";color:var(--sub);font-size:14px}.g3>:first-child,.g5>:first-child{grid-column:1/-1}.abs{grid-template-columns:1fr}.pair{grid-template-columns:1fr}}
 @media print{.toc,button{display:none}}
 </style></head><body><div class="page">
 <header><div class="head"><div><h1>あかねができるまで</h1><p>キャラクター設定画から、Blender で編集でき、スマホでも動かせる 3D のあかねを作った記録です。形も、色も、動きも、服も、すべて Python と JavaScript で書いています。</p>
@@ -45,6 +46,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <details class="toc"><summary>目次</summary><nav aria-label="目次"><ol>
 <li><a href="#all">全体の流れ</a></li>
 <li><a href="#measure">設定画から測る</a></li>
+<li><a href="#source">元の絵と見比べる</a></li>
 <li><a href="#head">髪のない頭</a></li>
 <li><a href="#eye">目</a></li>
 <li><a href="#mouth">口と表情</a></li>
@@ -92,9 +94,32 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 
 <section id="measure"><h2>設定画から測る</h2>
 <p>全身を 8 方向から描いた設定画で、体の輪郭を画素の行ごとに読み取りました。身長を 168cm と決めると、1 画素は 2.88mm です。髪のない頭部図は 25 方向、表情シートは口の形を 1 画素 0.118mm で読んでいます。</p>
-<p>できたモデルを同じ向きから撮り、設定画の輪郭と重ねて、重なった割合を毎回計算します。前より悪くなると、検査が「退行」と知らせます。設定画そのものと、重ねた画像は公開していません。ここに載せるのは点数だけです。</p>
+<p>できたモデルを同じ向きから撮り、設定画の輪郭と重ねて、重なった割合を毎回計算します。前より悪くなると、検査が「退行」と知らせます。下の表は、服を着た全身の点数です。顔の元の絵は、<a href="#source">次の章</a>で 3D と見比べられます。</p>
 <div class="tw"><table class="n"><thead><tr><th>向き</th><th>正面</th><th>45°</th><th>横 90°</th><th>135°</th><th>後ろ</th><th>225°</th><th>横 270°</th><th>315°</th><th>平均</th></tr></thead><tbody><tr><th>重なり</th><td>92.6%</td><td>80.5%</td><td>95.5%</td><td>89.6%</td><td>89.8%</td><td>88.5%</td><td>94.5%</td><td>74.5%</td><td>88.2%</td></tr></tbody></table></div>
 <p>45° と 315° だけ低いので、形が悪いのかと疑いました。向きを少しずつ変えながら重ねると、設定画のその 2 枚は約 33° と約 25° で描かれていました。その向きで重ねると 86% と 88% になります。形のずれではなかったので、モデルは変えていません（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/oblique.py">tools/oblique.py</a>）。</p>
+</section>
+
+<section id="source"><h2>元の絵と見比べる</h2>
+<p>最初にあったのは、上・正面・下の高さから 3 方向ずつ描いた、9 方向の顔の絵です。顔はこの絵と横顔の絵から作り始めました。</p>
+<div class="g g2">
+<figure><a href="img/ref_heads.webp"><img src="img/ref_heads.webp" alt="赤いショートボブの女性の顔を 9 方向から描いた絵" width="1254" height="1254" loading="lazy"></a><figcaption>最初の絵</figcaption></figure>
+<figure><a href="img/ref_heads_3d.webp"><img src="img/ref_heads_3d.webp" alt="同じ 9 方向から見た 3D のあかね。白い T シャツを着ている" width="1254" height="1254" loading="lazy"></a><figcaption>今の 3D を、だいたい同じ向きから撮ったもの</figcaption></figure>
+</div>
+<p>正面、斜め、横は、大きさと位置をそろえて重ねました。線を左右に動かすと、左に元の絵、右に 3D が出ます。3D は形を見るため、耳飾りと首から下を外しています。</p>
+<div class="g g3 abs">
+<figure class="ab"><div class="lay"><img src="img/ref_front.webp" alt="元の絵。正面の顔" width="1000" height="1000" loading="lazy"><img src="img/now_front.webp" alt="今の 3D。同じ正面の顔" width="1000" height="1000" loading="lazy"><input type="range" min="0" max="100" value="50" aria-label="正面: 元の絵を見せる幅"></div><div class="tags"><span>元の絵</span><span>3D</span></div><figcaption>正面。顎先と顔の中心で合わせた</figcaption></figure>
+<figure class="ab"><div class="lay"><img src="img/ref_q45.webp" alt="元の絵。斜めの顔" width="1000" height="1000" loading="lazy"><img src="img/now_q45.webp" alt="今の 3D。同じ斜めの顔" width="1000" height="1000" loading="lazy"><input type="range" min="0" max="100" value="50" aria-label="斜め: 元の絵を見せる幅"></div><div class="tags"><span>元の絵</span><span>3D</span></div><figcaption>斜め 33°。顎先で合わせた</figcaption></figure>
+<figure class="ab"><div class="lay"><img src="img/ref_side.webp" alt="元の絵。横の顔" width="1000" height="1000" loading="lazy"><img src="img/now_side.webp" alt="今の 3D。同じ横の顔" width="1000" height="1000" loading="lazy"><input type="range" min="0" max="100" value="50" aria-label="横: 元の絵を見せる幅"></div><div class="tags"><span>元の絵</span><span>3D</span></div><figcaption>横。顎先で合わせた</figcaption></figure>
+</div>
+<p>絵を顔に貼ってはいません。正面の絵から、まぶた、眉、虹彩、口、顎の位置と大きさを 30 個の数字で読み取り、それに合う形を作りました。鼻や唇の出っ張りは横の絵に合わせています。色も、頬や唇など 16 か所をスポイトで拾って合わせています（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/facelab/reference.json">tools/facelab/reference.json</a>）。</p>
+<div class="tw"><table class="n"><thead><tr><th>正面のずれ</th><th>上まぶた</th><th>下まぶた</th><th>眉</th><th>口</th><th>顎の輪郭</th></tr></thead><tbody><tr><th>二乗平均</th><td>0.30mm</td><td>0.40mm</td><td>0.31mm</td><td>0.42mm</td><td>0.79mm</td></tr></tbody></table></div>
+<p>見比べると、違うところもわかります。</p>
+<ul>
+<li>黒目は、絵より左右に 2.5mm ずつ外側にあります。絵の位置のままだと、3D では寄り目に見えたためです。</li>
+<li>鼻の穴は、正面では見えないようにしました。絵では小さな点で描かれています。</li>
+<li>前髪は、絵のほうが束の太さにむらがあり、流れも自然です。3D は細い束が規則正しく並び、目の間で格子のように見えます。</li>
+<li>斜めでは、後ろ頭と毛先の輪郭が絵とそろっていません。</li>
+</ul>
 </section>
 
 <section id="head"><h2>髪のない頭</h2>
@@ -503,7 +528,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 </section>
 </main></div></div>
 <script type="module">
-// 目次、「全部ひらく」、歩きと走りのグラフ
+// 目次、「全部ひらく」、絵と 3D の見比べ、歩きと走りのグラフ
 const $$ = (q, r = document) => [...r.querySelectorAll(q)], toc = document.querySelector('.toc'), wide = matchMedia('(min-width:1100px)');
 const fit = () => { toc.open = wide.matches; }; fit(); wide.addEventListener('change', fit);
 $$('.toc a').forEach((a) => a.addEventListener('click', () => { if (!wide.matches) toc.open = false; }));
@@ -511,6 +536,15 @@ const seen = new IntersectionObserver((E) => { for (const e of E) if (e.isInters
 $$('main section').forEach((s) => seen.observe(s));
 const all = document.getElementById('all-open'); all.hidden = false;
 all.onclick = () => { const on = all.getAttribute('aria-pressed') !== 'true'; $$('details.more').forEach((d) => { d.open = on; }); all.setAttribute('aria-pressed', on); all.textContent = on ? '「くわしく」を全部とじる' : '「くわしく」を全部ひらく'; };
+
+// 元の絵と 3D の見比べ。押した所へ線が来る
+for (const r of $$('.lay input')) {
+  const L = r.parentElement; let at = null;                       // at: 押している指やマウスの横の位置
+  const put = () => { if (at !== null) { const b = L.getBoundingClientRect(); r.value = (at - b.left) / b.width * 100; } L.style.setProperty('--x', r.value + '%'); };
+  for (const t of ['pointerdown', 'pointermove']) r.addEventListener(t, (e) => { if (e.buttons) at = e.clientX; });
+  for (const t of ['pointerup', 'pointercancel']) r.addEventListener(t, () => { at = null; });
+  r.addEventListener('input', put); put();
+}
 
 const NAME = { Walk: '歩く', Run: '走る', Dash: '全力疾走' }, COL = { Walk: 'var(--c1)', Run: 'var(--c2)', Dash: 'var(--c3)' };
 fetch('gait.json').then((r) => r.json()).then(({ n, clips }) => {
