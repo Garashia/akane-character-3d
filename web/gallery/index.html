@@ -1,27 +1,537 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>あかね 制作の記録</title><meta name="description" content="あかねの 3D モデルを、髪のない頭部から順に作った過程と、各方向のレンダリング、残っている課題。">
+<title>あかねができるまで</title><meta name="description" content="キャラクター設定画から 3D のあかねを作った記録。測り方、頭、目、髪、色、骨、動き、指、服、布の計算、検査、失敗したことまで。">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <style>
-:root{--ink:#46303a;--sub:#7f656f;--rose:#c03f5c;--line:#ecd8de;--bg:#fdf6f7;color:var(--ink);background:var(--bg);font:16px/1.85 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif}
-*{box-sizing:border-box;margin:0}a{color:var(--rose)}main{max-width:1120px;margin:auto;padding:28px 20px 72px}.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:40px;align-items:end;margin-bottom:56px}h1{font-size:clamp(28px,5vw,44px);line-height:1.3;margin-bottom:14px}h2{font-size:22px;margin-bottom:8px}p{max-width:42em;color:var(--sub)}p+p{margin-top:10px}.head img,figure img{width:100%;height:auto;display:block;border-radius:14px;background:#fff;border:1px solid var(--line)}
-section{margin-top:52px}figure{margin:18px 0 0;overflow-x:auto}.w img{min-width:900px}nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px}td,th{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);font-weight:400}th{color:var(--sub);font-size:13.5px}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}ul{padding-left:1.2em;margin-top:12px}li{margin:6px 0;max-width:46em}@media(max-width:760px){.head{grid-template-columns:1fr;gap:22px}.head img{max-height:70vh;object-fit:contain}}
-</style></head><body><main>
-<div class="head"><div><h1>あかねができるまで</h1><p>キャラクター設定画から寸法を測り、Python スクリプトだけで Blender のモデルを組み立てました。外部の 3D 生成サービスは使っていません。</p><nav><a href="../">3D デモで動かす</a><a href="../facelab/">顔の試作を見比べる</a><a href="../lab/">調整ラボ</a><a href="https://github.com/Garashia/akane-character-3d">ソースと .blend</a></nav></div><img src="img/hero_face.webp" alt="斜め前から見たあかねの顔" width="900" height="1200"></div>
-<section><h2>1. 髪のない頭部</h2><p>頭蓋の形を先に決めました。左右 5 方向 × 上下 5 方向の頭部図と輪郭を重ね、25 方向の平均で 95.3%、正面で 98.6% 重なるところまで合わせています。</p><figure class="w"><img src="img/stage_01_head.webp" alt="髪と目鼻のない頭部を 8 方向から見た図" loading="lazy"></figure></section>
-<section><h2>2. 目、鼻、口、輪郭</h2><p>目は独立した部品として先に置き、まぶたと顔の面をそこへ合わせています。口はあごの関節を軸に開きます。</p><figure class="w"><img src="img/stage_02_face.webp" alt="目鼻を付けた頭部を 8 方向から見た図" loading="lazy"></figure></section>
-<section><h2>3. 髪</h2><p>頭の形が決まってから、分け目を起点に毛束を 1 本ずつ流しました。</p><figure class="w"><img src="img/stage_03_hair.webp" alt="髪を付けた頭部を 8 方向から見た図" loading="lazy"></figure></section>
-<section><h2>4. 体と服</h2><figure class="w"><img src="img/turn.webp" alt="全身を 8 方向から見た図" loading="lazy"></figure></section>
-<section><h2>5. 表情</h2><p>25 種類の形を組み合わせて動かします。</p><figure><img src="img/stage_05_expressions.webp" alt="16 種類の表情" loading="lazy"></figure></section>
-<section><h2>6. 姿勢と動き</h2><figure class="w"><img src="img/stage_06_poses.webp" alt="歩く、走る、跳ぶ、座る、踊るなど 16 の姿勢" loading="lazy"></figure><p>歩幅、足の着き方、膝の角度、おじぎの間は、人の動きを計測した研究の値に合わせています。根拠は<a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/motion_reference.md">動きの根拠</a>にまとめました。</p><figure class="w"><img src="img/motion_before_after.webp" alt="見直す前と後の姿勢の比較。歩く、走る、着地、手をふる、おじぎ、考える、伸びる、座る" loading="lazy"><figcaption>上が見直す前、下が見直した後</figcaption></figure></section>
-<section><h2>7. 着せ替え</h2><p>服の下の体を作り、その上に 12 着を重ねました。どれもあとから Blender で編集できます。</p><figure class="w"><img src="img/stage_07_wear.webp" alt="12 種類の服を着た立ち姿" loading="lazy"></figure><figure class="w"><img src="img/stage_07_wear_motion.webp" alt="ワンピース、浴衣、ドレスなどで歩く、走る、座る姿" loading="lazy"></figure><p>調べた資料と、自分で決めた値は<a href="https://github.com/garashia/akane-character-3d/blob/main/analysis/wear_reference.md">服の根拠</a>にまとめました。</p></section>
-<section><h2>8. 布の計算と重ね着</h2><p>3D デモでは、スカートや上着の裾を網目の布として計算しています。ズボン、シャツ、上着の順に内側から解き、重なる所には厚みと影が付きます。Blender のファイルでは、スカートと浴衣は骨の列で揺れます。</p><figure class="w"><img src="img/cloth_before_after.webp" alt="布の計算を入れる前と後の比較。パジャマの裾、パーカーの走りとジャンプ、ドレスと浴衣の正座" loading="lazy"><figcaption>左が入れる前、右が入れた後</figcaption></figure><p>調べた資料と、試して見つかった失敗は<a href="https://github.com/garashia/akane-character-3d/blob/main/analysis/cloth_reference.md">布の計算の根拠</a>にまとめました。</p></section>
-<section><h2>大きな修正</h2><table><thead><tr><th>見つかったこと</th><th>直し方</th></tr></thead><tbody>
-<tr><td>頭が約 20mm 細く、約 20mm 前後に長かった</td><td>髪のない頭部図に合わせて頭蓋を作り直し、顎の輪郭のずれも 1.29mm から 0.54mm に減少</td></tr>
-<tr><td>横を見ると、遠い側の虹彩が白目に沈んで消えた</td><td>眼球面の曲率中心を求め、視線の回転中心をそこへ移動</td></tr>
-<tr><td>目が正面だけを向いた板のように見えた</td><td>正面からの光線で目の絵を顔の面へ投影し、目の面の角度を 22° から 28° に変更</td></tr>
-<tr><td>口が唇だけで開いていた</td><td>あごの関節を軸に下顎ごと回転</td></tr>
-<tr><td>書き出したモデルに動きが入っていなかった</td><td>全部の動きがそろわないと書き出しを失敗させる検査を追加</td></tr>
-<tr><td>歩くと足が地面を滑り、手首や股関節が人の可動域を超えていた</td><td>実測値に合わせて歩き方を作り直し、全部の動きを可動域の中に収めた。足の滑りは毎秒 335mm から 1.3mm に減少</td></tr></tbody></table><p>細かい履歴は <a href="https://github.com/Garashia/akane-character-3d/blob/main/CHANGELOG.md">CHANGELOG</a> にあります。</p></section>
-<section><h2>残っている課題</h2><ul><li>斜め前（45° と 315°）の全身は、設定画との重なりが 81% と 75% にとどまります。</li><li>大きく足を出したとき、長いスカートの裾からくるぶしが出ます。</li><li>髪は 8 方向 2 段の骨でまとめて動かすため、細い毛束どうしの重なりは計算していません。</li></ul><p>一覧は <a href="https://github.com/Garashia/akane-character-3d/blob/main/ISSUES.md">ISSUES</a> にあります。</p></section>
-</main></body></html>
+:root{--ink:#46303a;--sub:#7f656f;--rose:#b53752;--line:#ecd8de;--bg:#fdf6f7;--card:#fff;--c1:#c03f5c;--c2:#3b6fb6;--c3:#b7791f;color:var(--ink);background:var(--bg);font:16px/1.9 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;scroll-behavior:smooth;scroll-padding-top:64px}
+*{box-sizing:border-box;margin:0}a{color:var(--rose);text-underline-offset:3px}img{display:block;width:100%;height:auto;border-radius:6px}
+.page{max-width:1240px;margin:auto;padding:28px 20px 80px}main{min-width:0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:44px;align-items:center;margin-bottom:28px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.3;margin-bottom:14px}h2{font-size:clamp(23px,3.4vw,30px);line-height:1.4;margin-bottom:12px}h3{font-size:19px;line-height:1.5;margin-top:40px}h4{font-size:15px;font-weight:600}
+p,main ul,main ol{max-width:44em;margin-top:12px;text-wrap:pretty}li+li{margin-top:6px}.g+p,.tw+p,.s+p,figure+p,.pipe+p,details+p{margin-top:22px}section{padding-top:64px}ul,ol{padding-left:1.4em}
+code{font:14px/1.6 ui-monospace,Menlo,Consolas,"BIZ UDGothic",monospace;background:#f7e9ed;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:14px 20px;margin-top:26px;padding:0;list-style:none;max-width:none}.facts li{margin:0;color:var(--sub);font-size:14px;line-height:1.6}.facts b{display:block;color:var(--ink);font-size:23px;line-height:1.35;font-variant-numeric:tabular-nums}
+figure{margin:22px 0 0}figcaption{color:var(--sub);font-size:14px;line-height:1.7;margin-top:8px}.mid{max-width:760px}
+.w{overflow-x:auto}.w>a{display:block;min-width:900px}.w figcaption{position:sticky;left:0;max-width:min(44em,calc(100vw - 40px))}
+.g{display:grid;gap:20px 16px;margin-top:22px}.g figure{margin:0}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bones{grid-template-columns:minmax(0,4fr) minmax(0,5fr);max-width:760px;align-items:start}.ui{grid-template-columns:minmax(0,1280fr) minmax(0,390fr);align-items:start}
+.num{counter-reset:n}.num figure{counter-increment:n}.num figcaption::before{content:counter(n) ". ";font-weight:600;color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.7;margin-top:18px}td,th{text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-bottom:1px solid var(--line);font-weight:400}thead th{color:var(--sub);font-size:14px;white-space:nowrap}tbody th,.s td:first-child{font-weight:600}
+.tw{overflow-x:auto}.n th,.n td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pipe{counter-reset:p;list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 18px;margin-top:22px}.pipe li{margin:0;border-top:2px solid var(--rose);padding-top:8px;font-size:14px;line-height:1.7;counter-increment:p}.pipe b{display:block;font-size:16px}.pipe b::before{content:counter(p) ". "}.pipe span{display:block;font-size:13px;overflow-wrap:anywhere}
+details.more{margin-top:22px;border:1px solid var(--line);border-radius:8px;background:var(--card)}details.more>summary{cursor:pointer;padding:12px 18px;font-weight:600}details.more>:not(summary){margin-left:18px;margin-right:18px}details.more>:last-child{margin-bottom:18px}details.more>summary+*{margin-top:0}details.more table{width:calc(100% - 36px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;max-width:52em}
+.svg>svg{display:block;width:100%;max-width:520px;height:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}svg text{font:14px/1 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",sans-serif;fill:var(--ink)}svg path{fill:none;stroke-width:2}
+.ax{stroke:#cfb6be;stroke-dasharray:4 4;stroke-width:1.2!important}.ball{stroke:#9b8790;stroke-width:3!important}.iris{stroke:var(--c1);stroke-width:7!important}.lid{stroke:var(--ink);stroke-width:6!important}.ray{stroke:var(--c2)}.skin{stroke:#dd9a86;stroke-width:6!important}.gone{stroke:#e8cabf;stroke-width:4!important;stroke-dasharray:3 8}.dot{fill:var(--c1)}
+.mesh path{stroke:#dccbd1;stroke-width:1.2}.pt circle{fill:var(--ink)}.k1{stroke:var(--c1);stroke-width:4!important}.k2{stroke:var(--c2);stroke-width:4!important}.k3{stroke:var(--c3);stroke-width:3!important}.k4{stroke:#5a7d3a;stroke-width:3!important;stroke-dasharray:7 4}.k5{stroke:var(--ink);stroke-width:2!important;stroke-dasharray:2 4}
+.pair{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:8px 28px;align-items:center;max-width:760px}.pair figcaption{grid-column:1/-1}.keys{list-style:none;padding:0;margin:0}.keys li{display:grid;grid-template-columns:34px 1fr;gap:12px;font-size:15px;line-height:1.6}.keys svg{width:34px;height:12px;margin-top:6px}.keys b{display:block}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}.lg{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}.lg i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}.plot{position:relative;touch-action:pan-y}.plot svg{display:block;width:100%;height:auto}.plot svg text{font-size:12px;fill:var(--sub)}.plot .peak{fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;line-height:1.6;white-space:nowrap;box-shadow:0 2px 8px #46303a22}.tip i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+.toc{font-size:14px;line-height:1.6}.toc>summary{cursor:pointer;font-weight:600}.toc ol{padding:0;list-style:none;margin:10px 0 0}.toc li{margin:0}.toc li a{display:block;padding:4px 0 4px 12px;color:var(--sub);text-decoration:none;border-left:2px solid var(--line)}.toc li a:hover{color:var(--ink)}.toc a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--rose)}
+button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);background:var(--card);border:1px solid var(--rose);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer}:focus-visible{outline:3px solid #c03f5c66;outline-offset:2px}
+@media(min-width:1100px){.cols{display:grid;grid-template-columns:176px minmax(0,1fr);gap:48px}.toc{position:sticky;top:28px;align-self:start;max-height:calc(100vh - 56px);overflow-y:auto;margin-top:64px}.toc>summary{list-style:none;pointer-events:none}.toc>summary::-webkit-details-marker{display:none}:root{scroll-padding-top:0}}
+@media(max-width:1099px){.toc{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -20px;padding:0 20px}.toc>summary{padding:12px 0}.toc[open]{padding-bottom:14px}.toc ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 14px;max-height:60vh;overflow-y:auto}.toc li a{padding:8px 0 8px 12px}}
+@media(max-width:900px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.head{grid-template-columns:1fr;gap:24px}.head figure{order:-1;margin:0}.head img{aspect-ratio:1;object-fit:cover;object-position:50% 20%}.g3,.g4,.g5,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.chart .g2,.two{grid-template-columns:1fr}.two ul+ul{margin-top:6px}.ui{grid-template-columns:1fr}.ui figure+figure{max-width:260px}section{padding-top:52px}.s:not(.keep) thead{display:none}.s:not(.keep) tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.s:not(.keep) td,.s:not(.keep) th{display:block;border:0;padding:1px 0}.s:not(.keep) td[data-h]::before{content:attr(data-h) ": ";color:var(--sub);font-size:14px}.g3>:first-child,.g5>:first-child{grid-column:1/-1}.pair{grid-template-columns:1fr}}
+@media print{.toc,button{display:none}}
+</style></head><body><div class="page">
+<header><div class="head"><div><h1>あかねができるまで</h1><p>キャラクター設定画から、Blender で編集でき、スマホでも動かせる 3D のあかねを作った記録です。形も、色も、動きも、服も、すべて Python と JavaScript で書いています。</p>
+<p>本文は大まかな流れ、「くわしく」の中は細かい技術の話です。画像は、押すと大きく開きます。</p>
+<div class="links"><a href="../">3D デモで動かす</a><a href="../facelab/">顔の試作</a><a href="../lab/">調整ラボ</a><a href="https://github.com/Garashia/akane-character-3d">GitHub</a></div><p><button id="all-open" type="button" aria-pressed="false" hidden>「くわしく」を全部ひらく</button></p></div>
+<figure><img src="img/hero_face.webp" alt="赤いショートボブのあかねの顔" width="900" height="1200"></figure></div>
+<ul class="facts"><li><b>172,750</b>三角形</li><li><b>81</b>骨</li><li><b>41</b>動き</li><li><b>25</b>表情の形</li><li><b>228 + 36</b>毛束と後れ毛</li><li><b>13</b>着がえ</li><li><b>5</b>マップ</li><li><b>約 1.5 万</b>行の自作コード</li></ul></header>
+<div class="cols">
+<details class="toc"><summary>目次</summary><nav aria-label="目次"><ol>
+<li><a href="#all">全体の流れ</a></li>
+<li><a href="#measure">設定画から測る</a></li>
+<li><a href="#head">髪のない頭</a></li>
+<li><a href="#eye">目</a></li>
+<li><a href="#mouth">口と表情</a></li>
+<li><a href="#lab">顔を比べて直す道具</a></li>
+<li><a href="#hair">髪</a></li>
+<li><a href="#body">体、手、服の土台</a></li>
+<li><a href="#color">色と線</a></li>
+<li><a href="#rig">骨</a></li>
+<li><a href="#motion">動き</a></li>
+<li><a href="#feet">足もと</a></li>
+<li><a href="#hands">指</a></li>
+<li><a href="#seats">腰掛ける</a></li>
+<li><a href="#wear">服と着せ替え</a></li>
+<li><a href="#cloth">布の計算</a></li>
+<li><a href="#web">ブラウザで動かす</a></li>
+<li><a href="#test">確かめ方</a></li>
+<li><a href="#fail">失敗したこと</a></li>
+<li><a href="#log">作ってきた順番</a></li>
+<li><a href="#left">まだ残っていること</a></li>
+<li><a href="#own">自分で作り直す</a></li>
+</ol></nav></details>
+<main>
+<section id="all"><h2>全体の流れ</h2>
+<p>キャラクター設定画から寸法を測り、形、色、骨、動き、服、布まで、すべて Python のスクリプトで組み立てています。外部の 3D 生成サービスも、買ってきた素材や写真の質感も使っていません。</p>
+<ol class="pipe">
+<li><b>測る</b>設定画の輪郭を画素で読み、mm に直す<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/measure.py">src/measure.py</a></span></li>
+<li><b>頭</b>髪のない頭を、点と曲面で作る<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/head.py">src/akane/head.py</a></span></li>
+<li><b>目・鼻・口・耳</b>目を先に置き、顔をそこへ合わせる<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/face_parts.py">src/akane/face_parts.py</a> <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/ear.py">src/akane/ear.py</a></span></li>
+<li><b>髪</b>毛束を 1 本ずつ流す<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/hair.py">src/akane/hair.py</a></span></li>
+<li><b>体と服</b>距離関数で形を決め、網目を沿わせる<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/body.py">src/akane/body.py</a> <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/limbs.py">src/akane/limbs.py</a> <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/lower.py">src/akane/lower.py</a></span></li>
+<li><b>骨と表情</b>81 本の骨と 25 の形<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/rig.py">src/akane/rig.py</a> <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/armature.py">src/akane/armature.py</a></span></li>
+<li><b>動き</b>41 種類。計測論文の値に合わせる<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/anim.py">src/akane/anim.py</a> <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/gait.py">src/akane/gait.py</a></span></li>
+<li><b>着せ替え</b>服の下の体と 12 着<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/suit.py">src/akane/suit.py</a> <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/outfits.py">src/akane/outfits.py</a> <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/wardrobe.py">src/akane/wardrobe.py</a></span></li>
+<li><b>書き出しと検査</b>.blend、GLB、JSON を作り、数字で確かめる<span><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/build.py">src/build.py</a> <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/checks.py">src/checks.py</a></span></li>
+<li><b>ブラウザ</b>切り替わり、指、布、髪、目線をその場で計算する<span><a href="https://github.com/Garashia/akane-character-3d/tree/main/web/src">web/src/</a></span></li>
+</ol>
+<p>大事にした決まりは 2 つです。<b>前の工程が決まるまで、次へ進まない。</b>頭の形が違うまま髪を載せると、髪で隠れて直せなくなるからです。もう 1 つは、<b>数字はファイルの先頭に集める。</b>あとから少しだけ変えたいときに、探さなくて済みます。</p>
+<details class="more"><summary>使っている道具</summary><table class="s"><tbody>
+<tr><th>形、骨、動き、Blender ファイル</th><td>Python 3.11、Blender 4.5（<code>bpy</code> をライブラリとして読み込む）、NumPy、SciPy</td></tr>
+<tr><th>絵</th><td>NumPy と SciPy で各画素の色を計算し、Pillow で保存</td></tr>
+<tr><th>ブラウザ</th><td>three.js（WebGL）。シェーダー、布、指、足、目線は自作。ほかのライブラリはなし</td></tr>
+<tr><th>検査</th><td>Playwright で本物の画面を 1 コマずつ進め、骨や布の点の位置を読む</td></tr>
+<tr><th>単位と座標</th><td>作るときは mm。前が −Y、上が +Z、本人の左が +X。書き出すときに m と glTF の向きへ直す</td></tr></tbody></table></details>
+</section>
+
+<section id="measure"><h2>設定画から測る</h2>
+<p>全身を 8 方向から描いた設定画で、体の輪郭を画素の行ごとに読み取りました。身長を 168cm と決めると、1 画素は 2.88mm です。髪のない頭部図は 25 方向、表情シートは口の形を 1 画素 0.118mm で読んでいます。</p>
+<p>できたモデルを同じ向きから撮り、設定画の輪郭と重ねて、重なった割合を毎回計算します。前より悪くなると、検査が「退行」と知らせます。設定画そのものと、重ねた画像は公開していません。ここに載せるのは点数だけです。</p>
+<div class="tw"><table class="n"><thead><tr><th>向き</th><th>正面</th><th>45°</th><th>横 90°</th><th>135°</th><th>後ろ</th><th>225°</th><th>横 270°</th><th>315°</th><th>平均</th></tr></thead><tbody><tr><th>重なり</th><td>92.6%</td><td>80.5%</td><td>95.5%</td><td>89.6%</td><td>89.8%</td><td>88.5%</td><td>94.5%</td><td>74.5%</td><td>88.2%</td></tr></tbody></table></div>
+<p>45° と 315° だけ低いので、形が悪いのかと疑いました。向きを少しずつ変えながら重ねると、設定画のその 2 枚は約 33° と約 25° で描かれていました。その向きで重ねると 86% と 88% になります。形のずれではなかったので、モデルは変えていません（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/oblique.py">tools/oblique.py</a>）。</p>
+</section>
+
+<section id="head"><h2>髪のない頭</h2>
+<p>最初に、髪も目もない頭だけを作りました。頭の中心から見た「どの向きに、どれだけ離れているか」を 134 個の点で決め、その間をなめらかな曲面でつなぎます。</p>
+<div class="g g3">
+<figure><a href="img/fig_head_points.webp"><img src="img/fig_head_points.webp" alt="横と正面の輪郭に沿って並ぶ点と、点の間をつないだ頭の曲面" width="760" height="760" loading="lazy"></a><figcaption>赤が顔の真ん中の線、青が左右の点。ここを動かすと頭の形が変わる</figcaption></figure>
+<figure><a href="img/fig_head_wire.webp"><img src="img/fig_head_wire.webp" alt="四角い網目でできた頭。目の所に穴が空いている" width="760" height="760" loading="lazy"></a><figcaption>鼻、唇、まぶたの起伏を足し、四角い網目を張ったもの</figcaption></figure>
+<figure><a href="img/fig_head_wire_eye.webp"><img src="img/fig_head_wire_eye.webp" alt="目のまわりの網目の拡大。網目が目の形に沿って流れている" width="760" height="760" loading="lazy"></a><figcaption>目の穴のまわり。網目が目の形に沿うので、閉じても崩れない</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 点から頭ができるまで</summary>
+<ol>
+<li>真ん中の線の 26 点と、右側の 54 点（左へ鏡写し）を、中心 (0, 22, 1558) mm からの距離に直す。</li>
+<li>向きから距離を返す関数を、放射基底関数（薄板スプライン、平滑化 0.0002）で作る。何度も引くので、横 1°、縦 0.5° 刻みの表に焼いておく。</li>
+<li>鼻筋、小鼻、眼窩、眉、頬、唇は、前向きの起伏としてガウス関数で足す。たとえば鼻先はいちばん高い所で 15.6mm。高さや幅を 1 つの数字で変えられる。</li>
+<li>104 列の網目を張り、目と口の縁へ沿わせる。首は 22 段。</li>
+<li>目や口の縁を動かしたとき、まわりの皮膚がどれだけ付いていくかは、遮蔽ポアソン方程式を解いて決める。まばたきも「あ」の口も同じ仕組みなので、どの表情でも網目の数とつながりが変わらない。</li>
+</ol>
+<p>顎と頬の輪郭が、斜めから見ると波打っていたことがあります。正面から 38° まで 6 つの向きで輪郭のへこみを測り、断面の曲がり方がゆっくり変わるように、点を平均 0.6mm、最大 2.9mm だけ動かしました（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/contour.py">tools/contour.py</a>、<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/fair_jaw.py">tools/fair_jaw.py</a>）。直線から見たへこみは最大 0.95mm から 0.11mm になりました。</p>
+</details>
+<p>髪のない頭部図と 25 方向で重ねると、平均 95.3%、正面では 98.6% 合います。最初のモデルは頭が約 20mm 細く、約 20mm 前後に長いものでした。</p>
+<figure class="w"><a href="img/stage_01_head.webp"><img src="img/stage_01_head.webp" alt="髪と目鼻のない頭部を 8 方向から見た図" width="1840" height="920" loading="lazy"></a></figure>
+</section>
+
+<section id="eye"><h2>目</h2>
+<p>目は顔に描いた絵ではなく、独立した部品です。顔に描くと、あとで大きさや位置を変えるたびに顔ごと描き直しになります。先に目を置き、宙に浮かないように、まぶたと顔の面のほうを目へ合わせました。</p>
+<div class="g g6 num">
+<figure><a href="img/fig_eye_1.webp"><img src="img/fig_eye_1.webp" alt="白目の部品だけ" width="480" height="480" loading="lazy"></a><figcaption>白目。上に落ちる影も付けてある</figcaption></figure>
+<figure><a href="img/fig_eye_2.webp"><img src="img/fig_eye_2.webp" alt="白目に虹彩を足した" width="480" height="480" loading="lazy"></a><figcaption>虹彩。上が暗く、下が明るい</figcaption></figure>
+<figure><a href="img/fig_eye_3.webp"><img src="img/fig_eye_3.webp" alt="虹彩の縁を足した" width="480" height="480" loading="lazy"></a><figcaption>虹彩の縁</figcaption></figure>
+<figure><a href="img/fig_eye_4.webp"><img src="img/fig_eye_4.webp" alt="瞳を足した" width="480" height="480" loading="lazy"></a><figcaption>瞳</figcaption></figure>
+<figure><a href="img/fig_eye_5.webp"><img src="img/fig_eye_5.webp" alt="光の点を足した" width="480" height="480" loading="lazy"></a><figcaption>光。映りこみなので別の部品</figcaption></figure>
+<figure><a href="img/fig_eye_6.webp"><img src="img/fig_eye_6.webp" alt="顔、まつげ、眉を足した目" width="480" height="480" loading="lazy"></a><figcaption>まぶた、まつげ、二重の線を重ねて完成</figcaption></figure>
+</div>
+<p>最初の目は、正面では合っているのに、斜めから見ると板に見えました。そこで、カメラの正面から光線を飛ばして目の絵を顔の面に貼り、斜めから見た形が設定画の斜めの絵と合うかを調べました。目の面は正面を向きすぎていて、22° から 28° へ傾けると合いました（設定画は 28.7°）。</p>
+<figure class="svg"><svg viewBox="0 0 400 250" role="img" aria-label="目を上から見た断面。28 度傾いた白目の面の前に虹彩があり、両端にまぶたが 1.4 mm の厚みで重なる。虹彩は面の丸みの中心を軸に回る">
+<path d="M52 74Q200 58 352 182" class="ball"/><path d="M50 60Q82 54 112 56" class="lid"/><path d="M300 118Q336 146 362 174" class="lid"/>
+<path d="M150 66Q202 74 252 101" class="iris"/><path d="M205 70V22M198 32l7-11 7 11" class="ray"/><circle cx="160" cy="206" r="5" class="dot"/><path d="M160 206L202 82" class="ax"/>
+<text x="222" y="32">目線</text><text x="40" y="42">まぶた 1.4mm</text><text x="262" y="92">虹彩</text><text x="40" y="104">白目の面</text><text x="40" y="124">（28° 傾く）</text><text x="176" y="211">面の丸みの中心</text><text x="176" y="231">虹彩はここを軸に回る</text></svg><figcaption>上から見た断面。軸を面の丸みの中心に置くと、横を見ても虹彩が白目に沈まない</figcaption></figure>
+<h3>目線とまばたき（ブラウザ）</h3>
+<p>目がいつも上を向いて見えるという指摘から、目線の計算を作り直しました。首はそのままで、首が向ききれない残りの角度だけを黒目が埋めます。Live2D の目のように、部品ごとに動く量を少しずつ変えています。</p>
+<div class="two"><ul>
+<li>光は黒目より少し遅れてつき、止まるときに揺れる</li>
+<li>瞳は虹彩より 7% 多く動く。奥行きに見える</li>
+<li>上まぶたは、黒目の上下に 62% だけついていく</li></ul><ul>
+<li>まばたきは、すばやく閉じてゆっくり開き、直後に少し見開く</li>
+<li>驚くと虹彩が小さく、しょんぼりすると光がうるむ</li>
+<li>どれだけ近づいても寄り目にならない</li></ul></div>
+<details class="more"><summary>くわしく: 目線の計算</summary>
+<p>目の面は斜めに傾いているので、角度だけで黒目の位置を決めると、片目だけずれます。眼球の中心からカメラへ引いた線が、傾いた面のどこに当たるかを 6 回の繰り返しで求め、黒目をそこへ置きます（<a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/gaze.js">web/src/gaze.js</a>）。見かけの眼球の半径は 18.5mm。動ける量は左右 8.5mm、上 3.2mm、下 5.0mm で、端に近づくほどゆっくり止まります。左右 54〜77° を越えて後ろへ回られると、追うのをやめて正面へ戻ります。</p>
+<p>黒目を動かすのは頂点シェーダーの中です。動いた先の眼球の面の高さを計算し直すので、どこを見ても白目に沈みません。下まぶたより下へ出た部分は、縁の線（7 次式）で切っています。</p></details>
+<figure class="w"><a href="img/gaze_before_after.webp"><img src="img/gaze_before_after.webp" alt="目線を直す前と後の比較。開いた直後、近く、低いカメラ、横、怒った顔" width="1800" height="571" loading="lazy"></a><figcaption>上が直す前、下が直した後。前は黒目が上と鼻側に寄っていた</figcaption></figure>
+</section>
+
+<section id="mouth"><h2>口と表情</h2>
+<p>最初は唇だけが開いていて、口の動きが不自然でした。今は、耳のすぐ前にあるあごの関節を軸に、下あごごと回ります。口の形は表情シートからなぞり、「あいうえお」と笑顔で開く角度を変えています。</p>
+<div class="tw"><table class="n"><thead><tr><th>口の形</th><th>あ</th><th>い</th><th>う</th><th>え</th><th>お</th><th>にっこり</th><th>大笑い</th><th>あごだけ</th></tr></thead><tbody><tr><th>あごの角度</th><td>4.8°</td><td>1.1°</td><td>1.4°</td><td>2.3°</td><td>3.2°</td><td>0.8°</td><td>4.8°</td><td>6.5°</td></tr></tbody></table></div>
+<p>口の中は、上の歯は頭に固定し、下の歯、舌、奥のくぼみはあごについていきます。歯は 1 本ずつ分けると写実的になりすぎたので、1 本の白い帯に戻しました。</p>
+<p>表情は 25 個の形（シェイプキー）の組み合わせです。Blender でも同じ名前で動かせます。</p>
+<figure><a href="img/stage_05_expressions.webp"><img src="img/stage_05_expressions.webp" alt="16 種類の表情" width="1500" height="1200" loading="lazy"></a></figure>
+<details class="more"><summary>25 個の形の一覧</summary><p><code>Blink</code> <code>Blink_L</code> <code>Blink_R</code> <code>Wink_L</code> <code>Wink_R</code> <code>Joy</code> <code>Wide</code> <code>HalfLid</code> <code>EyeAngry</code> <code>EyeSad</code> <code>BrowUp</code> <code>BrowAngry</code> <code>BrowSad</code> <code>A</code> <code>I</code> <code>U</code> <code>E</code> <code>O</code> <code>JawOpen</code> <code>Close</code> <code>Smile</code> <code>Grin</code> <code>Laugh</code> <code>Frown</code> <code>Pout</code></p><p>口の端は四角い面が裏返りやすい所です。どの表情でも裏返らない向きの対角線で、先に三角形へ分けてあります。裏返った面は 0 枚です。</p></details>
+</section>
+
+<section id="lab"><h2>顔を比べて直す道具</h2>
+<p>顔は 1 回では決まりませんでした。値を変えるたびに 1 つのフォルダを作り、画像、値、点数を残す道具を用意して、14 回作り直しています。2 回目では口が壊れています。</p>
+<figure class="w"><a href="img/fig_face_runs.webp"><img src="img/fig_face_runs.webp" alt="14 回の顔の試作を順に並べた図" width="2148" height="608" loading="lazy"></a><figcaption>1 が最初、14 が今の顔。<a href="../facelab/">試作の一覧</a>では、1 回ごとの値と点数も見られます</figcaption></figure>
+<table class="s"><thead><tr><th>道具</th><th>できること</th></tr></thead><tbody>
+<tr><td>試作と採点</td><td data-h="できること">値を変えて顔を作り、輪郭のずれ（mm）と色の差（ΔE）を出す。以前の修正から後戻りしていないかも調べる</td></tr>
+<tr><td>スポイト</td><td data-h="できること">設定画とモデルの同じ場所の色を比べる。今の顔全体の色の差は平均 3.5</td></tr>
+<tr><td>線形補間</td><td data-h="できること">2 つの試作の間を、好きな割合で混ぜる</td></tr>
+<tr><td>XY ツール</td><td data-h="できること">点を先に 2 次元で置き、奥行きをあとから決める。細い前髪の束に使った</td></tr>
+<tr><td>目の投影</td><td data-h="できること">正面からの光線で目の絵を顔に貼り、面の傾きを調べる</td></tr>
+<tr><td>頭部図の重ね合わせ</td><td data-h="できること">5 方向と 25 方向の頭部図に、輪郭を重ねて採点する</td></tr></tbody></table>
+<p><a href="../lab/">調整ラボ</a>では、スポイト、点の配置、補間、奥行きの編集をブラウザで試せます。Python 版は <a href="https://github.com/Garashia/akane-character-3d/tree/main/tools/facelab">tools/facelab/</a> にあります。</p>
+</section>
+
+<section id="hair"><h2>髪</h2>
+<p>正面と横の輪郭から髪全体の外側の面を作り、その面の上に、分け目から毛束を 1 本ずつ流しました。毛束は 228 本、細い後れ毛は 36 本です。</p>
+<div class="g g3">
+<figure><a href="img/fig_hair_1.webp"><img src="img/fig_hair_1.webp" alt="暗い色の内側の毛束だけを付けた頭" width="760" height="760" loading="lazy"></a><figcaption>内側の束 41 本。すき間から地肌が見えないように埋める</figcaption></figure>
+<figure><a href="img/fig_hair_2.webp"><img src="img/fig_hair_2.webp" alt="その上に赤い毛束を重ねた頭" width="760" height="760" loading="lazy"></a><figcaption>主な束を重ねて、流れを作る</figcaption></figure>
+<figure><a href="img/fig_hair_3.webp"><img src="img/fig_hair_3.webp" alt="明るい細い毛束まで重ねた頭" width="760" height="760" loading="lazy"></a><figcaption>表面の細い束で、毛先と流れをそろえる</figcaption></figure>
+</div>
+<figure class="mid"><a href="img/fig_hair_blade.webp"><img src="img/fig_hair_blade.webp" alt="根元から先へ細くなる、1 本の毛束の網目" width="960" height="340" loading="lazy"></a><figcaption>毛束 1 本。断面は表がふくらむレンズ形で、先は 1 点にとがる。閉じた形なので、どこから見ても裏が抜けない</figcaption></figure>
+<details class="more"><summary>くわしく: 毛束の作り方と色</summary><ul>
+<li>設定画の前髪と横髪は、絵の上でなぞった線を、外側の面へ二分法で投影して奥行きを決めた。</li>
+<li>色は束ごとに少しずつ変え、根元、毛先、裏側、縁を暗くして、束どうしが 1 枚に見えないようにした。</li>
+<li>天使の輪は、向きごとに高さを変えた帯として毛束に焼き込んだ。前髪で低く、横から後ろで高い。輪の中の細い筋は絵（<code>hair.png</code>）のアルファに入れてある。</li>
+<li>前髪の太い束は、根元を共有して毛先で分かれる 3 本に分けた。</li>
+<li>乱数の種は固定なので、何度作っても同じ髪になる。</li></ul></details>
+<h3>髪の揺れ（ブラウザ）</h3>
+<p>8 方向に 2 本ずつ並べた骨が、髪全体の流れを作ります。その上で 260 の束が、それぞれの長さで決まる速さで揺れます。短い前髪は細かく、長い横髪はゆっくりです。となりの束とはこすれて動きがそろい、近づきすぎると離れます。手が触れると、触れた束だけが押されます。</p>
+<details class="more"><summary>くわしく: 揺れと、顔に埋まらない工夫</summary>
+<p>束の揺れる速さは、棒の振り子と同じ √(3g / 2L) から求めます。計算するのは束ごとに先端の 1 点だけで、根元から先への配分は頂点シェーダーが受け持ちます。先端のずれは小さな画像に書いて渡すので、1 コマあたり約 0.13 ミリ秒で済みます（<a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/locks.js">web/src/locks.js</a>）。</p>
+<p>揺れた髪が顔へ埋まらないように、頭の中心から表面までの距離の表も渡しています。顔の内側へ入った点は、描く直前に表面の外へ戻します。近づくほど強く押すので、束の重なり順は変わりません（<a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/toon.js">web/src/toon.js</a>）。</p></details>
+<figure class="w"><a href="img/hair_nose_before_after.webp"><img src="img/hair_nose_before_after.webp" alt="髪が顔に埋まらないようにし、鼻の穴を描かないようにした前と後の比較" width="1500" height="825" loading="lazy"></a><figcaption>上が直す前、下が直した後。同じ版で、正面から見えていた鼻の穴も描かないようにした</figcaption></figure>
+</section>
+
+<section id="body"><h2>体、手、服の土台</h2>
+<p>T シャツ、ジーンズ、靴、腕の形は、距離関数で書いています。「この点は表面から何 mm 離れているか」を返す式で、球、カプセル、楕円の断面を、なめらかにつなげて作ります。網目はあとから、その表面へ沿わせます。</p>
+<div class="g g3">
+<figure><a href="img/fig_hand_wire.webp"><img src="img/fig_hand_wire.webp" alt="四角い網目でできた左手" width="760" height="760" loading="lazy"></a><figcaption>手。指 1 本ごとに、関節で曲がるための輪を入れてある</figcaption></figure>
+<figure><a href="img/fig_shoe_wire.webp"><img src="img/fig_shoe_wire.webp" alt="網目でできたスニーカー" width="760" height="760" loading="lazy"></a><figcaption>靴。底、履き口、ひもまで計算で作っている</figcaption></figure>
+<figure><a href="img/fig_tex_shirt_n.webp"><img src="img/fig_tex_shirt_n.webp" alt="青紫色のシャツの凹凸の絵" width="520" height="520" loading="lazy"></a><figcaption>シャツのしわ。細かい凹凸は絵で持つ</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 網目を表面へ沿わせる</summary>
+<p>先に、体の流れに沿った四角い網目を荒く置きます。そのあと「となりの点の真ん中へ寄る（面に沿う向きだけ）」と「距離関数の 0 の面へ戻る」を 30 回ほど交互に繰り返します。点の間隔はそろい、形は式のとおりになります（<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/sdf.py">src/akane/sdf.py</a> の <code>relax</code>）。</p>
+<p>面のうち約 98% が四角です。四角がそろっていると、曲げたときにしわが寄りにくく、Blender での手直しも楽です。</p>
+<p>しわは、引っ張られる点から放射状に出る形や、曲げたひじの内側で折り返す形を、高さの絵（mm）として描き、面の向きの絵（ノーマルマップ）に変えています。高さが実寸なので、絵の大きさを変えてもしわの深さは変わりません。</p>
+<p>体の寸法は、設定画が服を着た姿だけなので、服の寸法から布の厚みとゆとりを引いて決めました。</p></details>
+<figure class="w"><a href="img/turn.webp"><img src="img/turn.webp" alt="T シャツとジーンズの全身を 8 方向から見た図" width="2400" height="645" loading="lazy"></a></figure>
+<h3>絵も計算で描く</h3>
+<p>頬の赤み、髪の筋、デニムの織り目も、画像の素材は使わず式で描いています。顔の絵は、画素ごとに「顔のどこか」を 3 次元の位置で求めてから塗るので、形を変えても頬の赤みが頬からずれません。</p>
+<div class="g g6">
+<figure><a href="img/fig_tex_face.webp"><img src="img/fig_tex_face.webp" alt="顔の肌の色を広げた絵" width="760" height="760" loading="lazy"></a><figcaption>顔</figcaption></figure>
+<figure><a href="img/fig_tex_face_lift.webp"><img src="img/fig_tex_face_lift.webp" alt="前面が白く、まわりが黒い絵" width="760" height="760" loading="lazy"></a><figcaption>影をおさえる絵</figcaption></figure>
+<figure><a href="img/fig_tex_ear.webp"><img src="img/fig_tex_ear.webp" alt="耳の絵" width="380" height="555" loading="lazy"></a><figcaption>耳</figcaption></figure>
+<figure><a href="img/fig_tex_hair.webp"><img src="img/fig_tex_hair.webp" alt="赤い髪の筋の絵" width="520" height="520" loading="lazy"></a><figcaption>髪の筋</figcaption></figure>
+<figure><a href="img/fig_tex_jeans.webp"><img src="img/fig_tex_jeans.webp" alt="紺色のデニムの絵" width="520" height="520" loading="lazy"></a><figcaption>デニム</figcaption></figure>
+<figure><a href="img/fig_tex_jeans_n.webp"><img src="img/fig_tex_jeans_n.webp" alt="デニムの凹凸の絵" width="520" height="520" loading="lazy"></a><figcaption>デニムのしわ</figcaption></figure>
+</div>
+</section>
+
+<section id="color"><h2>色と線</h2>
+<p>写実的な光ではなく、少女漫画の塗りに近づけています。6 つの段階を順に足していくと、いまの絵になります（段階が見やすいように、光を横から当てています）。</p>
+<div class="g g6 num">
+<figure><a href="img/fig_shade_1.webp"><img src="img/fig_shade_1.webp" alt="影のない顔" width="760" height="940" loading="lazy"></a><figcaption>絵の色だけ</figcaption></figure>
+<figure><a href="img/fig_shade_2.webp"><img src="img/fig_shade_2.webp" alt="鼻と首に影が付いた顔" width="760" height="940" loading="lazy"></a><figcaption>明るい所と影の 2 段に分ける</figcaption></figure>
+<figure><a href="img/fig_shade_3.webp"><img src="img/fig_shade_3.webp" alt="顔の影がやわらいだ顔" width="760" height="940" loading="lazy"></a><figcaption>「影をおさえる絵」で、鼻や頬の影をなくす</figcaption></figure>
+<figure><a href="img/fig_shade_4.webp"><img src="img/fig_shade_4.webp" alt="輪郭線の付いた顔" width="760" height="940" loading="lazy"></a><figcaption>輪郭線を足す</figcaption></figure>
+<figure><a href="img/fig_shade_5.webp"><img src="img/fig_shade_5.webp" alt="影が桃色に寄り、線が細くなった顔" width="760" height="940" loading="lazy"></a><figcaption>影をローズへ転ばせ、線に強弱を付ける</figcaption></figure>
+<figure><a href="img/fig_shade_6.webp"><img src="img/fig_shade_6.webp" alt="全体が明るくにじんだ仕上がり" width="760" height="940" loading="lazy"></a><figcaption>にじむ光、淡い色、紙の質感で仕上げる</figcaption></figure>
+</div>
+<h3>影をおさえる絵</h3>
+<p>頬が凹んで見えるという指摘がありました。測ると、形に大きな凹みはなく、頬へまだらに乗った影が原因でした。形を直す代わりに、影の付きにくさを白黒で描いた絵を 1 枚足しています。白い所ほど影が出にくく、影はあごの線に沿った細い帯だけになります。</p>
+<figure><a href="img/cheek_shadow_before_after.webp"><img src="img/cheek_shadow_before_after.webp" alt="影をおさえる絵を足す前と後の顔の比較。形は同じ" width="1200" height="960" loading="lazy"></a></figure>
+<details class="more"><summary>くわしく: 塗りの式</summary><ul>
+<li><b>2 段の影</b>: 面の向きと光の向きの内積を、しきい値のまわりだけなめらかに 0 から 1 へ変える。同じ式を Blender のノードと、ブラウザのシェーダーの両方に書いたので、塗りの基本はどちらでもそろう。</li>
+<li><b>影の色</b>: 灰色へ沈めず、肌はローズ、服はラベンダーへ寄せる。境目には、少しだけ血色を足す。</li>
+<li><b>網点</b>: 影の中だけに、45° の薄いスクリーントーンを入れる。画面の細かさに合わせて大きさをそろえる。</li>
+<li><b>輪郭線</b>: 面を裏返して少しふくらませた「反転ハル」。光の側は 0.45 倍、影の側は 1.25 倍の太さ。遠くでは 1 画素より細くならないようにし、髪だけは太らせずに色をなじませる。線の色は、下の絵の色を暗くしたもの（色トレス）。</li>
+<li><b>髪</b>: 毛束に焼き込んだ帯と絵の筋を、見る角度で強めて天使の輪にする。毛先は桃色に透ける。</li>
+<li><b>縁の光</b>: 面が横を向いた所だけを明るくする。わきのように布が裏返る所では消す。</li>
+<li><b>仕上げ</b>: 明るい所をぼかして重ねる、黒を紫がかった灰へ持ち上げる、紙のむらを足す、画面のまわりを白く抜く。線の段は、粗い画質のときだけ FXAA でならす。</li></ul>
+<p>式は <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/toon.js">web/src/toon.js</a> と <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/post.js">web/src/post.js</a>、Blender 側は <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/blend.py">src/akane/blend.py</a> にあります。濃さは、デモの設定で変えられます。</p></details>
+</section>
+
+<section id="rig"><h2>骨</h2>
+<p>骨は 81 本です。体、指、目の 59 本のほかに、髪の 16 本、イヤリングの 4 本、胸の揺れの 2 本があります。</p>
+<div class="g g2 bones">
+<figure><a href="img/fig_bones.webp"><img src="img/fig_bones.webp" alt="全身に重ねた骨の図" width="800" height="1280" loading="lazy"></a><figcaption>赤: 体と指。黄: ひねりを分ける補助の骨。青: 髪とイヤリング（胸の揺れの 2 本と目の 2 本は描いていない）</figcaption></figure>
+<figure><a href="img/fig_bones_head.webp"><img src="img/fig_bones_head.webp" alt="頭に重ねた髪の骨の図" width="800" height="800" loading="lazy"></a><figcaption>髪は 8 方向に 2 本ずつ。毛束は、向きと、根元からの距離で受け持つ骨が決まる</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 補助の骨とウェイト</summary><ul>
+<li>手首をひねると、手首だけがぞうきんのように絞られる。前腕の途中に、ひねりの半分だけ回る骨を足して散らした。肩と股にも、回転の半分だけ回る骨がある。</li>
+<li>1 つの点に効く骨は 4 本まで。ブラウザの制限に合わせ、弱いものから外して割合を直す。</li>
+<li>T シャツの袖は、体からの距離ではなく「袖ぐりから何段目か」で腕の影響を決める。距離だけで決めると、腕を上げたときに胸や脇まで引っ張られる。</li>
+<li>シャツの裾はジーンズと同じ動きにして、脚を上げても突き抜けないようにした。</li>
+<li>Blender には、手足を目標へ伸ばす IK の切り替え、表情のつまみ、着せ替えのパネルを入れてある。</li></ul></details>
+</section>
+
+<section id="motion"><h2>動き</h2>
+<p>動きは 41 種類です。はじめは勘で作ったので、歩くと足が地面を滑り、手をふる前腕は 172° もひねられていました。そこで、身長の近い女性を計測した論文を読み、角度、歩幅、時間を合わせ直しました。</p>
+<figure class="chart" id="gait"><div class="lg"><span><i style="background:var(--c1)"></i>歩く</span><span><i style="background:var(--c2)"></i>走る</span><span><i style="background:var(--c3)"></i>全力疾走</span></div><div class="g g2"><div><h4>左のももの角度（前が +、真下が 0°）</h4><div class="plot" data-k="thigh"></div></div><div><h4>左のひざの曲がり</h4><div class="plot" data-k="knee"></div></div></div><figcaption>左足が着いてから、もう一度着くまでの 1 周期。入れてある動きから測った値</figcaption></figure>
+<details class="more"><summary>グラフの数字</summary><div class="tw"><table class="n" id="gait-table"></table></div></details>
+<table class="s"><thead><tr><th>項目</th><th>計測された値</th><th>あかね</th></tr></thead><tbody>
+<tr><td>歩く速さ、1 周期</td><td data-h="計測された値">1.32 m/s、1.04 秒（女性 20 人、平均身長 168.6cm）</td><td data-h="あかね">1.33 m/s、1.03 秒</td></tr>
+<tr><td>歩くとき、足が着いている割合</td><td data-h="計測された値">62.9%</td><td data-h="あかね">62%</td></tr>
+<tr><td>走る歩数</td><td data-h="計測された値">毎分 163〜170 歩</td><td data-h="あかね">毎分 164 歩</td></tr>
+<tr><td>走るときのひざの曲がり</td><td data-h="計測された値">最大 87〜89°</td><td data-h="あかね">最大 88°</td></tr>
+<tr><td>全力疾走のもも上げ</td><td data-h="計測された値">73.5 ± 4.4°（女子短距離選手 19 人）</td><td data-h="あかね">73°</td></tr>
+<tr><td>全力疾走の浮いている時間</td><td data-h="計測された値">0.123 ± 0.007 秒</td><td data-h="あかね">0.12 秒</td></tr>
+<tr><td>回し蹴りを当てる瞬間のひざ</td><td data-h="計測された値">空手 15 ± 6°、ムエタイ 43 ± 7°</td><td data-h="あかね">約 20°</td></tr>
+<tr><td>深く溜める跳躍の沈み込み</td><td data-h="計測された値">0.78 ± 0.19 秒、約 26cm</td><td data-h="あかね">0.62 秒、30cm</td></tr></tbody></table>
+<p>出典の一覧と、値が見つからず自分で決めたものは <a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/motion_reference.md">動きの根拠</a> にまとめています。</p>
+<figure class="w"><a href="img/stage_06_poses.webp"><img src="img/stage_06_poses.webp" alt="歩く、走る、跳ぶ、座る、踊る、蹴るなど 24 の姿勢" width="2400" height="1170" loading="lazy"></a></figure>
+<figure class="w"><a href="img/motion_before_after.webp"><img src="img/motion_before_after.webp" alt="見直す前と後の姿勢の比較" width="2000" height="667" loading="lazy"></a><figcaption>上が勘で作った版、下が計測値に合わせた版</figcaption></figure>
+<details class="more"><summary>くわしく: 滑らない足と、関節の限界</summary><ul>
+<li>足は、かかと、足裏全体、母指球、つま先の順に転がす。着いている点を地面に止めたまま、足首の位置を逆算する。全力疾走だけは前足部から着く。足の滑りは、歩きで毎秒 335mm から 1.3mm になった。</li>
+<li>軌道の数字は、論文の角度との差が小さくなるように自動で探した（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/fit_gait.py">tools/fit_gait.py</a>）。</li>
+<li>全部の動きの全部のコマで、関節の角度を解剖学の決め方で測る。日本の可動域の表と、20〜44 歳女性の平均を限界にして、超えたら書き出しを止める。最初は 24 か所が限界の外にあった。</li>
+<li>「かんがえる」や「すわる」の手は、実際のメッシュに対して「触れる手前で止まる位置」を探して決めた（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/fit_hands.py">tools/fit_hands.py</a>）。</li></ul></details>
+<h3>動きのつなぎ目</h3>
+<p>ぎこちなさの多くは、動きそのものではなく切り替わりにありました。前の動きと次の動きを混ぜる代わりに、すぐ次の動きへ切り替え、そのとき生まれる姿勢と勢いの差だけを、ばねで消していきます。慣性補間と呼ばれる方法です。差が半分になる時間は、動きごとに 0.05〜0.22 秒です。</p>
+<figure class="w"><a href="img/transition_before_after.webp"><img src="img/transition_before_after.webp" alt="走り出して止まる、跳んで着地する、座る動きの、前と後の連続写真" width="1680" height="1522" loading="lazy"></a><figcaption>走り出して止まる、跳んで着地する、床に座る。それぞれ上が前、下が後</figcaption></figure>
+<table class="s"><thead><tr><th>重さを出すために足したもの</th><th>やっていること</th></tr></thead><tbody>
+<tr><td>体の傾き</td><td data-h="やっていること">加速で前へ、減速で後ろへ、曲がるときは内側へ。力学から出る角度の約 6 割。大きいときで前 9°、後ろ 11°、横 10° ほど</td></tr>
+<tr><td>頭が先に向く</td><td data-h="やっていること">曲がるとき、頭と胸が腰より 0.04〜0.1 秒早く向く</td></tr>
+<tr><td>踏み直し</td><td data-h="やっていること">止まるときに足を引きずらず、片足ずつ踏み直す。滑った長さは 51cm から 1〜3cm</td></tr>
+<tr><td>着地</td><td data-h="やっていること">落ちてきた速さを、ひざと腰で受け止めて沈む</td></tr>
+<tr><td>遅れてついてくる腕と頭</td><td data-h="やっていること">胴の上下に、2.1Hz のばねで遅れてついてくる</td></tr>
+<tr><td>体のやわらかさ</td><td data-h="やっていること">胸の骨を、胴の加速に遅れる 2.9Hz のばねで動かす。揺れの幅は、下着と服の支えを含めて計測論文の範囲に合わせ、運動着やコートでは小さくなる。立ち止まっているときは動かない</td></tr></tbody></table>
+<h3>勢いのある動き</h3>
+<p>まっすぐ走り続けると、時速 21.6km（6.0 m/s）、毎秒 4 歩の全力疾走になります。反対へ倒すと 0.68 秒で折り返し、離すと約 1.5m 滑って止まります。連続技は、予備動作を短く、振り抜いた後を長くし、当たった瞬間だけ 0.075 秒ほとんど止めています。</p>
+<figure class="w"><a href="img/action_dash_combo_seat.webp"><img src="img/action_dash_combo_seat.webp" alt="全力疾走、折り返し、連続技、丸太に腰掛ける動きの連続写真" width="1680" height="1387" loading="lazy"></a></figure>
+</section>
+
+<section id="feet"><h2>足もと</h2>
+<p>動きは平らな床の上で作ってあるので、坂では足が浮いたり埋まったりします。足もとの高さと傾きを毎コマ読み、足首の行き先を決めてから、ひざと股の角度を解き直します。</p>
+<div class="g g2">
+<figure><a href="img/fig_slope_1.webp"><img src="img/fig_slope_1.webp" alt="坂で、つま先が雪に埋まり、かかとが浮いた靴" width="736" height="528" loading="lazy"></a><figcaption>直す処理を切ったところ。26° の坂で、つま先が埋まる</figcaption></figure>
+<figure><a href="img/fig_slope_2.webp"><img src="img/fig_slope_2.webp" alt="坂の傾きに靴底が沿った足" width="736" height="528" loading="lazy"></a><figcaption>入れたところ。靴底が坂に沿い、ひざが曲がる</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 坂での歩き方</summary><ul>
+<li>太ももとすねの 2 本で届く位置を、余弦定理で解く。ひざの向く方向は、もとの動きを保つ。</li>
+<li>急な坂では足首が曲がりきってしまう。歩幅を縮め、速さを落とし、足首が曲がりすぎる分はかかとを浮かせる。</li>
+<li>腰は、足が届く高さまで素早く下げ、戻すときはゆっくり。一歩ごとに上下しないようにするため。</li>
+<li>靴底の沈みは、最大 232mm から 9mm になった。</li></ul></details>
+</section>
+
+<section id="hands"><h2>指</h2>
+<p>指は、決めた形を目標にして、1 本ずつばねで動きます。第 1 関節は第 2 関節に合わせて曲がり、となりの指も少しつられます。薬指と小指はとくに強くつられます。</p>
+<div class="g g4">
+<figure><a href="img/fig_hand_peace.webp"><img src="img/fig_hand_peace.webp" alt="ピースをする手" width="480" height="480" loading="lazy"></a><figcaption>ピース</figcaption></figure>
+<figure><a href="img/fig_hand_fox.webp"><img src="img/fig_hand_fox.webp" alt="きつねの形の手" width="480" height="480" loading="lazy"></a><figcaption>きつね</figcaption></figure>
+<figure><a href="img/fig_hand_ok.webp"><img src="img/fig_hand_ok.webp" alt="OK の形の手" width="480" height="480" loading="lazy"></a><figcaption>OK</figcaption></figure>
+<figure><a href="img/fig_hand_heart.webp"><img src="img/fig_hand_heart.webp" alt="指ハートの手" width="480" height="480" loading="lazy"></a><figcaption>指ハート</figcaption></figure>
+<figure><a href="img/fig_hand_count.webp"><img src="img/fig_hand_count.webp" alt="指を折って数える手" width="480" height="480" loading="lazy"></a><figcaption>指折り</figcaption></figure>
+<figure><a href="img/fig_hand_ripple.webp"><img src="img/fig_hand_ripple.webp" alt="指が順に開く手" width="480" height="480" loading="lazy"></a><figcaption>指の波</figcaption></figure>
+<figure><a href="img/fig_hand_snap.webp"><img src="img/fig_hand_snap.webp" alt="指を鳴らす手" width="480" height="480" loading="lazy"></a><figcaption>ぱちん</figcaption></figure>
+<figure><a href="img/fig_hand_coin.webp"><img src="img/fig_hand_coin.webp" alt="指の背でコインを転がす手" width="480" height="480" loading="lazy"></a><figcaption>コイン</figcaption></figure>
+</div>
+<div class="tw"><table class="n"><thead><tr><th></th><th>人差し指</th><th>中指</th><th>薬指</th><th>小指</th></tr></thead><tbody>
+<tr><th>第 1 関節 ÷ 第 2 関節</th><td>0.77</td><td>0.75</td><td>0.75</td><td>0.57</td></tr>
+<tr><th>ばねの速さ</th><td>8.5 Hz</td><td>7.6 Hz</td><td>6.6 Hz</td><td>7.0 Hz</td></tr></tbody></table></div>
+<p>指は、太もも、座面、服、髪、反対の腕、となりの指に当たると、当たった節で止まり、先の節が表面に沿います。親指は、相手の指の腹へ届くように角度を解きます。コインは、指 1 本ぶんを 0.25 秒で渡し、親指が手のひらの下を通して戻します。関節の比は計測の論文から、ばねの速さとつられる割合は見た目で決めた値です（<a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/fingers.js">web/src/fingers.js</a>）。</p>
+</section>
+
+<section id="seats"><h2>腰掛ける</h2>
+<p>最初は、決めた席にしか座れませんでした。今は、マップの物の形から、座れる平らな面を自動で見つけます。5 つのマップで合わせて 38 か所あります。</p>
+<figure class="mid"><a href="img/fig_seats.webp"><img src="img/fig_seats.webp" alt="草原を上から見た図。切り株、ベンチ、木箱の上に、座れる場所と足を出す向きが赤い印で示されている" width="896" height="640" loading="lazy"></a><figcaption>草原で見つけた 10 か所。線は、座ったときに足を出す向き</figcaption></figure>
+<details class="more"><summary>くわしく: 座れる面の見つけ方と、座る動き</summary><ul>
+<li>物の三角形を 5cm の升目に写し、水平で、地面から 30〜52cm の面を集める。</li>
+<li>つながった升目を長方形にまとめ、幅 34cm、奥行き 24cm 以上あり、頭の上が 1m 空き、足を置く所に出っぱりがなければ席にする（<a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/perch.js">web/src/perch.js</a>）。</li>
+<li>前まで歩き、肩ごしに座面を見て、上体を前へ倒しながら 1.35 秒で腰を下ろす。最後の数十 cm で、向きと位置を座面へ合わせる。</li>
+<li>長い席では近づいた所に、まるい席では近づいた向きで座る。</li></ul></details>
+</section>
+
+<section id="wear"><h2>服と着せ替え</h2>
+<p>T シャツとジーンズのほかに 12 着あり、それぞれ色も選べます。服の下に着る体を 1 つ作り、その網目を距離関数の面まで持ち上げ、裾の線で切り抜いて服にしました。体と同じ点から作るので、骨の効き方もそのまま引き継げます。</p>
+<figure class="w"><a href="img/stage_07_wear.webp"><img src="img/stage_07_wear.webp" alt="12 着の服を着たあかね" width="1980" height="1120" loading="lazy"></a></figure>
+<h3>体が服から突き抜けないように</h3>
+<p>服に深く隠れる肌は、最初から描きません。裾から 20mm より奥の肌を消し、その手前の縁は少しずつ内側へ引っ込めています。</p>
+<figure class="svg"><svg viewBox="0 0 400 230" role="img" aria-label="裾の断面。布の縁より外の肌はそのまま、縁から奥へ 20 mm は内側へ引っ込め、その奥の肌は描かない">
+<path d="M24 44H258Q271 44 271 53Q271 62 258 62H24" class="lid"/><path d="M380 100H271L112 122" class="skin"/><path d="M106 122H24" class="gone"/>
+<path d="M271 72V188M112 72V188" class="ax"/><path d="M114 178H269M123 173l-10 5 10 5M260 173l10 5-10 5" class="ray"/>
+<text x="24" y="28">布（縁は折り返す）</text><text x="288" y="88">見える肌</text><text x="191" y="168" text-anchor="middle">20mm</text><text x="24" y="146">描かない肌</text><text x="24" y="216">縁で 0mm、奥で 3.2mm 引っ込める</text></svg><figcaption>裾の断面。縁のすぐ内側だけは肌を残すので、下からのぞいても空洞に見えない</figcaption></figure>
+<p>12 着と 13 の動きの組み合わせで、覆われているはずの肌が外へ出た割合を調べました。平均は 0〜0.45% です。いちばん多いのは、裾の長い浴衣とドレスの足首です。</p>
+<details class="more"><summary>くわしく: 服のデザイン、しわ、ファイル</summary><ul>
+<li>赤い髪に合わせて、服は青、白、濃い緑などを中心に選んだ。浴衣は右前、おはしょりあり、半幅帯は 15〜17cm。プリーツは片ひだ。</li>
+<li>胸、腰、ももなどのゆとりは、型紙の標準値と比べて確かめた（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/ease.py">tools/ease.py</a>、<a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/wear_reference.md">服の根拠</a>）。</li>
+<li>色替えは、絵の透明度に「染める所」を入れ、そこだけ別の色を掛けている。1 枚の絵で 3〜4 色を作れる。</li>
+<li>服のファイルは、頭に説明の JSON、後ろに数値の列が並ぶ独自の形。位置は 16 ビットの整数で、誤差は 0.02mm 以下。着がえるときに読み込み、最近の 4 着ぶんだけ残す。</li>
+<li>脚を大きく開けない服には、歩幅の上限を付けた。浴衣は 0.62 倍、ドレスは 0.80 倍。</li></ul></details>
+</section>
+
+<section id="cloth"><h2>布の計算</h2>
+<p>スカートや上着の裾は、網目の点を動かして布として計算しています。最初は 12 本の骨で動かしていましたが、折れ目が角ばり、座ると板のように広がりました。</p>
+<div class="g g4">
+<figure><a href="img/fig_cloth_skirt_1.webp"><img src="img/fig_cloth_skirt_1.webp" alt="歩いているワンピースの裾" width="800" height="880" loading="lazy"></a><figcaption>歩いているときのスカート</figcaption></figure>
+<figure><a href="img/fig_cloth_skirt_2.webp"><img src="img/fig_cloth_skirt_2.webp" alt="同じスカートに、計算している網目を重ねた図" width="800" height="880" loading="lazy"></a><figcaption>計算している網目。横 44 本、縦 4.6cm 間隔</figcaption></figure>
+<figure><a href="img/fig_cloth_hem_1.webp"><img src="img/fig_cloth_hem_1.webp" alt="パーカーの裾" width="800" height="880" loading="lazy"></a><figcaption>パーカーの裾</figcaption></figure>
+<figure><a href="img/fig_cloth_hem_2.webp"><img src="img/fig_cloth_hem_2.webp" alt="同じ裾に、計算している網目を重ねた図" width="800" height="880" loading="lazy"></a><figcaption>上着の裾は、横 36 本、縦 2.2cm 間隔</figcaption></figure>
+</div>
+<figure class="svg pair"><svg viewBox="0 0 280 246" role="img" aria-label="網目の点をつなぐ決まり。縦糸、横糸、斜め、曲げ、腰からの長さの 5 種類">
+<g class="mesh"><path d="M50 36H230M50 96H230M50 156H230M50 216H230M50 36V216M110 36V216M170 36V216M230 36V216"/></g>
+<path d="M110 96V156" class="k1"/><path d="M170 156H230" class="k2"/><path d="M50 156L110 216M110 156L50 216" class="k3"/><path d="M170 36Q196 96 170 156" class="k4"/><path d="M50 36Q14 126 50 216" class="k5"/>
+<g class="pt"><circle cx="50" cy="36" r="4"/><circle cx="50" cy="96" r="4"/><circle cx="50" cy="156" r="4"/><circle cx="50" cy="216" r="4"/><circle cx="110" cy="36" r="4"/><circle cx="110" cy="96" r="4"/><circle cx="110" cy="156" r="4"/><circle cx="110" cy="216" r="4"/><circle cx="170" cy="36" r="4"/><circle cx="170" cy="96" r="4"/><circle cx="170" cy="156" r="4"/><circle cx="170" cy="216" r="4"/><circle cx="230" cy="36" r="4"/><circle cx="230" cy="96" r="4"/><circle cx="230" cy="156" r="4"/><circle cx="230" cy="216" r="4"/></g><text x="50" y="20">腰（体に固定）</text><text x="50" y="240">裾</text></svg>
+<ul class="keys"><li><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6H34" class="k1"/></svg><span><b>縦糸</b>ほとんど伸びない</span></li><li><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6H34" class="k2"/></svg><span><b>横糸</b>深く座ったときだけ広がる</span></li><li><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6H34" class="k3"/></svg><span><b>斜め</b>ゆがみやすさ</span></li><li><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6H34" class="k4"/></svg><span><b>曲げ</b>折れにくさ。綿の実測値から</span></li><li><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6H34" class="k5"/></svg><span><b>腰からの長さの上限</b>布が垂れ下がるのを防ぐ</span></li></ul><figcaption>点をつなぐ 5 種類の決まり</figcaption></figure>
+<p>計算には XPBD という方法を使い、1 秒を 480 回に細かく刻んでいます（上着は 240 回）。布は、太もも、すね、腰、足、手、床、座面、布どうしに当たります。スマホなどで間に合わないときは、刻みを自動で粗くします。</p>
+<figure><a href="img/cloth_before_after.webp"><img src="img/cloth_before_after.webp" alt="骨で動かしていた布と、計算した布の比較。左が前、右が後" width="1830" height="1570" loading="lazy"></a><figcaption>左が 12 本の骨で動かしていた版、右が布の計算に替えた版</figcaption></figure>
+<h3>ズボン、シャツ、上着の重なり</h3>
+<p>内側の服から順に計算し、外側の布は、内側の服の厚みに当たって止まります。裾の高さとすき間を毎コマ測り、すぐ下の服へ影を落とします。裾が揺れると、影も一緒に動きます。</p>
+<table class="s"><thead><tr><th>部分</th><th>動かし方</th></tr></thead><tbody>
+<tr><td>スカート、コートの裾、浴衣、ドレス</td><td data-h="動かし方">布の計算。ひだは、布の幅に合わせて深さが変わり、開いたり閉じたりする</td></tr>
+<tr><td>シャツ、パーカー、ニット、ジャケット、パジャマの裾</td><td data-h="動かし方">布の計算（細かい網目）</td></tr>
+<tr><td>襟、フード、ひも、マフラー、帯の結び目</td><td data-h="動かし方">3〜5 個の点をつないだ鎖</td></tr>
+<tr><td>袖</td><td data-h="動かし方">着ている服の太さを表にして、腕が入ったらひじを開く。厚い服ほど、腕が体から離れる</td></tr>
+<tr><td>しわ</td><td data-h="動かし方">網目より細かいしわは計算に出ないので、絵で持つ</td></tr></tbody></table>
+<details class="more"><summary>くわしく: 布で苦労した所</summary><ul>
+<li><b>かたさ</b>: 布の試験と同じように、計算の布を台から張り出させ、41.5° まで垂れる長さの半分（曲げ長さ）を測った。綿のシャツ地の実測 2.5〜2.9cm に合わせ、ワンピースは 3.8cm から 2.9cm にした（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/bending.py">tools/bending.py</a>）。</li>
+<li><b>当たりの順番</b>: 体のあとに足を計算すると、座り込むときにかかとが布をお尻へ 27〜56mm 押し込んだ。足を先にしたら、最大 2mm になった。</li>
+<li><b>正座</b>: ひざを折ると裾まわりの長さが足りず、スカートが腰へ上がる。深く座ったときだけ横糸が広がれるようにした。</li>
+<li><b>震え</b>: 座っているときの小さな震えだけをならし、速い動きは遅らせない（1€ フィルターの考え方）。</li>
+<li><b>見た目との分け方</b>: 計算は粗い網目で行い、細かい服のメッシュは、近い 4 点の重みで動かす。</li>
+<li><b>下の服が透けない描き方</b>: 動いた瞬間に数 mm だけ内側の服が出ることがある。上に服がかぶっている部分は、奥行きだけ 16mm（床まで届く裾は 40mm）後ろへ下げて描く。</li></ul>
+<p>資料と、試して失敗したことの一覧は <a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/cloth_reference.md">布の計算の根拠</a> にあります。</p></details>
+<figure class="w"><a href="img/stage_07_wear_motion.webp"><img src="img/stage_07_wear_motion.webp" alt="いろいろな服で動いているところ" width="1980" height="1120" loading="lazy"></a></figure>
+</section>
+
+<section id="web"><h2>ブラウザで動かす</h2>
+<p>スマホでも PC でも、開くだけで動きます。草原、海辺、夜桜の参道、雪原、スタジオの 5 つのマップがあり、草や雪、花びら、波も画像を使わずに描いています。</p>
+<div class="g g5">
+<figure><a href="img/fig_map_field.webp"><img src="img/fig_map_field.webp" alt="花の咲く草原" width="800" height="533" loading="lazy"></a><figcaption>草原</figcaption></figure>
+<figure><a href="img/fig_map_beach.webp"><img src="img/fig_map_beach.webp" alt="夕方の海辺" width="800" height="533" loading="lazy"></a><figcaption>海辺</figcaption></figure>
+<figure><a href="img/fig_map_night.webp"><img src="img/fig_map_night.webp" alt="満月と提灯の参道" width="800" height="533" loading="lazy"></a><figcaption>夜桜の参道</figcaption></figure>
+<figure><a href="img/fig_map_snow.webp"><img src="img/fig_map_snow.webp" alt="小屋とたき火のある雪原" width="800" height="533" loading="lazy"></a><figcaption>雪原</figcaption></figure>
+<figure><a href="img/fig_map_studio.webp"><img src="img/fig_map_studio.webp" alt="明るい部屋" width="800" height="533" loading="lazy"></a><figcaption>スタジオ</figcaption></figure>
+</div>
+<div class="g ui">
+<figure><a href="img/fig_ui_pc.webp"><img src="img/fig_ui_pc.webp" alt="PC の画面。右側に操作のボタンが並ぶ" width="1280" height="760" loading="lazy"></a><figcaption>PC の画面</figcaption></figure>
+<figure><a href="img/fig_ui_phone.webp"><img src="img/fig_ui_phone.webp" alt="スマホの画面。左下に移動、右側にボタン" width="780" height="1520" loading="lazy"></a><figcaption>スマホの画面</figcaption></figure>
+</div>
+<h3>1 コマの中の順番</h3>
+<p>計算は、前の結果を次が使います。順番を間違えると、たとえば布が 1 コマ前の脚に当たります。毎コマ、この順に進めています（<a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/character.js">web/src/character.js</a>）。</p>
+<ol class="pipe">
+<li><b>動きを選ぶ</b>歩く、走る、跳ぶなどの割合を決め、歩幅に時刻をそろえる</li>
+<li><b>再生する</b>元の動きの骨の角度を読む</li>
+<li><b>つなぎ目を消す</b>慣性補間、体の傾き、遅れてつく腕と頭</li>
+<li><b>足</b>地面へ合わせ、ひざと腰を解き直す</li>
+<li><b>腕</b>服に入ったら、ひじを開く</li>
+<li><b>指</b>ばねと当たり</li>
+<li><b>表情、首、目</b>まばたき、口、カメラ目線</li>
+<li><b>髪</b>8 方向の骨と、260 の束</li>
+<li><b>布</b>ズボンとスカート、シャツ、上着の順</li>
+<li><b>描く</b>影、色、輪郭線、仕上げ</li>
+</ol>
+<details class="more"><summary>くわしく: 軽くする工夫</summary><ul>
+<li>モデル（GLB）は 10.6MB、26 個のメッシュ、172,750 枚の三角形。輪郭が角ばる所だけを、読み込んだあとに細かくする。隣の面との角度が 6° を超える辺だけを分け、面のふくらみに合わせて点を持ち上げるので、ファイルは大きくならない（<a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/smooth.js">web/src/smooth.js</a>）。</li>
+<li>画質は「かるい」「ふつう」「きれい」の 3 段。草の本数は 7 千、2 万、6 万 2 千。重いときは、解像度、草、影の順に自動で落とす。</li>
+<li>服は選ぶまで読み込まない。着がえの一覧を開いた時点で先に読み始める。</li>
+<li>古いファイルがブラウザに残って、直したはずの不具合が続いたことがある。ファイルに版の印を付け、新しい版があれば 1 回だけ読み直す。</li>
+<li>設定の画面で動きを記録すると、骨、表情、布の動きがファイル（.akt）になり、Blender の「あかね」のタブで読み込める。頂点の位置は、画面と最大 0.17mm しか違わない。</li></ul></details>
+</section>
+
+<section id="test"><h2>確かめ方</h2>
+<p>見た目だけで判断すると、1 つ直すたびに別の所が壊れます。直した不具合ごとに検査を作り、次からは自動で調べています。</p>
+<table class="s"><thead><tr><th>検査</th><th>調べること</th><th>直す前</th><th>今</th></tr></thead><tbody>
+<tr><td>首 <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/neck.mjs">neck</a></td><td data-h="調べること">待っているだけで首が回らないか。角度と速さ、96 通り</td><td data-h="直す前">72 通り中 33 で失敗</td><td data-h="今">すべて合格</td></tr>
+<tr><td>足 <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/feet.mjs">feet</a></td><td data-h="調べること">坂での沈み、浮き、滑り、足首の角度、204 通り</td><td data-h="直す前">128 で失敗</td><td data-h="今">すべて合格</td></tr>
+<tr><td>目線 <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/gaze.mjs">gaze</a></td><td data-h="調べること">目が合うか、寄り目でないか、まぶたからはみ出さないか、56 通り</td><td data-h="直す前">53 通り中 44 で失敗</td><td data-h="今">すべて合格</td></tr>
+<tr><td>頬 <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/cheek.mjs">cheek</a></td><td data-h="調べること">頬に影がまだらに乗らないか。5 マップ × 13 方向 × 4 つの高さ</td><td data-h="直す前">260 通り中 166 で失敗</td><td data-h="今">すべて合格</td></tr>
+<tr><td>髪 <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/hair.mjs">hair</a></td><td data-h="調べること">顔に埋まった髪の画素の数</td><td data-h="直す前">おどるとき 1,914</td><td data-h="今">14</td></tr>
+<tr><td>動き <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/motion.mjs">motion</a></td><td data-h="調べること">歩き出す、止まる、跳ぶなど 11 場面で、速さの飛びと足の滑り</td><td data-h="直す前">頭の速さの飛び 2.9 m/s</td><td data-h="今">1.1 m/s</td></tr>
+<tr><td>勢い <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/action.mjs">action</a></td><td data-h="調べること">全力疾走、折り返し、連続技のつながり</td><td data-h="直す前">新しい動き</td><td data-h="今">すべて合格</td></tr>
+<tr><td>指 <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/fingers.mjs">fingers</a></td><td data-h="調べること">しぐさの形、関節の範囲、急な飛び</td><td data-h="直す前">新しい動き</td><td data-h="今">すべて合格</td></tr>
+<tr><td>座る <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/seats.mjs">seats</a></td><td data-h="調べること">全部の席へ前と後ろから歩いて座り、立つ</td><td data-h="直す前">新しい動き</td><td data-h="今">すべて合格</td></tr>
+<tr><td>服 <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/wear.mjs">wear</a></td><td data-h="調べること">全部の服と全部の動きで、布の伸び、潜り、震え</td><td data-h="直す前">折り返しで 4.0 倍に伸びる</td><td data-h="今">1.5 倍</td></tr>
+<tr><td>記録 <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/test/take.mjs">take</a></td><td data-h="調べること">ブラウザの動きを Blender に取り込んだときのずれ</td><td data-h="直す前">新しい機能</td><td data-h="今">最大 0.17mm</td></tr>
+<tr><td>モデル <a href="https://github.com/Garashia/akane-character-3d/blob/main/src/checks.py">checks</a></td><td data-h="調べること">まぶたとの当たり、関節の限界、体へのめり込み、設定画との重なり</td><td data-h="直す前">関節 24 か所が限界の外</td><td data-h="今">0 か所</td></tr></tbody></table>
+<p>検査が合っているかも確かめています。わざと悪い設定にして、ちゃんと不合格になるかを見ます。</p>
+</section>
+
+<section id="fail"><h2>失敗したこと</h2>
+<p>うまくいかなかったことのほうが、作り方の参考になるかもしれません。</p>
+<table class="s"><thead><tr><th>起きたこと</th><th>原因</th><th>直し方</th></tr></thead><tbody>
+<tr><td>見ているだけで首が 1 回転する</td><td data-h="原因">カメラを向く首の回転を、毎コマ足し続けていた</td><td data-h="直し方">足す前に、元の角度へ戻す</td></tr>
+<tr><td>直したのに、まだ首が回る</td><td data-h="原因">ブラウザに古いファイルが残っていた</td><td data-h="直し方">ファイルに版の印を付けた</td></tr>
+<tr><td>頬が凹んで見える</td><td data-h="原因">形ではなく、まだらな影</td><td data-h="直し方">影をおさえる絵を足した</td></tr>
+<tr><td>目がいつも上を向き、寄り目</td><td data-h="原因">首が向ききれない角度を、目が埋めていなかった</td><td data-h="直し方">眼球の面の上で黒目の位置を解く</td></tr>
+<tr><td>横を見ると虹彩が消える</td><td data-h="原因">回転の中心が、目の面の丸みとずれていた</td><td data-h="直し方">丸みの中心を軸にした</td></tr>
+<tr><td>書き出したモデルが動かない</td><td data-h="原因">GLB に動きが入っていなかった</td><td data-h="直し方">全部そろわないと書き出しを失敗させる</td></tr>
+<tr><td>髪に黒い点が出る</td><td data-h="原因">1 画素より細い毛束で、色の計算が範囲を超えた</td><td data-h="直し方">頂点の色を範囲の中に収める</td></tr>
+<tr><td>前髪にひびが入って見える</td><td data-h="原因">短い毛だけ、まわりと違う揺れ方をした</td><td data-h="直し方">同じ揺れを割り当てた</td></tr>
+<tr><td>座るとき、手が脚を 5cm 通り抜ける</td><td data-h="原因">手の通り道を確かめていなかった</td><td data-h="直し方">めり込みの検査を足して直した</td></tr>
+<tr><td>下駄で座ると宙に浮く</td><td data-h="原因">下駄の高さだけ、体を上げたままだった</td><td data-h="直し方">座る間だけ高さを戻す</td></tr>
+<tr><td>折り返すと、ひざがスカートを突き抜ける</td><td data-h="原因">布を下へ引く力を強めると突き抜け、弱めると裾が上がる</td><td data-h="直し方">布ではなく動きを変え、もも上げを控えめにした</td></tr>
+<tr><td>歯がリアルすぎる</td><td data-h="原因">1 本ずつ分けて作った</td><td data-h="直し方">1 本の白い帯に戻した</td></tr></tbody></table>
+</section>
+
+<section id="log"><h2>作ってきた順番</h2>
+<table class="s"><thead><tr><th>版</th><th>おもな内容</th></tr></thead><tbody>
+<tr><td>2.0</td><td data-h="おもな内容">以前のモデルを使わず、髪のない頭から作り直し。目を独立した部品に。5 つのマップとデモ</td></tr>
+<tr><td>2.1</td><td data-h="おもな内容">動きを計測論文と関節の限界に合わせ直し。首が回り続ける不具合を修正</td></tr>
+<tr><td>2.2</td><td data-h="おもな内容">坂で足が沈まないように。古いファイルが残る問題を修正</td></tr>
+<tr><td>3.0</td><td data-h="おもな内容">着せ替え 12 着。影をおさえる絵。髪が顔に埋まらないように。鼻の穴を描かないように</td></tr>
+<tr><td>3.1</td><td data-h="おもな内容">カメラ目線と、Live2D のような目の動き</td></tr>
+<tr><td>3.2</td><td data-h="おもな内容">動きの切り替わり、傾き、着地の重さ。胸の形を解剖学の比率に合わせた</td></tr>
+<tr><td>3.3</td><td data-h="おもな内容">布の計算。ズボン、シャツ、上着の重なりと影</td></tr>
+<tr><td>3.4</td><td data-h="おもな内容">全力疾走、折り返し、連続技。指の計算。丸太やベンチに腰掛ける</td></tr>
+<tr><td>3.5</td><td data-h="おもな内容">残っていた問題をまとめて修正。輪郭をなめらかに、歯を白い帯に、髪の束ごとの揺れ、席の自動検出、Blender への記録の取り込み</td></tr></tbody></table>
+<div class="g g2">
+<figure><a href="img/face_before_after.webp"><img src="img/face_before_after.webp" alt="3.4 と 3.5 の顔の比較。輪郭と歯" width="1513" height="906" loading="lazy"></a><figcaption>3.4 と 3.5 の顔。頬からあごの輪郭と、歯を直した</figcaption></figure>
+<figure><a href="img/stage_03_hair.webp"><img src="img/stage_03_hair.webp" alt="髪の付いた頭を 8 方向から見た図" width="1840" height="920" loading="lazy"></a><figcaption>今の頭と髪を 8 方向から</figcaption></figure>
+</div>
+<p>1 つずつの原因と数字は <a href="https://github.com/Garashia/akane-character-3d/blob/main/CHANGELOG.md">修正履歴</a> にあります。</p>
+</section>
+
+<section id="left"><h2>まだ残っていること</h2>
+<ul>
+<li>実際のスマホでの速さは、まだ測れていません。設定の画面に、その端末での速さが出ます。</li>
+<li>布の重さ、空気の抵抗、摩擦は、実際の布を測った値ではなく、見た目で決めた値です。</li>
+<li>腰を下ろす瞬間、ももと座面にはさまれた布が部分的に伸びます。パレオで 2.8 倍、ほかの服で 2.1 倍までです。</li>
+<li>大きく足を出すと、浴衣とドレスの裾から足首が出ることがあります。</li>
+<li>網目より細かいしわは、計算ではなく絵です。</li>
+<li>髪の束ごとの揺れは、ブラウザだけで働きます。Blender では 8 方向の骨の揺れまでです。</li></ul>
+<p>ほかの問題と、わざとそうしている所は <a href="https://github.com/Garashia/akane-character-3d/blob/main/ISSUES.md">未解決の問題</a> に分けて書いています。</p>
+</section>
+
+<section id="own"><h2>自分で作り直す</h2>
+<p>スクリプトはすべて公開しています。設定画がなくても、記録してある測定値からモデルを作れます。</p>
+<table class="s"><tbody>
+<tr><td>モデルを作る</td><td><code>python src/build.py</code></td></tr>
+<tr><td>顔だけ変えて試す</td><td><code>python tools/facelab/run.py</code></td></tr>
+<tr><td>顔の値を変える</td><td><a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/face_params.json">src/akane/face_params.json</a></td></tr>
+<tr><td>色と影の濃さ</td><td><a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/toon.js">web/src/toon.js</a> の先頭</td></tr>
+<tr><td>体の傾きや揺れ</td><td><a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/motion.js">web/src/motion.js</a> の先頭</td></tr>
+<tr><td>指の動き</td><td><a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/fingers.js">web/src/fingers.js</a> の先頭</td></tr>
+<tr><td>布のかたさ</td><td><a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/drape.js">web/src/drape.js</a> と <a href="https://github.com/Garashia/akane-character-3d/blob/main/web/src/hem.js">web/src/hem.js</a> の先頭</td></tr>
+<tr><td>ブラウザ版を作る</td><td><code>cd web && node build.mjs</code></td></tr></tbody></table>
+<p>Blender で開くときは <a href="https://github.com/Garashia/akane-character-3d/blob/main/model/Akane.blend">Akane.blend</a>、使い方は <a href="https://github.com/Garashia/akane-character-3d/blob/main/README.md">README</a> を見てください。</p>
+<details class="more"><summary>参考にした資料</summary><ul>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9801104">綿の布の曲げ長さ</a>、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8646987">デニムの曲げ長さ</a></li>
+<li><a href="https://matthias-research.github.io/pages/publications/XPBD.pdf">XPBD（布の計算）</a>、<a href="https://diglib.eg.org/handle/10.1145/3309486-3340247">Small Steps in Physics Simulation</a>、<a href="https://cristal.univ-lille.fr/~casiez/1euro">1€ フィルター</a></li>
+<li><a href="https://gdcvault.com/play/1025165/Inertialization-High-Performance-Animation-Transitions">慣性補間（GDC）</a></li></ul>
+<p>動きの資料 57 件、服、布の資料は、それぞれ <a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/motion_reference.md">動きの根拠</a>、<a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/wear_reference.md">服の根拠</a>、<a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/cloth_reference.md">布の根拠</a> に、本文まで読んだものと要約だけ確かめたものを分けて載せています。</p></details>
+</section>
+</main></div></div>
+<script type="module">
+// 目次、「全部ひらく」、歩きと走りのグラフ
+const $$ = (q, r = document) => [...r.querySelectorAll(q)], toc = document.querySelector('.toc'), wide = matchMedia('(min-width:1100px)');
+const fit = () => { toc.open = wide.matches; }; fit(); wide.addEventListener('change', fit);
+$$('.toc a').forEach((a) => a.addEventListener('click', () => { if (!wide.matches) toc.open = false; }));
+const seen = new IntersectionObserver((E) => { for (const e of E) if (e.isIntersecting) $$('.toc a').forEach((a) => a.hash === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }, { rootMargin: '-20% 0px -70% 0px' });
+$$('main section').forEach((s) => seen.observe(s));
+const all = document.getElementById('all-open'); all.hidden = false;
+all.onclick = () => { const on = all.getAttribute('aria-pressed') !== 'true'; $$('details.more').forEach((d) => { d.open = on; }); all.setAttribute('aria-pressed', on); all.textContent = on ? '「くわしく」を全部とじる' : '「くわしく」を全部ひらく'; };
+
+const NAME = { Walk: '歩く', Run: '走る', Dash: '全力疾走' }, COL = { Walk: 'var(--c1)', Run: 'var(--c2)', Dash: 'var(--c3)' };
+fetch('gait.json').then((r) => r.json()).then(({ n, clips }) => {
+  for (const box of $$('#gait .plot')) {
+    const k = box.dataset.k, [lo, hi, st] = k === 'thigh' ? [-40, 80, 20] : [0, 120, 20], W = 420, H = 250, x = (i) => 40 + i / n * 366, y = (v) => 222 - (v - lo) / (hi - lo) * 200; let s = '';
+    for (let v = lo; v <= hi; v += st) s += `<path d="M40 ${y(v)}H406" stroke="${v ? '#f0e3e7' : '#c9b2ba'}" style="stroke-width:1"/><text x="33" y="${y(v) + 4}" text-anchor="end">${v}°</text>`;
+    for (const p of [0, 50, 100]) s += `<text x="${x(n * p / 100)}" y="242" text-anchor="${p === 100 ? 'end' : 'middle'}">${p}%</text>`;
+    const at = (c, i) => clips[c][k][i % n];
+    for (const c in NAME) s += `<path d="M${Array.from({ length: n + 1 }, (_, i) => `${x(i).toFixed(1)} ${y(at(c, i)).toFixed(1)}`).join('L')}" stroke="${COL[c]}" stroke-linejoin="round"/>`;
+    for (const c in NAME) { const v = Math.max(...clips[c][k]), i = clips[c][k].indexOf(v); s += `<text class="peak" x="${x(i) - (c === 'Walk' ? 10 : 0)}" y="${y(v) + (c === 'Walk' ? 20 : -8)}" text-anchor="middle">${NAME[c]} ${Math.round(v)}°</text>`; }
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${k === 'thigh' ? 'もも' : 'ひざ'}の角度の移り変わり。数字は下の表にあります">${s}<path class="cur" stroke="#7f656f" style="stroke-width:1" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+    const cur = box.querySelector('.cur'), tip = box.querySelector('.tip'), off = () => { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); };
+    const move = (e) => {
+      const r = box.getBoundingClientRect(), i = Math.max(0, Math.min(n, Math.round(((e.clientX - r.left) / r.width * W - 40) / 366 * n)));
+      cur.setAttribute('d', `M${x(i)} 22V222`); cur.setAttribute('visibility', 'visible'); tip.hidden = false;
+      tip.innerHTML = `${Math.round(i / n * 100)}%` + Object.keys(NAME).map((c) => `<br><i style="background:${COL[c]}"></i>${NAME[c]} ${Math.round(at(c, i))}°`).join('');
+      const px = x(i) / W * r.width; tip.style.left = px > r.width / 2 ? `${px - tip.offsetWidth - 10}px` : `${px + 10}px`;
+    };
+    box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); box.addEventListener('pointerleave', off);
+  }
+  const P = [0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5], row = (c, k) => `<tr><th>${NAME[c]}の${k === 'thigh' ? 'もも' : 'ひざ'}</th>${P.map((p) => `<td>${Math.round(clips[c][k][p / 100 * n])}°</td>`).join('')}</tr>`;
+  document.getElementById('gait-table').innerHTML = `<thead><tr><th>1 周期の</th>${P.map((p) => `<th>${p}%</th>`).join('')}</tr></thead><tbody>${['thigh', 'knee'].map((k) => Object.keys(NAME).map((c) => row(c, k)).join('')).join('')}</tbody>`;
+}).catch(() => { document.getElementById('gait').remove(); });
+</script></body></html>
