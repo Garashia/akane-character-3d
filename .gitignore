@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 *.blend[0-9]*
-# 設定画の原本と、途中の重ね合わせ画像。公開する顔の絵は tools/gallery_refs.py で web/gallery/img/ に書き出す
+# 設定画の原寸の原本と、途中の重ね合わせ画像。公開する絵は tools/gallery_refs.py で web/gallery/img/ と facelab/ref/ に書き出す
 refs/
 private_compare/
 node_modules/

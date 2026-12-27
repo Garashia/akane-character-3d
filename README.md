@@ -80,7 +80,7 @@ python tools/ease.py                 # 服のゆとりを測る
 python tools/take_check.py           # ブラウザの記録が、Blender で同じ形になるかの検査
 
 python tools/export_gallery.py       # 記録ページの画像（renders/ から）
-python tools/gallery_refs.py         # 記録ページの、元の絵と 3D の見比べ（refs/ の原画が必要）
+python tools/gallery_refs.py         # 記録ページの、元の絵を使った図（なぞった線、光線、重ね合わせなど。refs/ の原画が必要）
 python tools/gallery_figures.py      # 記録ページの図（頭の点、網目、毛束、絵、顔の試作、歩きの角度）
 python tools/export_lab.py           # 調整ラボのデータ
 cd web && npm ci && node build.mjs   # docs/ へ公開用ファイルを書き出す
@@ -129,8 +129,8 @@ node test/shots.mjs                  # 記録ページの図（9 方向の顔、
 
 ## 設定画について
 
-顔を作るときに最初に使った絵（9 方向の顔と横顔）は、[記録のページ](https://garashia.github.io/akane-character-3d/gallery/#source)で 3D と見比べられます。画像は `web/gallery/img/ref_*.webp` です。
+顔、全身、髪のない頭、目・眉・鼻・口・耳・髪の部品、表情の絵は、[記録のページ](https://garashia.github.io/akane-character-3d/gallery/#methods)に載せています。それぞれをどう使ったかも、なぞった線や重ね合わせの図と一緒に見られます。画像は `web/gallery/img/ref_*.webp` です。[顔の試作の一覧](https://garashia.github.io/akane-character-3d/facelab/)でも、A に「設定画」を選ぶと見比べられます（`facelab/ref/`）。
 
-ほかの設定画の原本と、途中の重ね合わせ画像は、このリポジトリに含めていません。比較の点数は `facelab/` と `analysis/` に残しています。比較をやり直すには、手元の原画を `refs/` に置いてください。
+原寸の原本は、このリポジトリに含めていません。比較の点数は `facelab/` と `analysis/` に残しています。比較をやり直すには、手元の原画を `refs/` に置いてください。
 
 以前のモデルは `archive/v1/` に残しています。

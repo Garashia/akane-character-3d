@@ -63,7 +63,7 @@ def palette(o):
     from scipy.cluster.vq import kmeans2
     from skimage.color import rgb2lab, lab2rgb
     ref = np.asarray(need_ref(o.view))
-    a, b = F.px(o.x0, o.z1, o.view), F.px(o.x1, o.z0, o.view)
+    a, b = (np.clip(F.px(*v, o.view), 0, F.RES) for v in ((o.x0, o.z1), (o.x1, o.z0)))     # 画面の外は切り捨てる
     q = rgb2lab(ref[int(a[1]):int(b[1]), int(a[0]):int(b[0])].reshape(-1, 3)[::7] / 255.0)
     c, l = kmeans2(q, o.k, seed=1, minit="++")
     n = np.bincount(l, minlength=o.k)

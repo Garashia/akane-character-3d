@@ -57,6 +57,9 @@
 - [制作の記録](https://garashia.github.io/akane-character-3d/gallery/)を書き直しました。測り方から、頭、目、髪、色、骨、動き、指、服、布、検査、失敗したことまでを、図と数字でまとめています。
 - 走るときと歩くときのひざの角度を測り直し、[動きの根拠](analysis/motion_reference.md)の値を直しました（走り 86° → 88°、歩き 61° → 63°）。動きは変えていません。
 - 顔を作るときに最初に使った絵（9 方向の顔と横顔）を、[制作の記録](https://garashia.github.io/akane-character-3d/gallery/#source)に載せました。正面・斜め・横は、線を動かして今の 3D と見比べられます（`tools/gallery_refs.py`）。
+- [制作の記録](https://garashia.github.io/akane-character-3d/gallery/#methods)に、モデル作りで使った手法の一覧を足しました。光線で目の絵を顔に貼る、まつげや口を絵からなぞる、耳を高さの絵から作る、毛束を面に載せる、体の網目から服を切り出すなどを、元の絵と図で説明しています。
+- [顔の試作の一覧](https://garashia.github.io/akane-character-3d/facelab/)で、設定画を選んで見比べられるようにしました。初めに選ばれる顔が、いちばん新しい 14 番ではなく 12 番になっていたのも直しました。
+- `tools/facelab/facelab.py palette` に、画像の外へはみ出す範囲を渡すと止まったのを直しました。
 
 ## 3.4.0
 
