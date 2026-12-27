@@ -56,6 +56,7 @@
 - 突き抜けの検査（`src/fitcheck.py`）で、正座のすねなど、地面に付いて見えない所を数えないようにしました。
 - [制作の記録](https://garashia.github.io/akane-character-3d/gallery/)を書き直しました。測り方から、頭、目、髪、色、骨、動き、指、服、布、検査、失敗したことまでを、図と数字でまとめています。
 - 走るときと歩くときのひざの角度を測り直し、[動きの根拠](analysis/motion_reference.md)の値を直しました（走り 86° → 88°、歩き 61° → 63°）。動きは変えていません。
+- 顔を作るときに最初に使った絵（9 方向の顔と横顔）を、[制作の記録](https://garashia.github.io/akane-character-3d/gallery/#source)に載せました。正面・斜め・横は、線を動かして今の 3D と見比べられます（`tools/gallery_refs.py`）。
 
 ## 3.4.0
 

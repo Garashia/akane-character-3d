@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 *.blend[0-9]*
-# 設定画の原本と、設定画を含む重ね合わせ画像は公開リポジトリに置かない
+# 設定画の原本と、途中の重ね合わせ画像。公開する顔の絵は tools/gallery_refs.py で web/gallery/img/ に書き出す
 refs/
 private_compare/
 node_modules/
