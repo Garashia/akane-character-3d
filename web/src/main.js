@@ -7,6 +7,7 @@ import { Post, Sparkles } from './post.js';
 import { Action, ACT, MOVES } from './action.js';
 import { Effects } from './fx.js';
 import { Seats } from './seats.js';
+import { perch } from './perch.js';
 import { TRICKS } from './fingers.js';
 
 const $ = (s) => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
@@ -38,6 +39,8 @@ blob.renderOrder = 2; scene.add(blob);
 
 let W = null, ch = null, busy = false, scaleDpr = 1, act = null, seats = null, still = 0, met = false, fidget = 22; const fx = new Effects(scene);      // act: 勢いのある動き、seats: 腰掛ける所、still: 動かずにいる秒数、met: 一度でも操作したか
 const P = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, vy: 0, air: false, landT: 0 }, D = new Drive(), GO = { rest: new THREE.Vector3() };
+// 深くためる跳び方: 押し始めてからこの秒数たっても押していたら切り替える、深い動きのどこから始めるか、離れる時刻、跳び出す速さ（m/s）
+const JUMP = { wait: .15, from: .20, off: .66, speed: 3.4 };
 const C = { yaw: 0, pitch: .10, dist: 3.4, tDist: 3.4, tYaw: 0, tPitch: .10, h: 1.1, free: false };
 
 // ---------------------------------------------------------------- 足あと
@@ -63,7 +66,7 @@ async function go(id, instant) {
   if (busy) return; busy = true; const m = MAPS.find((x) => x.id === id) || MAPS[0];
   if (!instant) { $('#fade').classList.add('on'); await wait(380); }
   if (W) drop(W);
-  const q = TIERS[S.tier]; W = m.make({ grass: q.grass, fx: calm ? q.fx * .3 | 0 : q.fx }); scene.add(W.group);
+  const q = TIERS[S.tier]; W = m.make({ grass: q.grass, fx: calm ? q.fx * .3 | 0 : q.fx }); perch(W); scene.add(W.group);
   scene.fog = new THREE.Fog(W.fog[0], W.fog[1], W.fog[2]); renderer.setClearColor(W.fog[0]);
   sun.color.set(W.light.sunCol); sun.intensity = W.light.sunI; hemi.color.set(W.light.skyCol); hemi.groundColor.set(W.light.gndCol); hemi.intensity = W.light.hemiI;
   toonLight.uSun.value.set(W.char.sun); toonLight.uAmb.value.set(W.char.amb); toonLight.uRimCol.value.set(W.char.rimCol); toonLight.uRimAdd.value = W.char.rim;
@@ -149,13 +152,13 @@ function resize() {
 addEventListener('resize', resize);
 
 // ---------------------------------------------------------------- 入力
-const key = {}, stick = { x: 0, y: 0, id: null }; let runLock = false, jumpQ = false, hitQ = false, dodgeQ = false;
+const key = {}, stick = { x: 0, y: 0, id: null }; let runLock = false, jumpQ = false, hitQ = false, dodgeQ = false, jumpHold = false;
 const KEYS = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
 addEventListener('keydown', (e) => {
   if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey) return;
   if (KEYS[e.code]) { key[KEYS[e.code]] = 1; if (e.code.startsWith('Arrow')) e.preventDefault(); return; }
   if (e.repeat) return;
-  if (e.code === 'Space' && !e.target.closest('button')) { jumpQ = true; e.preventDefault(); }
+  if (e.code === 'Space' && !e.target.closest('button')) { if (!e.repeat) jumpQ = true; jumpHold = true; e.preventDefault(); }
   else if (e.code === 'KeyJ') hitQ = true; else if (e.code === 'KeyK') dodgeQ = true; else if (e.code === 'KeyF') sitHere(); else if (e.code === 'KeyR') trick(TRICKS[trickI++ % TRICKS.length].id);
   else if (/^Digit[1-7]$/.test(e.code)) emote(EMOTES[+e.code[5] - 1].id);
   else if (e.code === 'KeyE') cycleFace(1); else if (e.code === 'KeyQ') cycleFace(-1);
@@ -244,7 +247,7 @@ function buildUI() {
   for (const f of FACES) { const b = el('button', 'fac', `<i>${f.icon}</i><span>${f.label}</span>`); b.dataset.id = f.id; b.onclick = () => setFace(f.id); $('#acts .faces').append(b); }
   document.querySelectorAll('[data-sheet]').forEach((b) => { b.onclick = () => sheet(b.dataset.sheet); });
   document.querySelectorAll('.sheet .x').forEach((b) => { b.onclick = () => sheet(null); });
-  $('#jump').onpointerdown = (e) => { e.preventDefault(); jumpQ = true; }; $('#run').onclick = () => { runLock = !runLock; $('#run').setAttribute('aria-pressed', runLock); };
+  $('#jump').onpointerdown = (e) => { e.preventDefault(); jumpQ = jumpHold = true; }; addEventListener('pointerup', () => { jumpHold = false; }); addEventListener('pointercancel', () => { jumpHold = false; }); $('#run').onclick = () => { runLock = !runLock; $('#run').setAttribute('aria-pressed', runLock); };
   $('#hit').onpointerdown = (e) => { e.preventDefault(); hitQ = true; }; $('#dodge').onpointerdown = (e) => { e.preventDefault(); dodgeQ = true; }; $('#sit').onclick = () => { if (seats.state === 'sit') ch.rise(1.45); else sitHere(); };
   $('#photo').onclick = photo; $('#talk').onclick = () => { met = true; chat(); };
   const slider = (sel, k, fn) => { const i = $(sel); i.value = S[k]; i.oninput = () => { S[k] = +i.value; store.set(k, S[k]); fn?.(); }; fn?.(); };
@@ -298,7 +301,9 @@ function move(dt) {
     const v = Math.hypot(P.vel.x, P.vel.z), leap = v > 2.2 && !act.calm, p = ch.phase; P.prep = v > 1.8 ? .10 : .30; if (ch.emote) ch.stop(.1); P.leap = leap ? (p > .35 && p < .86 ? 'Leap' : 'LeapR') : null;
     if (leap) ch.play(P.leap, .16); else { ch.play('Jump', v > 1.8 ? .20 : .15); ch.act.Jump.time = .30 - P.prep; } marks();
   } jumpQ = false;
-  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = 2.9; P.late = -P.prep; if (P.leap) fx.dust(P.pos, tmp.copy(P.vel).multiplyScalar(-.15), 4); } }
+  // 押したままなら、もっと深くしゃがんで高く跳ぶ（JUMP）。すぐ離せば、いつもの跳び方
+  if (P.prep > 0 && !P.deep && jumpHold && ch.act.JumpDeep && !P.leap && ch.cur === 'Jump' && !act.calm && .30 - P.prep >= JUMP.wait && Math.hypot(P.vel.x, P.vel.z) < 1) { P.deep = true; ch.play('JumpDeep', .14); ch.act.JumpDeep.time = JUMP.from; P.prep = JUMP.off - JUMP.from; }
+  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = P.deep ? JUMP.speed : 2.9; P.deep = false; P.late = -P.prep; if (P.leap) fx.dust(P.pos, tmp.copy(P.vel).multiplyScalar(-.15), 4); } }
   if (P.air) { const h = P.late ?? dt; P.late = null; P.vy -= 9.8 * h; P.pos.y += (P.vy + 4.9 * h) * h; if (P.vy < 0 && P.pos.y <= g) { ch.kick = { v: new THREE.Vector3(0, P.vy, 0), t: Math.max(0, dt - (g - P.pos.y) / -P.vy) }; P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .16); else { ch.stop(.17); ch.phase = P.leap === 'LeapR' ? .5 : 0; if (P.leap) fx.dust(P.pos, tmp.copy(P.vel).multiplyScalar(.12), 4); } } } else P.pos.y = g;
   if (!P.air && ch.cur === 'Land' && Math.hypot(P.vel.x, P.vel.z) > .8) ch.stop(.24);
   const up = Math.max(0, P.pos.y - g), free_ = !held && !seated; Object.assign(GO, { moving: go || (held && act.state !== 'guard'), air: P.air, fall: P.air ? (P.vy + Math.sqrt(P.vy * P.vy + 19.6 * up)) / 9.8 : 0, vel: Math.hypot(P.vel.x, P.vel.z), acc: P.air || !free_ ? 0 : D.ac, spin: free_ ? D.spin : 0, err: free_ ? D.err : 0 }); GO.rest.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)).multiplyScalar(P.air || !free_ ? 0 : D.rest || 0); if (seats.state === 'align') GO.rest.set(seats.left.x, 0, seats.left.z); ch.go = GO;
@@ -369,7 +374,7 @@ $('#ver').textContent = `版 ${__VERSION__}（${__MARK__}）`;
     seats.onsit = () => { marks(); const L = REST[W.id]; setTimeout(() => { if (seats.state === 'sit') say(L[restI++ % L.length], 3.4); }, 1900); }; buildUI();
     const fit = qs.get('wear') || store.get('wear', 'casual'); if (fit !== 'casual') await dress(fit, qs.get('tint') ?? undefined, true);
     await go(qs.get('map') || store.get('map', 'field'), true); marks(); renderer.compile(scene, cam);
-    window.__akane = { TRICKS, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: () => { jumpQ = true; }, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
+    window.__akane = { TRICKS, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: (hold = false) => { jumpQ = true; jumpHold = hold; }, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
     $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready');
     if (qs.has('manual')) return;                                      // 検査用: 自動で進めず frame() を外から呼ぶ
     requestAnimationFrame((t) => { last = t; loop(t); });

@@ -8,6 +8,7 @@ const REST = 115.19 * DEG;                                                      
 const HEEL = [.006, -.106], ANK = [.092, -.048], BALL = [.030, .062];                       // かかと・足首・母指球の [高さ, 前後]。rig.py と同じ
 
 export const FEET = {
+  sag: [8, .5],                                  // 歩いているとき、腰を下げる・戻す速さ（1/秒）。戻すのを遅くすると、坂で一歩ごとに揺れない
   early: .30,         // 宙にある足のために腰を下げ始める早さ。1 に近いほど、着く直前まで下げない（腰が急に落ちる）
   soft: 26,           // 足が届かないとき、腰を届く高さまで下げる速さ 1/s
   slack: .018,        // その間、届かない分をここまでは許す m（つま先を伸ばして補う）
@@ -70,7 +71,7 @@ export class Feet {
     // 腰は両足の平均の高さ。伸ばしても届かない足があれば、届くところまで下げる。下げるのは早く、戻すのはゆっくりにして、坂では低めの腰を保つ（一歩ごとに揺れない）
     const want = Math.min(mean, top);
     if (ch.chair && /^Chair/.test(ch.cur || '')) this.drop = Seats.drop(ch);
-    else { const d = damp(this.drop, want, want < this.drop ? 16 : up > .01 ? 12 : ch.speed > .3 ? 1.6 : 6, dt); this.drop = Math.min(d, Math.max(top, Math.min(damp(this.drop, top, this.o.soft, dt), top + this.o.slack))); }
+    else { const d = damp(this.drop, want, want < this.drop ? this.o.sag[0] : up > .01 ? 12 : ch.speed > .3 ? this.o.sag[1] : 6, dt); this.drop = Math.min(d, Math.max(top, Math.min(damp(this.drop, top, this.o.soft, dt), top + this.o.slack))); }
     const hips = ch.bones.Hips, hp = hips.getWorldPosition(V()); hp.y += this.drop; hips.position.copy(hips.parent.worldToLocal(hp)); hips.updateMatrixWorld(true);
     for (const l of this.legs) l.foot.getWorldPosition(l.A0);
     ch.body.apply(dt); const D = V();                                    // 腰から上の傾き。足は、宙にいる間だけ体と一緒に動かす

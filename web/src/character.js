@@ -233,7 +233,7 @@ export class Character {
   }
   reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.soft.reset(); this.body.reset(); this.fingers.reset(); this.arms.reset(); this.wear?.reset(); }
 }
-const AIR = { Jump: 'Fall', Leap: 'LeapFall', LeapR: 'LeapFallR' };
+const AIR = { Jump: 'Fall', JumpDeep: 'Fall', Leap: 'LeapFall', LeapR: 'LeapFallR' };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 function stripAlpha(g) {

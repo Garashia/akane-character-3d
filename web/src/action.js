@@ -5,7 +5,7 @@ const clamp = THREE.MathUtils.clamp, sm = THREE.MathUtils.smoothstep, damp = THR
 
 // 数値はここだけ直せばよい（秒、m/s、rad）
 export const ACT = {
-  run: 3.5, dash: { speed: 6.0, wait: .55, half: .28, room: 20 },                       // 全力疾走: まっすぐ走り続けて wait 秒たつと入る。half: 加速の半減時間、room: これより狭いマップでは走らない
+  run: 3.5, dash: { speed: 6.0, wait: .55, half: .28, room: 5.5 },                       // 全力疾走: まっすぐ走り続けて wait 秒たつと入る。half: 加速の半減時間、room: 走っていく先に、これだけの距離（m）が空いていれば走る。端が近づくと、手前で自然に緩める
   turn: { min: 2.2, angle: 1.95, plant: .30, brake: .30, go: .40, sec: .68, pin: [.24, .50] },     // 折り返し: この速さ以上で、この角度以上に向きを変えたとき。横向きになる → 止まる → 押し出す時刻
   brake: { min: 2.6, sec: .20, per: .026 },                                             // 急停止: 滑る秒数 = sec + per × 速さ
   guard: 2.4, face: 2.4,                                                                // 構えを保つ秒数、この距離までの的へ向き直る
@@ -19,6 +19,11 @@ export const MOVES = /^(Guard|OneTwo|Kick|SpinKick|SpinHand|Palm|Dodge)$/;
 
 export class Action {
   constructor({ ch, P, D, fx, world }) { Object.assign(this, { ch, P, D, fx, world }); this.reset(); }
+  // 進む向きに、マップの端や物までどれだけ空いているか（m）
+  ahead() {
+    const W = this.world(), p = this.P.pos, x = Math.sin(this.P.yaw), z = Math.cos(this.P.yaw), b = p.x * x + p.z * z, R = W.bound; let d = -b + Math.sqrt(Math.max(0, b * b + R * R - p.x * p.x - p.z * p.z)); if (W.minZ !== undefined && z < -.05) d = Math.min(d, (p.z - W.minZ) / -z);
+    for (const [sx, sz, r] of W.solid) { const dx = sx - p.x, dz = sz - p.z, t = dx * x + dz * z; if (t > 0 && t < d && Math.abs(dx * z - dz * x) < r + .20) d = t - r; } return d;
+  }
   reset() { this.state = null; this.fast = 0; this.queue = false; this.t = 0; this.hold = 0; this.freeze = 0; this.shake = 0; this.dash = 0; this.push = V(); this.ch.pin = null; this.done = {}; }
   // スカートと水着のときは、脚を高く上げない動きだけを使う
   get calm() { const w = this.ch.wear; return !!(w?.now && (w.now.h.kneel || /^(bikini|pareo)$/.test(w.id))); }
@@ -27,7 +32,7 @@ export class Action {
 
   // 走る速さ。まっすぐ走り続けると全力疾走になる
   top(dt, on, err) {
-    const A = ACT, ok = on && this.world().bound > A.dash.room && (this.ch.wear?.stride ?? 1) > .93; this.fast = ok && Math.abs(err) < .6 ? this.fast + dt : on ? Math.max(0, this.fast - dt * 3) : 0;
+    const A = ACT, ok = on && this.ahead() > A.dash.room * (this.dash > .3 ? .75 : 1) && (this.ch.wear?.stride ?? 1) > .93; this.fast = ok && Math.abs(err) < .6 ? this.fast + dt : on ? Math.max(0, this.fast - dt * 3) : 0;
     this.dash = damp(this.dash, this.fast > A.dash.wait ? 1 : 0, Math.LN2 / A.dash.half, dt); return A.run + (A.dash.speed - A.run) * this.dash;
   }
 

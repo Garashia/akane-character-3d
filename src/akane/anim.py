@@ -143,6 +143,25 @@ def jump(P, t):
     return P
 
 
+def jump_deep(P, t):
+    """反動を深くつけた跳躍（押したままのジャンプ）。0〜.66 秒が地面にいる時間（位相 .6875 で離れる）
+
+    垂直跳びの反動は、しゃがみ始めから離れるまで約 0.66 秒、そのうち伸び上がりが 0.2〜0.3 秒。腰を 300mm 下げ、0.21 秒で
+    354mm 押し上げて、毎秒 3.4m で離れる（v = 2 × 0.354 / 0.21）。腕は後ろへ大きく引き、伸び上がりに合わせて前から上へ振り抜く。
+    """
+    T0, TO = .469, .6875; c = key(t, [(0, 0), (T0, 1), (1, 1)]); u = np.clip((t - T0) / (TO - T0), 0, 1); h = u ** 1.5
+    d = key(t, [(0, 0), (T0 - .02, 1), (.76, 0), (1, 0)]); a = key(t, [(0, 0), (.675, 0), (.93, 1), (1, 1)])
+    back = key(t, [(0, 0), (.42, 1), (.72, 0), (1, 0)]); up = key(t, [(0, 0), (.42, 0), (.95, 1), (1, 1)])
+    P.T = np.array([0, 62 * d - 6 * h, lerp(-300 * c, 54, u * u) - 4 * (1 - u * u)])
+    P.rot("Hips", 34 * d - 4 * up).rot("Spine", 12 * d - 8 * up).rot("Chest", 5 * d - 8 * up).rot("Head", -36 * d + 8 * up)
+    for s, k in (("L", 1), ("R", -1)):
+        P.rs("Shoulder", s, 6 * back, -9 * up, 0).rs("UpperArm", s, 58 * back - (128 if k > 0 else 104) * up, 1 - 16 * back - 24 * up, 0).rs("LowerArm", s, -22 - 20 * up, 8, 0).curl(s, 20 - 12 * up, spread=6 * up, thumb=10)
+        y, z = G.BALL + G._r(46 * h) @ (G.ANKLE - G.BALL)
+        tuck = np.array([k * 82, AN[1] + (-60 if k > 0 else 90), AN[2] + (175 if k > 0 else 78)])
+        P.leg(s, lerp(np.array([k * AN[0], y, z]), tuck, a), (lerp(46 * h, 26 if k > 0 else 44, a), 0, 5 + 3 * d), toe=-34 * h * (1 - a))
+    return P
+
+
 def fall(P, t):
     w = S(2 * PI * t)
     P.T = np.array([0, 0, -6])
@@ -679,14 +698,14 @@ def snap(P, t):
 
 
 STEP = {"OneTwo": onetwo_step, "Kick": kick_step, "SpinKick": spinkick_step, "SpinHand": spinkick_step, "Palm": palm_step, "Dodge": dodge_step, "Brake": brake_step, "BrakeR": brake_step}
-RATE = {"Walk": 2, "Run": 2, "Dash": 4, "SpinKick": 2, "SpinHand": 2, "Kick": 2, "OneTwo": 2, "Palm": 2, "Dodge": 2, "Jump": 2, "Leap": 2, "LeapR": 2, "Brake": 2, "BrakeR": 2, "TurnL": 2, "TurnR": 2}                   # 公開用のデータで、1 秒 30 コマの何倍の細かさで記録するか
+RATE = {"Walk": 2, "Run": 2, "Dash": 4, "SpinKick": 2, "SpinHand": 2, "Kick": 2, "OneTwo": 2, "Palm": 2, "Dodge": 2, "Jump": 2, "JumpDeep": 2, "Leap": 2, "LeapR": 2, "Brake": 2, "BrakeR": 2, "TurnL": 2, "TurnR": 2}                   # 公開用のデータで、1 秒 30 コマの何倍の細かさで記録するか
 
 
 # 名前: (関数, 秒, ループするか, 進む速さ m/s)
 CLIPS = {
     "Idle": (idle, 4.0, True, 0), "Walk": (walk, G.WALK["sec"], True, G.WALK["L"] / 1000 / G.WALK["sec"]), "Run": (run, G.RUN["sec"], True, G.RUN["L"] / 1000 / G.RUN["sec"]),
     "Dash": (dash, G.DASH["sec"], True, G.DASH["L"] / 1000 / G.DASH["sec"]), "Brake": (brake, .70, False, 0), "BrakeR": (brake_r, .70, False, 0), "TurnL": (turn_l, .70, False, 0), "TurnR": (mirror(turn_l), .70, False, 0), "Leap": (leap, .60, False, 0), "LeapFall": (leapfall, 1.2, True, 0), "LeapR": (mirror(leap), .60, False, 0), "LeapFallR": (mirror(leapfall), 1.2, True, 0),
-    "Jump": (jump, .60, False, 0), "Fall": (fall, 1.2, True, 0), "Land": (land, .80, False, 0),
+    "Jump": (jump, .60, False, 0), "JumpDeep": (jump_deep, .96, False, 0), "Fall": (fall, 1.2, True, 0), "Land": (land, .80, False, 0),
     "Wave": (wave, 2.8, False, 0), "Cheer": (cheer, 2.6, False, 0), "Bow": (bow, 4.3, False, 0), "Think": (think, 3.6, False, 0),
     "Stretch": (stretch, 3.4, False, 0), "Sit": (sit, 4.0, True, 0), "Seiza": (seiza, 4.0, True, 0), "SitDown": (sit_down, 1.3, False, 0), "SeizaDown": (seiza_down, 1.7, False, 0), "Dance": (dance, 4.0, True, 0), "Shift": (shift, 3.0, False, 0),
     "Guard": (guard, 1.2, True, 0), "OneTwo": (onetwo, .72, False, 0), "Kick": (kick, .92, False, 0), "SpinKick": (spinkick, 1.05, False, 0), "Palm": (palm, .74, False, 0), "SpinHand": (spinhand, 1.0, False, 0), "Dodge": (dodge, .58, False, 0),
