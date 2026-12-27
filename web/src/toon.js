@@ -18,7 +18,8 @@ export const light = {
 // 揺れた髪を、顔の表面の外へ押し戻す。頭は「中心からの距離の表」で表す（build.py が書き出す）
 const HEAD = /* glsl */`
 #ifdef IS_HAIR
-uniform sampler2D uHeadR; uniform vec3 uHeadC; uniform mat4 uHead, uHeadInv;
+uniform sampler2D uHeadR, uLock; uniform vec3 uHeadC; uniform mat4 uHead, uHeadInv; attribute vec2 aLock;
+vec3 lockOff() { return transpose(mat3(modelMatrix)) * texelFetch(uLock, ivec2(int(aLock.x + 0.5), 0), 0).xyz * aLock.y / dot(modelMatrix[0].xyz, modelMatrix[0].xyz); }        // 毛束ごとの揺れ（locks.js）
 float headR(vec3 d) { return textureLod(uHeadR, vec2(atan(d.x, d.z) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415927 + 0.5), 0.0).r * 0.2; }
 vec3 clearHead(vec3 p, vec3 rest) {                          // p: いまのモデル座標、rest: 休み姿勢の位置
   vec3 r0 = rest - uHeadC, v = (uHeadInv * (modelMatrix * vec4(p, 1.0))).xyz - uHeadC; float l0 = length(r0), l = length(v);
@@ -75,12 +76,12 @@ void main() {
   #endif
   #include <skinning_vertex>
   #ifdef IS_HAIR
-  transformed = clearHead(transformed, position);
+  transformed = clearHead(transformed + lockOff(), position);
   #endif
   vP = (modelMatrix * vec4(transformed, 1.0)).xyz;
   #include <project_vertex>
   #ifdef LAYER
-  { float k = uBack.z * smoothstep(uBack.x, uBack.x + 0.04, position.y) * (1.0 - smoothstep(uBack.y - 0.04, uBack.y, position.y)) * step(abs(position.x), 0.24);
+  { float k = mix(uBack.z, max(uBack.z, 0.045), smoothstep(uBack.x + 0.16, uBack.x + 0.24, position.y)) * smoothstep(uBack.x, uBack.x + 0.04, position.y) * (1.0 - smoothstep(uBack.y - 0.04, uBack.y, position.y)) * step(abs(position.x), 0.24);
     vec4 q = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - k, 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }
   #endif
   #include <fog_vertex>
@@ -221,7 +222,7 @@ void main() {
   #include <morphtarget_vertex>
   #include <skinning_vertex>
   #ifdef IS_HAIR
-  transformed = clearHead(transformed, position);
+  transformed = clearHead(transformed + lockOff(), position);
   #endif
   vec4 c = modelViewMatrix * vec4(transformed, 1.0);
   vCut = _ow < -0.15 ? 2.0 : 0.0;                           // わきの折れ目の奥には線を描かない
@@ -239,7 +240,7 @@ void main() {
   transformed += normalize(objectNormal) * w;
   #include <project_vertex>
   #ifdef FOLD
-  { float k = uBack.z * smoothstep(uBack.x, uBack.x + 0.04, position.y) * (1.0 - smoothstep(uBack.y - 0.04, uBack.y, position.y)) * step(abs(position.x), 0.24);
+  { float k = mix(uBack.z, max(uBack.z, 0.045), smoothstep(uBack.x + 0.16, uBack.x + 0.24, position.y)) * smoothstep(uBack.x, uBack.x + 0.04, position.y) * (1.0 - smoothstep(uBack.y - 0.04, uBack.y, position.y)) * step(abs(position.x), 0.24);
     vec4 q = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - k, 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }
   #endif
   gl_Position.z += 0.00002 * gl_Position.w;
@@ -261,7 +262,7 @@ void main() {
 }`;
 
 // 頭の表面までの距離の表（0.2 m = 1）と、頭の骨の今の位置。髪の材質が共有する
-export const head = { uHeadR: { value: null }, uHeadC: { value: new THREE.Vector3() }, uHead: { value: new THREE.Matrix4() }, uHeadInv: { value: new THREE.Matrix4() } };
+export const head = { uHeadR: { value: null }, uLock: { value: null }, uHeadC: { value: new THREE.Vector3() }, uHead: { value: new THREE.Matrix4() }, uHeadInv: { value: new THREE.Matrix4() } };
 export function setHead(h) {
   const b = Uint8Array.from(atob(h.r), (c) => c.charCodeAt(0)), q = new Uint16Array(b.buffer), a = new Uint16Array(q.length);
   for (let i = 0; i < q.length; i++) a[i] = THREE.DataUtils.toHalfFloat(q[i] / 40000);

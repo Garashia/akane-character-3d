@@ -77,6 +77,8 @@ export class Wardrobe {
       this.parts = parts; this.ch.model.add(G); return { G, parts };
     })());
   }
+  // 着がえる前に、ファイルだけを先に取っておく（ブラウザのキャッシュに入る。形や絵は、着るときに組み立てる）
+  async warm(id) { if (id === 'casual' || this.cache.has(id)) return; const { h } = unpack(await this.file(id + '.bin')); await Promise.all([...new Set(h.meshes.flatMap((d) => [d.tex, d.ntex]).filter(Boolean))].map(async (n) => (await fetch(this.base + n + '.webp' + this.ver)).blob())); }
   async load(id) {
     if (!this.cache.has(id)) this.cache.set(id, (async () => {
       const { h, at } = unpack(await this.file(id + '.bin')), tl = new THREE.TextureLoader(), maps = {}, G = new THREE.Group(), geos = h.meshes.map((d) => geometry(d, at)); G.visible = false;
@@ -131,7 +133,7 @@ export class Wardrobe {
     for (const [id, x] of L.slice(4)) { if (x === this.now) continue; this.cache.delete(id); x.G.removeFromParent(); x.G.traverse((m) => { if (!m.isMesh) return; m.geometry.dispose(); m.material.uniforms.uMap?.value?.dispose(); m.material.uniforms.uNormal?.value?.dispose(); m.material.dispose(); const i = this.ch.outlines.indexOf(m); if (i >= 0) this.ch.outlines.splice(i, 1); }); x.sk.dispose(); x.hsk?.dispose(); Object.values(x.fsk).forEach((s) => s.dispose()); }
   }
   get trunk() { return this.now ? this.now.trunk : this.plainTrunk; }                          // 着ている服の、胴のいちばん外側の面
-  update(dt) { for (const d of this.dynamic) { if (d instanceof Drape) { d.wind.copy(this.wind).multiplyScalar(this.gust()); d.floor.copy(this.ch.root.position); d.floor.y -= this.lift + (this.ch.air || 0); d.up.copy(this.ch.feet.n); d.seat = this.ch.chair?.box || null; { const v = this.ch.vigor || 0, k = d.seat ? 0 : d.low < .3 ? (v > .9 ? LONG : 0) : v, n = d.keep || 0; d.keep = n + (k - n) * (1 - Math.exp(-(k > n ? 30 : 5) * dt)); } d.update(dt); } else d.update(dt, this.wind); } this.shade(); }
+  update(dt) { const t0 = performance.now(); for (const d of this.dynamic) { if (d instanceof Drape) { d.wind.copy(this.wind).multiplyScalar(this.gust()); d.floor.copy(this.ch.root.position); d.floor.y -= this.lift + (this.ch.air || 0); d.up.copy(this.ch.feet.n); d.seat = this.ch.chair?.box || null; { const v = this.ch.vigor || 0, k = d.seat ? 0 : d.low < .3 ? (v > .9 ? LONG : 0) : v, n = d.keep || 0; d.keep = n + (k - n) * (1 - Math.exp(-(k > n ? 30 : 5) * dt)); } d.update(dt); } else d.update(dt, this.wind); } this.shade(); this.cost = (this.cost || 0) * .95 + (performance.now() - t0) * .05; }
   // 裾の影の表を、内側の服の材質へ渡す
   shade() { const o = this.now || this.tee; if (!o) return; const top = o.hem || o.drape, put = (d, L) => { if (!d || !L.length) return; const U = L[0].uniforms; hemLine(d, U); for (const m of L) { m.uniforms.uHem = U.uHem; m.uniforms.uHemInv = U.uHemInv; m.uniforms.uHemK = U.uHemK; m.uniforms.uHemT = U.uHemT; } }; put(top, o.hem ? o.lit : o.low); if (o.drape) { const b = this.skins ||= []; if (this.parts && !b.length) b.push(...Object.entries(this.parts).filter(([n]) => /Body|Leg/.test(n)).map(([, x]) => x.mat)); put(o.drape, b); } }
   gust() { const t = performance.now() / 1000; return .35 + .65 * (.5 + .5 * Math.sin(t * 1.3) * Math.sin(t * .47 + 1)); }

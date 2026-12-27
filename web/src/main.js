@@ -238,7 +238,20 @@ function fits() {
   for (const [n] of T) { const b = el('button', 'tier', n); b.setAttribute('aria-pressed', n === w.tint); b.onclick = () => dress(w.id, n, true); R.append(b); }
 }
 let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3600); }
-function sheet(id) { document.querySelectorAll('.sheet').forEach((s) => s.classList.toggle('on', s.id === id && !s.classList.contains('on'))); document.querySelectorAll('[data-sheet]').forEach((b) => b.setAttribute('aria-expanded', $('#' + b.dataset.sheet).classList.contains('on'))); }
+function sheet(id) { document.querySelectorAll('.sheet').forEach((s) => s.classList.toggle('on', s.id === id && !s.classList.contains('on'))); document.querySelectorAll('[data-sheet]').forEach((b) => b.setAttribute('aria-expanded', $('#' + b.dataset.sheet).classList.contains('on'))); if (id === 'wear') warm(); }
+
+// 服のファイルの先読み。着がえの画面を開いたときに始める。パソコンでは、何もしていない間に済ませておく。通信量を控える設定や遅い回線では、しない
+let warmed = false;
+async function warm() {
+  const net = navigator.connection; if (warmed || !ch?.wear.list || net?.saveData || /2g|3g/.test(net?.effectiveType || '')) return; warmed = true; const pick = FIT[W?.id] || [], L = ch.wear.list.map((x) => x.id).sort((a, b) => pick.includes(b) - pick.includes(a));
+  await ch.wear.file('body.bin').catch(() => {}); for (const id of L) await ch.wear.warm(id).catch(() => {});
+}
+// 動きの速さ。設定の画面を開いている間だけ表示する。数字はこの端末の中だけで使い、どこへも送らない
+const perf = { n: 0, t: 0, cpu: 0, last: 0 };
+function speed(ms, cpu) {
+  perf.n++; perf.t += ms; perf.cpu += cpu; if (perf.t < 1000) return; const f = perf.n / perf.t * 1000, c = perf.cpu / perf.n; perf.n = perf.t = perf.cpu = 0; if (!$('#conf').classList.contains('on')) return;
+  const e = renderer.domElement; $('#perf').textContent = `1 秒に ${f.toFixed(0)} コマ ／ 1 コマの計算 ${c.toFixed(1)} ミリ秒（布 ${(ch.wear.cost || 0).toFixed(1)}・髪 ${(ch.locks.cost || 0).toFixed(1)}）／ ${e.width}×${e.height}`;
+}
 
 // ---------------------------------------------------------------- 画面部品
 function buildUI() {
@@ -363,7 +376,7 @@ function bubble(dt) {
 }
 let last = 0, acc = 0, cnt = 0, slow = 0;
 function loop(t) {
-  requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0), raw = t - last; last = t; if (busy || document.hidden) return; frame(dt);
+  requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0), raw = t - last; last = t; if (busy || document.hidden) return; const c0 = performance.now(); frame(dt); if (raw < 400) speed(raw, performance.now() - c0);
   if (raw < 400) { acc += raw; cnt++; } if (acc > 2400 && !qs.has('q')) {                 // 重い端末では描画の細かさを自動で下げる
     const ms = acc / cnt; acc = cnt = 0; if (ms > 27 && ++slow >= 2) { slow = 0; if (scaleDpr > .62) { scaleDpr *= .84; resize(); } else if (W.grass && W.grass.geometry.instanceCount > 4000) W.grass.geometry.instanceCount = W.grass.geometry.instanceCount * .6 | 0; else if (sun.castShadow) { sun.castShadow = false; renderer.shadowMap.enabled = false; scene.traverse((o) => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); } } else if (ms <= 27) slow = 0; }
 }
@@ -383,7 +396,7 @@ $('#ver').textContent = `版 ${__VERSION__}（${__MARK__}）`;
     const fit = qs.get('wear') || store.get('wear', 'casual'); if (fit !== 'casual') await dress(fit, qs.get('tint') ?? undefined, true);
     await go(qs.get('map') || store.get('map', 'field'), true); marks(); renderer.compile(scene, cam);
     window.__akane = { TRICKS, Recorder, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: (hold = false) => { jumpQ = true; jumpHold = hold; }, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
-    $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready');
+    $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready'); if (!touch && !qs.has('manual')) setTimeout(warm, 12000);
     if (qs.has('manual')) return;                                      // 検査用: 自動で進めず frame() を外から呼ぶ
     requestAnimationFrame((t) => { last = t; loop(t); });
   } catch (e) { console.error(e); $('#bootmsg').textContent = '読み込みに失敗しました。通信環境を確認して、ページを開き直してください。'; }

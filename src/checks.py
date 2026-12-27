@@ -104,6 +104,9 @@ def static(face, parts):
     sel = (np.abs(np.abs(Q[:, 0]) - 38) < 17) & (np.abs(Q[:, 2] - 1544) < 9) & (Q[:, 1] < -30)
     g = eye_ball(np.abs(Q[sel, 0]), Q[sel, 2]) - Q[sel, 1]
     out["まぶた→眼球"] = dict(max_mm=round(float(max((-g).max(), 0)), 2), clearance_min=round(float(g.min()), 2))
+    m = parts["Akane_Head"]; Q0 = [f for f, k in zip(m.F, m.M) if k == 0]; T = np.array([f[:3] for f in Q0] + [(f[0], f[2], f[3]) for f in Q0 if len(f) == 4]);          # 皮ふの面だけ（口の中は数えない）
+    c = m.V[T].mean(1) / MM; T = T[(np.abs(np.abs(c[:, 0]) - 12) < 10) & (np.abs(c[:, 2] - 1487) < 10) & (c[:, 1] < -70)]
+    fl = lambda V: np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])[:, 1]; n0 = fl(m.V); out["口角の面の裏返り"] = dict(max=max([int(((fl(m.V + d) / MM ** 2 > .04) & (n0 < 0)).sum()) for d in m.keys.values()] + [0]))
     # 視線を左右 3.5mm・上下 1.6mm 動かしても虹彩が白目に沈まないか
     from akane.face_parts import eye_meshes, eye_pivot
     from akane.core import rot

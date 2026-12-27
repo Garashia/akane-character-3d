@@ -137,12 +137,13 @@ def lash_mesh(face, cv, e, side):
     t = np.interp(s, [-.02, .06, .2, .6, .9, 1], [.10, 1.1, .75, .80, .95, .3]) * (1 - .9 * shut)
     wl = lerp(srgb("#e79f97"), srgb("#c97a72"), smoothstep(.55, 1, s)[:, None])
     strip(P + [0, -.10], P + np.stack([0 * t, t], 1), np.full(26, .35), np.full(26, .15), wl, lerp(wl, srgb("#f7dcd6"), .45))
+    strip(P + [0, -.60], P + [0, -.10], np.full(26, .12), np.full(26, .35), np.tile(srgb("#f3bfb2"), (26, 1)), wl)              # 肌の上まで伸ばして、下から見たときに白目の線がのぞかないようにする
     # 下まつげ
     s = np.linspace(.16, 1.0, 20)
     P = lid_frame(L, s)
-    t = np.interp(s, [.16, .5, .8, .92, 1.0], [.08, .22, .42, .85, 1.0 * FP.lash_thick]) * (1 - .8 * shut)
+    t = np.interp(s, [.16, .28, .5, .8, .92, 1.0], [.0, .13, .22, .42, .85, 1.0 * FP.lash_thick]) * (1 - .8 * shut)
     lc = lerp(srgb("#c27a72"), lerp(core, edge, .45), smoothstep(.55, 1.0, s)[:, None])
-    strip(P + np.stack([0 * t, -t], 1), P + [0, .15], np.full(20, .7), np.full(20, .8), lc, lc)
+    strip(P + np.stack([0 * t, -t], 1), P + np.stack([0 * t, .15 * smoothstep(.16, .30, s)], 1), np.full(20, .32), np.full(20, .55), lc, lc)
     for p0, p1, p2, w0, light in L_STROKES:
         s0 = float(np.clip(TR(p0)[0], 0, 1.0))
         hair((p0, p1, p2), lid_frame(L, s0) + [0, -.1], FP.lash_lower * (1 - .6 * shut), w0, light, .8, lambda d: d)
@@ -171,6 +172,22 @@ def lash_mesh(face, cv, e, side):
     return V, F, np.array(COL)
 
 
+def split_folds(F, UV, base, keys, r=9.0):
+    """口角のまわりの四角い面を、どの表情でも裏返らない向きの対角線で 2 つに分ける（分け方を描画側へ任せると、大きく開けた口で片方が折り返す）"""
+    X, out, uvs = [base] + keys, [], []; c = np.array([[sg * 12.0, -78.5, 1487.0] for sg in (-1, 1)])
+    for f, u in zip(F, UV):
+        P = base[list(f)]
+        if len(f) == 4 and np.abs(P.mean(0) - c).max(1).min() < r:
+            n0 = np.cross(P[2] - P[0], P[3] - P[1]); worst = []
+            for d in (((0, 1, 2), (0, 2, 3)), ((0, 1, 3), (1, 2, 3))):           # それぞれの分け方で、いちばん裏返りに近い表情を見る
+                worst.append(min((np.cross(V[f[t[1]]] - V[f[t[0]]], V[f[t[2]]] - V[f[t[0]]]) @ n0) / (n0 @ n0) for V in X for t in d))
+            for t in (((0, 1, 2), (0, 2, 3)), ((0, 1, 3), (1, 2, 3)))[int(worst[1] > worst[0])]:
+                out.append(tuple(f[i] for i in t)); uvs.append([u[i] for i in t])
+            continue
+        out.append(f); uvs.append(u)
+    return out, uvs
+
+
 def brow_mesh(face, e, side):
     n = 20
     c = spline(BROW, n)
@@ -190,7 +207,7 @@ def brow_mesh(face, e, side):
     def add(A, B, col, lift):
         o = len(X); X.extend(np.stack([A, B], 1).reshape(-1, 2)); COL.extend(np.repeat(col, 2, 0)); LF.extend([lift] * (2 * len(A)))
         F.extend((o + 2 * k, o + 2 * k + 2, o + 2 * k + 3, o + 2 * k + 1) for k in range(len(A) - 1))
-    dark, pale = srgb(FP.brow_color), lerp(srgb(FP.brow_color), srgb("#c0706a"), .45)
+    dark, pale = srgb(FP.brow_color), lerp(srgb(FP.brow_color), srgb("#c9625f"), .50)
     # 地: 肌に近い薄い色。眉頭は消えていく
     q = np.linspace(.05, .97, n)
     fill = lerp(srgb(FP.skin), pale, (.62 * smoothstep(.0, .30, q))[:, None])
@@ -292,15 +309,15 @@ def eye_meshes(side):
     x, z = P.T
     r = np.hypot(x, z)
     c = np.tile(mid, (len(P), 1))
-    c = mix(c, lerp(top, mid, .45), smoothstep(-.32, .22, z))
-    c = mix(c, top, smoothstep(.0, .50, z + .22 * x ** 2))
-    c = mix(c, low, .95 * smoothstep(-.10, -.62, z) * smoothstep(1.02, .66, r))
+    c = mix(c, lerp(top, mid, .38), smoothstep(-.30, .02, z))
+    c = mix(c, top, smoothstep(-.06, .40, z + .10 * x ** 2))
+    c = mix(c, low, .95 * smoothstep(-.30, -.64, z) * smoothstep(1.02, .66, r))
     c = mix(c, lerp(low, srgb("#fff0ec"), .45), .80 * blob(x, z, -.20, -.62, .32, .20, 2.6))
     c = mix(c, lerp(ring, mid, .35), .50 * smoothstep(.66, .95, r) * smoothstep(-.45, .1, z))
     an = np.arctan2(z, x)
     ray = np.clip(.5 + .5 * np.sin(an * 17 + 1.3 * np.sin(an * 5)) * np.cos(an * 7 + .6), 0, 1) ** 2.2          # 放射状の光の筋
-    c = mix(c, lerp(low, srgb("#ffe6e0"), .55), FP.iris_ray * .50 * ray * smoothstep(.36, .55, r) * smoothstep(.93, .78, r) * smoothstep(.12, -.30, z))
-    c = mix(c, "#c22f3c", FP.iris_ray * .60 * smoothstep(.62, .44, r) * smoothstep(.30, .05, z))                     # 瞳孔のまわりの濃い赤
+    c = mix(c, lerp(low, srgb("#ffe6e0"), .55), FP.iris_ray * .50 * ray * smoothstep(.36, .55, r) * smoothstep(.93, .78, r) * smoothstep(-.12, -.52, z))
+    c = mix(c, "#b32634", FP.iris_ray * .60 * smoothstep(.62, .44, r) * smoothstep(.05, -.22, z))                     # 瞳孔のまわりの濃い赤
     out["Iris"] = disc_mesh(P, c, side, EYE_LIFT["Iris"], F)
     # 瞳孔: 上は暗部へ溶け、下は丸くすぼまる多角形
     q = np.array([(.0, -.40), (.13, -.34), (.24, -.20), (.30, .02), (.29, .22), (.18, .36), (0, .40),
@@ -309,7 +326,7 @@ def eye_meshes(side):
     n = len(P) - 1
     halo, _ = fan((P[:n] - P[n]) * 1.22 + P[n])
     A = np.vstack([halo, P]); F2 = F + [tuple(i + n + 1 for i in f) for f in F]
-    c = np.vstack([np.tile(lerp(mid, srgb("#7e1a27"), .75), (n + 1, 1)), lerp(srgb("#3a0b13"), srgb("#8c2a35"), .8 * blob(P[:, 0], P[:, 1], .03, -.17, .16, .10)[:, None])])
+    c = np.vstack([np.tile(lerp(mid, srgb("#7e1a27"), .75), (n + 1, 1)), lerp(srgb("#451019"), srgb("#a02433"), .9 * blob(P[:, 0], P[:, 1], .02, -.20, .20, .13)[:, None])])
     fade = smoothstep(.10, .42, A[:, 1])[:, None]
     c = c * (1 - fade) + top * .80 * fade
     V, F2, c = disc_mesh(A, c, side, EYE_LIFT["Pupil"], F2)
@@ -378,7 +395,7 @@ def build(face):
     base = G.reshape(-1, 3)
     H = parts["Akane_Head"]
     keysV = {k: np.vstack([s[0].reshape(-1, 3), neck.reshape(-1, 3)]) * MM for k, s in sol.items() if k}
-    col = np.ones((len(base), 3))
+    col = np.ones((len(base), 3)); F, UV = split_folds(F, UV, base, [k / MM for k in keysV.values()])
     H.add(base * MM, F, uv=UV, color=col, keys=keysV, tag="skin")
     # 穴の縁から内側への壁
     for name, (up, lo) in face.peri.items():
@@ -635,7 +652,8 @@ def paint_face(face, out, size=2048):
     inside = smoothstep(.8, -1.2, mz - lip_u) * smoothstep(-1.6, 2.6, mz - lip_l) * smoothstep(12.5, 5.5, amx) ** .7 * front
     upper = smoothstep(1487.0, 1489.2, mz)
     c.mix(FP.lip_color, .92 * FP.lip_a * inside * upper)
-    c.mix(lerp(srgb(FP.lip_color), srgb("#ffc0b4"), .30), .88 * FP.lip_a * inside * (1 - upper))
+    c.mix(lerp(srgb(FP.lip_color), srgb("#ffc0b4"), .16), .88 * FP.lip_a * inside * (1 - upper))
+    c.mix("#e4696a", .80 * FP.lip_a * smoothstep(1484.4, 1487.4, mz) * smoothstep(9.5, 4.0, amx) * inside * (1 - upper))             # 合わせ目に近いほど赤い
     c.mix("#ffffff", .92 * blob(mx, mz, 4.6, 1485.4, 1.35, .80, 2.6) * front)
     c.mix("#ffffff", .45 * blob(mx, mz, -3.6, 1485.2, 1.0, .6) * front)
     c.mix("#d79c8b", .62 * blob(mx, mz, .4, 1478.6, 6.2, 2.2, 2.8) * front)

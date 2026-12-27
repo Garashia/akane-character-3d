@@ -743,13 +743,13 @@ def coat(cx):
     t1 = drape(12, 10, S, R, waist=4, arms=False); fb = lambda q: smin(t1(q), body_sdf(q) - 21, 10); belt(cx, g, fb, 1066, 44, 4.0, 0); y0 = ring_at(fb, 1066, 3, 7.5)[0][0]; Vb = np.array([[y0[0] + 27 * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .5, y0[1] - 2, 1066 + 27 * np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .5] for a in np.linspace(0, 2 * np.pi, 33)]); V, F, _ = tube(Vb, 3.4, 8, up=np.array([0, 1.0, 0]), cap=False); g.add(V, F, cx.like(V), sw=2)
     collar(cx, g, f, (1356, 1384), 14, (58, 92), .30, 0, 4.0, 72, .9, 14.0, 3.0, 12)
     for s in (1, -1):
-        for z in (1292, 1206, 1128):
+        for z in (1292, 1217, 1142):                                  # いちばん下は、かがんだときの腰の折れ目より上に置く
             q, n = path_on(f, [(s * 33, z - 5), (s * 33, z), (s * 33, z + 5)], 3, .5); button(cx, g, q[1], n[1], 12, 2, 4.0)
     def pt(c, P, e):
         u, z, y = unroll(P), P[..., 2], P[..., 1]; s, d = arm_s(P); arm = c.arm; low = (~arm) & (z < 1050); c.h = top_folds(P, .8, end=WR - 40) * ~low; c.folds(P); r = np.random.default_rng(1); from .paint import noise
         c.L *= 1 + noise(c.s, c.s, 1.0, 8)[..., None] * .018; fx = P[..., 0] - np.interp(z, [640, 1100, 1352], [-34, -40, -52]); seam(c, fx, (y < 0) & ~arm, .52, w=1.4); c.shade([.84, .82, .84], .8 * (y < 0) * ~arm * smoothstep(-9, 0, fx) * (fx < 0)); seam(c, fx - 9, (y < 0) & ~arm, .78)
         seam(c, s - WR + 58, arm, .62, w=1.2); c.shade([.9, .88, .9], arm * smoothstep(WR - 60, WR - 56, s) * .5); pk = poly(np.abs(u) - 92 + (z - 940) * .18, z, [(-9, 890), (9, 890), (9, 1000), (-9, 1000)]); seam(c, pk, low * (y < 10), .55, w=1.3); seam(c, z - 654, low, .8); seam(c, np.abs(u) - 157, ~arm & (z < 1255), .84); seam(c, u - 314 * np.sign(u), low, .7)
-    o.parts.append((g, pt)); o.parts.append((k, pt)); cover_top(cx, o, ff); scarf(cx, o, f); pants(cx, o, "SlimPants", SLIM, 262, "#3d3a48", "#1d1a28", 2.4, .6, waist=985); inner_shorts(cx, o, "#2f2b33", 806); o.parts.pop()
+    o.parts.append((g, pt)); o.parts.append((k, pt)); cover_top(cx, o, ff); scarf(cx, o, f); pants(cx, o, "SlimPants", [(985, -3, -1), (940, -6, -1), (860, -6, 0), (760, 0, 3), (700, 4, 4), (520, 6, 4), (300, 6, 4)], 262, "#3d3a48", "#1d1a28", 2.4, .6, waist=985); inner_shorts(cx, o, "#2f2b33", 806); o.parts.pop()
     shoes(cx, o, "LongBoots", "#3f3036", "#1e1520", [(-150, 500), (-60, 500), (-20, 336), (100, 340)], 3.6, (SOLE - 24, SOLE + 4), "#241b20", 3.0, shaft=[(80, 8), (110, 8), (160, 10), (240, 12), (350, 13), (400, 13)], trim="#2a1f25", arch=9); o.tints = {"キャメル": {}, "ネイビー": {"Coat": "#3f4d73", "CoatSkirt": "#3f4d73"}, "グレー": {"Coat": "#a3a4ae", "CoatSkirt": "#a3a4ae"}, "ボルドー": {"Coat": "#7d3442", "CoatSkirt": "#7d3442"}}; return o
 
 
@@ -960,7 +960,7 @@ def pajama(cx):
     def pt(c, P, e):
         s, d = arm_s(P); an = np.arctan2(d[..., 1], d[..., 0]) * 44; stripe(c, np.where(c.arm, an, unroll(P))); c.h = top_folds(P, 1.1, end=WR - 40); c.folds(P); seam(c, P[..., 0] + 15, (P[..., 1] < 0) & ~c.arm & (P[..., 2] < 1290), .66); pk = poly(unroll(P), P[..., 2], [(38, 1212), (92, 1212), (92, 1268), (38, 1268)]); seam(c, pk, ~c.arm, .62)
     o.parts.append((g, pt)); cover_top(cx, o, ff)
-    pants(cx, o, "PajamaPants", [(985, 4, 4), (880, 8, 7), (700, 17, 14), (520, 22, 18), (300, 24, 18), (110, 27, 18), (60, 27, 18)], 92, "#b9cfe8", "#7487b8", 4.0, 1.1, line="#3a4468", sw={2: "#fbf8f6"}, paint=lambda c, P, e, a, leg: stripe(c, lerp(np.arctan2(np.abs(P[..., 0]), -(P[..., 1] - 10)) * 150, a * 82, leg)))
+    pants(cx, o, "PajamaPants", [(985, 4, 4), (880, 12, 10), (700, 17, 14), (520, 22, 18), (300, 24, 18), (110, 27, 18), (60, 27, 18)], 92, "#b9cfe8", "#7487b8", 4.0, 1.1, line="#3a4468", sw={2: "#fbf8f6"}, paint=lambda c, P, e, a, leg: stripe(c, lerp(np.arctan2(np.abs(P[..., 0]), -(P[..., 1] - 10)) * 150, a * 82, leg)))
     shoes(cx, o, "Slippers", "#f4ece6", "#b9a3ac", [(-150, 200), (-34, 200), (-22, 92), (-10, SOLE - 40), (100, SOLE - 40)], 5.5, (SOLE - 14, SOLE + 1), "#c9b6b8", 1.5, 0.0, trim="#b9cfe8", spec=0.0); o.tints = {"ブルー": {}, "ピンク": {"PajamaTop": "#efc3cd", "PajamaPants": "#efc3cd"}, "ミント": {"PajamaTop": "#b7dccb", "PajamaPants": "#b7dccb"}}; return o
 
 

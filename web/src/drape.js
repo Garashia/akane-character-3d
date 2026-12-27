@@ -41,6 +41,7 @@ export const DRAPE = {
   catch: .05,                   // 立って止まっているのに、裾の一部が仕立てよりこれだけ（m）高いままなら、履物に掛かったとみなしてほどく
   raise: [.35, .85],            // ももをこれだけ上げたら（0..1）、その上の布は裾の押さえ（cone, keep）を外して、ももに載せる
   pleat: 0, crisp: [.3, 1.8],   // ひだの、弧の長さ / 幅（0 ならひだの開閉なし）と、深さの変わる範囲（倍）
+  tent: .006,                   // 立っているとき、腹と上げたももの折れ目にはさまれた布を、折れ目の外へ張り出させる量（1 刻みの上限 m）
   taut: 1.12,                   // 縦糸 1 本ごとの、伸びてよい上限（倍）
   stretch: 1.015, speed: 9,     // 腰からの道のりの上限（倍）、体に対する速さの上限
 };
@@ -170,7 +171,7 @@ export class Drape {
   // ---------------------------------------------------------------- 体との当たり。v を外へ動かし、動かしたかを返す
   // id: 点（または糸のまん中）の番号。脚のどちら側にいたかを覚えておき、反対側へ抜けそうになったら元の側へ戻す
   body(v, w, m, mat, id = -1, mask = 31, note = false) {          // note: 側を覚えるだけで、動かさない
-    let hit = 0, px = 0, py = 0, pz = 0, pin = false; const S = this.sec, K = this.side, Q = id >= 0 ? this.want : null, wrap = this.loose > .3 ? -2 : this.o.wrap, x0 = v[w], y0 = v[w + 1], z0 = v[w + 2], soft = id >= 0 && id < this.N;
+    let hit = 0, px = 0, py = 0, pz = 0, pin = false, tx = 0, ty = 0, tz = 0; const S = this.sec, K = this.side, Q = id >= 0 ? this.want : null, wrap = this.loose > .3 ? -2 : this.o.wrap, x0 = v[w], y0 = v[w + 1], z0 = v[w + 2], soft = id >= 0 && id < this.N;
     for (let b = 0; b < 5; b++) {
       if (!(mask & 1 << b)) continue;
       if ((b === 2 || b === 3) && id >= 0 && this.fold[b - 2] && this.high[id] && K[(id * 5 + b - 2) * 2 + 1] < -.1) continue;          // ももとふくらはぎの間の布は、薄くつぶれているものとして当てない（ひざ下まである裾は、ふくらはぎの上に残す）
@@ -185,13 +186,13 @@ export class Drape {
       let far = false; if (Q && b < 4 && !K[s0] && !K[s0 + 1] && (Q[s0] || Q[s0 + 1]) && U * Q[s0] + V * Q[s0 + 1] < wrap * Math.sqrt(rr)) { K[s0] = Q[s0]; K[s0 + 1] = Q[s0 + 1]; }
       if (id >= 0 && (K[s0] || K[s0 + 1])) { const ku = K[s0], kv = K[s0 + 1], c = U * ku + V * kv; far = c < 0; if (c < .5 * Math.sqrt(rr) || rr < .16) { nx = ku; nz = kv; } } const p = nx / a, r = nz / d, aa = p * p + r * r, bb = U * p + V * r, g = (Math.sqrt(bb * bb - aa * (rr - 1)) - bb) / aa; X = nx * g * s; Z = nz * g; if (far) { const l = Math.sqrt(X * X + Z * Z), m = this.o.cross; if (l > m) { X *= m / l; Z *= m / l; } } }
       if (b < 2 && this.ease[b] < 1) { X *= this.ease[b]; Y *= this.ease[b]; Z *= this.ease[b]; }
-      const ax = e[0] * X + e[4] * Y + e[8] * Z, ay = e[1] * X + e[5] * Y + e[9] * Z, az = e[2] * X + e[6] * Y + e[10] * Z; if (px * ax + py * ay + pz * az < -1e-6) pin = true; px += ax; py += ay; pz += az; v[w] += ax; v[w + 1] += ay; v[w + 2] += az;
+      const ax = e[0] * X + e[4] * Y + e[8] * Z, ay = e[1] * X + e[5] * Y + e[9] * Z, az = e[2] * X + e[6] * Y + e[10] * Z; if (px * ax + py * ay + pz * az < -1e-6) { pin = true; if (b === 4 && !this.seat && this.loose < .3 && id >= 0) { const l = 1 / Math.sqrt(px * px + py * py + pz * pz), k = 1 / Math.sqrt(ax * ax + ay * ay + az * az); tx = px * l + ax * k; ty = py * l + ay * k; tz = pz * l + az * k; } } px += ax; py += ay; pz += az; v[w] += ax; v[w + 1] += ay; v[w + 2] += az;
       if (soft) {                                                                              // 摩擦: 体の表面の動きとの差を、面に沿う分だけ減らす
         const E = this.Mp[b], lx = x * s + X, ly = y + Y, lz = z + Z, q_ = this.q; let rx = E[0] * lx + E[4] * ly + E[8] * lz + E[12] - q_[w], ry = E[1] * lx + E[5] * ly + E[9] * lz + E[13] - q_[w + 1], rz = E[2] * lx + E[6] * ly + E[10] * lz + E[14] - q_[w + 2];
         const L = Math.sqrt(ax * ax + ay * ay + az * az) || 1, nn = (rx * ax + ry * ay + rz * az) / (L * L), mu = this.o.rub * (1 - this.slide[id]); rx -= ax * nn; ry -= ay * nn; rz -= az * nn; _r[0] = rx; _r[1] = ry; _r[2] = rz; v[w] += rx * mu; v[w + 1] += ry * mu; v[w + 2] += rz * mu;
       }
     }
-    if (pin) { const k = this.o.pinch, q_ = this.q; v[w] = x0 + (v[w] - x0) * .5; v[w + 1] = y0 + (v[w + 1] - y0) * .5; v[w + 2] = z0 + (v[w + 2] - z0) * .5; if (soft) { v[w] += (q_[w] + this.drag[0] - v[w]) * k; v[w + 1] += (q_[w + 1] + this.drag[1] - v[w + 1]) * k; v[w + 2] += (q_[w + 2] + this.drag[2] - v[w + 2]) * k; } }
+    if (pin && (tx || ty || tz)) { const l = Math.sqrt(tx * tx + ty * ty + tz * tz), k = l > .15 ? this.o.tent / l : 0; v[w] = x0 + (v[w] - x0) * .5 + tx * k; v[w + 1] = y0 + (v[w + 1] - y0) * .5 + ty * k; v[w + 2] = z0 + (v[w + 2] - z0) * .5 + tz * k; } else if (pin) { const k = this.o.pinch, q_ = this.q; v[w] = x0 + (v[w] - x0) * .5; v[w + 1] = y0 + (v[w + 1] - y0) * .5; v[w + 2] = z0 + (v[w + 2] - z0) * .5; if (soft) { v[w] += (q_[w] + this.drag[0] - v[w]) * k; v[w + 1] += (q_[w + 1] + this.drag[1] - v[w + 1]) * k; v[w + 2] += (q_[w + 2] + this.drag[2] - v[w + 2]) * k; } }
     return hit > 0;
   }
   foot(v, w, m, mat) {

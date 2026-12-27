@@ -93,8 +93,10 @@ def score(run, ims):
         for n, pts in REF["patch"].items():
             e = []
             for x, z in pts:
-                X, Y = (int(round(v)) for v in px(x, z))
-                q = [np.median(im[Y - 4:Y + 5, X - 4:X + 5].reshape(-1, 3), 0) for im in (ref, ren)]
+                a = x, z
+                if n.startswith("虹彩"):                      # 寄り目をやめた分、モデルの虹彩は設定画より外にある。虹彩の中心からの位置をそろえて比べる
+                    a = x + (lm["iris"]["x"] - REF["iris"]["x"]) * np.sign(x), z + lm["iris"]["z"] - REF["iris"]["z"]
+                q = [np.median(im[Y - 4:Y + 5, X - 4:X + 5].reshape(-1, 3), 0) for im, (X, Y) in ((im, [int(round(v)) for v in px(*w)]) for im, w in ((ref, (x, z)), (ren, a)))]
                 e.append((float(np.linalg.norm(lab(q[0]) - lab(q[1]))), *("#%02x%02x%02x" % tuple(int(v) for v in c) for c in q)))
             S["color"][n] = dict(dE=round(float(np.mean([v[0] for v in e])), 1), ref=e[0][1], model=e[0][2])
         from scipy.ndimage import distance_transform_edt as edt

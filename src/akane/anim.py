@@ -155,10 +155,11 @@ def jump_deep(P, t):
     P.T = np.array([0, 44 * d - 6 * h, lerp(-300 * c, 54, u * u) - 4 * (1 - u * u)])
     P.rot("Hips", 25 * d - 4 * up).rot("Spine", 9 * d - 8 * up).rot("Chest", 3 * d - 8 * up).rot("Head", -27 * d + 8 * up)
     for s, k in (("L", 1), ("R", -1)):
-        P.rs("Shoulder", s, 6 * back, -9 * up, 0).rs("UpperArm", s, 46 * back - (128 if k > 0 else 104) * up, 1 - 12 * back - 24 * up, 0).rs("LowerArm", s, -16 - 26 * up, 8, 0).curl(s, 20 - 12 * up, spread=6 * up, thumb=10)
-        y, z = G.BALL + G._r(46 * h) @ (G.ANKLE - G.BALL)
+        P.rs("Shoulder", s, 6 * back, -9 * up, 0).rs("UpperArm", s, 34 * back - (128 if k > 0 else 104) * up, 1 - 6 * back - 24 * up, 0).rs("LowerArm", s, -16 - 26 * up, 8, 0).curl(s, 20 - 12 * up, spread=6 * up, thumb=10)
+        heel = lerp(13 * c, 46, h)                                                   # 深く沈むと、かかとが少し浮く（足首の背屈の限界 37° に収める）
+        y, z = G.BALL + G._r(heel) @ (G.ANKLE - G.BALL)
         tuck = np.array([k * 82, AN[1] + (-60 if k > 0 else 90), AN[2] + (175 if k > 0 else 78)])
-        P.leg(s, lerp(np.array([k * AN[0], y, z]), tuck, a), (lerp(46 * h, 26 if k > 0 else 44, a), 0, 5 + 3 * d), toe=-34 * h * (1 - a))
+        P.leg(s, lerp(np.array([k * AN[0], y, z]), tuck, a), (lerp(heel, 26 if k > 0 else 44, a), 0, 5 + 3 * d), toe=-lerp(11 * c, 34, h) * (1 - a))
     return P
 
 

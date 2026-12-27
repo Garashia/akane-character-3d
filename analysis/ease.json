@@ -1,0 +1,291 @@
+{
+ "体": [
+  72.3,
+  52.8,
+  92.2,
+  21.3
+ ],
+ "office/Blouse": {
+  "kind": "ふつう",
+  "バスト": {
+   "ease": 7.7,
+   "std": [
+    3.8,
+    5
+   ],
+   "ok": true
+  }
+ },
+ "office/Jacket": {
+  "kind": "ジャケット",
+  "バスト": {
+   "ease": 16.2,
+   "std": [
+    5,
+    10
+   ],
+   "ok": true
+  },
+  "ウエスト": {
+   "ease": 16.2,
+   "std": [
+    5,
+    10
+   ],
+   "ok": true
+  },
+  "二の腕": {
+   "ease": 8.8,
+   "std": [
+    5,
+    7
+   ],
+   "ok": true
+  }
+ },
+ "office/Slacks": {
+  "kind": "ふつう",
+  "腰": {
+   "ease": 4.5,
+   "std": [
+    5,
+    7
+   ],
+   "ok": true
+  }
+ },
+ "cafe/CafeShirt": {
+  "kind": "ふつう",
+  "バスト": {
+   "ease": 12.6,
+   "std": [
+    3.8,
+    5
+   ],
+   "ok": true
+  },
+  "ウエスト": {
+   "ease": 17.3,
+   "std": [
+    2.5,
+    3.8
+   ],
+   "ok": true
+  },
+  "二の腕": {
+   "ease": 7.2,
+   "std": [
+    3.8,
+    5
+   ],
+   "ok": true
+  }
+ },
+ "cafe/CafePants": {
+  "kind": "ふつう",
+  "腰": {
+   "ease": 4.5,
+   "std": [
+    5,
+    7
+   ],
+   "ok": true
+  }
+ },
+ "coat/Coat": {
+  "kind": "コート",
+  "バスト": {
+   "ease": 21.3,
+   "std": [
+    10,
+    15
+   ],
+   "ok": true
+  },
+  "ウエスト": {
+   "ease": 25.4,
+   "std": [
+    10,
+    15
+   ],
+   "ok": true
+  },
+  "二の腕": {
+   "ease": 14.4,
+   "std": [
+    6,
+    20
+   ],
+   "ok": true
+  }
+ },
+ "coat/CoatSkirt": {
+  "kind": "コート",
+  "腰": {
+   "ease": 14.6,
+   "std": [
+    10,
+    40
+   ],
+   "ok": true
+  }
+ },
+ "hoodie/Hoodie": {
+  "kind": "ゆったり",
+  "バスト": {
+   "ease": 15.3,
+   "std": [
+    7.5,
+    15
+   ],
+   "ok": true
+  },
+  "ウエスト": {
+   "ease": 22.1,
+   "std": [
+    7.5,
+    15
+   ],
+   "ok": true
+  },
+  "二の腕": {
+   "ease": 10.7,
+   "std": [
+    5,
+    20
+   ],
+   "ok": true
+  }
+ },
+ "hoodie/Shorts": {
+  "kind": "ふつう",
+  "腰": {
+   "ease": 4.8,
+   "std": [
+    5,
+    7
+   ],
+   "ok": true
+  }
+ },
+ "pajama/PajamaTop": {
+  "kind": "ゆったり",
+  "バスト": {
+   "ease": 16.6,
+   "std": [
+    7.5,
+    15
+   ],
+   "ok": true
+  },
+  "ウエスト": {
+   "ease": 24.2,
+   "std": [
+    7.5,
+    15
+   ],
+   "ok": true
+  },
+  "二の腕": {
+   "ease": 10.9,
+   "std": [
+    5,
+    20
+   ],
+   "ok": true
+  }
+ },
+ "pajama/PajamaPants": {
+  "kind": "ゆったり",
+  "腰": {
+   "ease": 5.7,
+   "std": [
+    7.5,
+    40
+   ],
+   "ok": false
+  }
+ },
+ "knit/Sweater": {
+  "kind": "ゆったり",
+  "バスト": {
+   "ease": 18.6,
+   "std": [
+    7.5,
+    15
+   ],
+   "ok": true
+  },
+  "ウエスト": {
+   "ease": 28.7,
+   "std": [
+    7.5,
+    15
+   ],
+   "ok": true
+  },
+  "二の腕": {
+   "ease": 10.8,
+   "std": [
+    5,
+    20
+   ],
+   "ok": true
+  }
+ },
+ "knit/Pleats": {
+  "kind": "ゆったり",
+  "腰": {
+   "ease": 8.8,
+   "std": [
+    7.5,
+    40
+   ],
+   "ok": true
+  }
+ },
+ "sundress/DressTop": {
+  "kind": "体に沿う",
+  "バスト": {
+   "ease": 1.8,
+   "std": [
+    0,
+    3.8
+   ],
+   "ok": true
+  }
+ },
+ "sundress/DressSkirt": {
+  "kind": "ゆったり",
+  "腰": {
+   "ease": 7.8,
+   "std": [
+    7.5,
+    40
+   ],
+   "ok": true
+  }
+ },
+ "dress/GownTop": {
+  "kind": "体に沿う",
+  "バスト": {
+   "ease": 1.6,
+   "std": [
+    0,
+    3.8
+   ],
+   "ok": true
+  }
+ },
+ "dress/GownSkirt": {
+  "kind": "ふつう",
+  "腰": {
+   "ease": 6.5,
+   "std": [
+    5,
+    7
+   ],
+   "ok": true
+  }
+ }
+}
