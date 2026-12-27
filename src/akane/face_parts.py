@@ -507,28 +507,19 @@ def mouth_inside(M, face):
         """歯列の奥行き。中央は唇のすぐ裏、脇ほど奥へ回る"""
         return np.interp(np.abs(x), gx, skin) + back + .05 * np.abs(x)
 
-    def tooth(x0, x1, z0, z1, back, cut, tone):
-        """1 本の歯。角を丸め、中央をわずかにふくらませる。z0 が先端側"""
-        X, T = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(0, 1, 4))
-        w = (x1 - x0) / 2 - .06
-        x = (x0 + x1) / 2 + X * w * lerp(.985, 1, np.minimum(T * 3, 1))
-        z = lerp(z0 + cut * np.abs(X) ** 3 * np.sign(z1 - z0), z1, T)
-        V = np.stack([x, arch(x, back) - .35 * (1 - X ** 2), z], -1).reshape(-1, 3)
-        c = lerp(srgb("#eee0de"), srgb("#c79f9e"), np.clip(smoothstep(.0, .75, T.reshape(-1, 1)) + .35 * np.abs(X.reshape(-1, 1)) ** 3, 0, 1))
-        return V, grid_faces(4, 5), lerp(c, srgb("#6d2f33"), tone)
-    # 上の歯: 頭に固定。見本どおり中央の 2 本が大きく、脇は暗く沈む
-    for sg in (1, -1):
-        x = 0.0
-        for k, w in enumerate((4.6, 3.6, 3.6, 3.0)):
-            V, F, c = tooth(*sorted((sg * x, sg * (x + w))), 1488.4 + (0, .30, .05, .45)[k], 1494.6, 1.5, .32, (0, .05, .20, .50)[k])
-            hide = np.zeros_like(V); hide[:, 2] = 2.4                                    # すぼめた口では唇の裏に隠れる
-            M.add(V * MM, F, color=c, keys={**{q: (V + hide) * MM for q in ("O", "U", "Pout")}, "Grin": (V - hide * .55) * MM}); x += w
-        x = 0.0
-        # 下の歯: 上の歯のすぐ裏に隠れていて、顎と一緒に下がると見える
-        for k, w in enumerate((3.0, 3.2, 3.4, 3.2)):
-            V, F, c = tooth(*sorted((sg * x, sg * (x + w))), 1489.4 - (0, .05, .1, .3)[k], 1485.0, 3.1 + .10 * k, .25, (.12, .17, .32, .58)[k])
-            sink = np.zeros_like(V); sink[:, 2] = -1.2
-            M.add(V * MM, F, color=c, keys=keys(V, np.ones(len(V)), {"A": sink, "Laugh": sink, "O": 2 * sink, "U": 2 * sink, "Grin": 1.6 * sink})); x += w
+    def band(half, z0, z1, back, round_, dim):
+        """歯は 1 本ずつ描かず、ひと続きの白い帯にする（絵柄に合わせた省略）。z0 が見える側の端"""
+        X, T = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(0, 1, 6)); a = np.abs(X); x = X * half
+        z = lerp(z0 + round_ * a ** 2.2 * np.sign(z1 - z0), z1, T)
+        V = np.stack([x, arch(x, back), z], -1).reshape(-1, 3); a, t = a.reshape(-1, 1), T.reshape(-1, 1)
+        c = lerp(srgb("#f7efec"), srgb("#dcbdba"), np.clip(.9 * smoothstep(.45, 1, t) + .8 * smoothstep(.62, 1, a), 0, 1))    # 唇の影になる上側と、口の端だけを沈める
+        return V, grid_faces(6, 41), lerp(c, srgb("#6d2f33"), dim)
+    # 上: 頭に固定
+    V, F, c = band(14.4, 1488.3, 1494.6, 1.3, .55, 0); hide = np.zeros_like(V); hide[:, 2] = 2.4        # すぼめた口では唇の裏に隠れる
+    M.add(V * MM, F, color=c, keys={**{q: (V + hide) * MM for q in ("O", "U", "Pout")}, "Grin": (V - hide * .75) * MM})
+    # 下: 歯を合わせた笑顔のときだけ、上の帯のすぐ下に続いて見える。口を開けると下唇の裏へ沈む
+    V, F, c = band(12.6, 1489.2, 1484.6, 2.9, .3, .10); sink = np.zeros_like(V); sink[:, 1:] = 9.0, -2.4
+    M.add(V * MM, F, color=c, keys=keys(V, np.ones(len(V)), {**{q: sink for q in jaws if q != "Grin"}, "Grin": sink * [0, 0, .5]}))
     # 舌: 先は下の歯の裏、奥へ向かって盛り上がり、暗くなる
     X, T = np.meshgrid(np.linspace(-1, 1, 13), np.linspace(0, 1, 9))
     hw = 9.6 * np.sqrt(np.clip(1 - (1 - np.minimum(T * 2.6, 1)) ** 2 * .75, 0, 1))

@@ -88,6 +88,19 @@ def posture(pose, bones, clips):
     return dict(over={c: {k: list(v) for k, v in o.items()} for c, o in J.over(R).items()}, gait=gait, angles=ang)
 
 
+def dents(sk, angles=(0, 8, 16, 24, 32, 38), lo=1451.0, hi=1515.0):
+    """頬からあご先までの輪郭のへこみ mm。正面から斜め 38 度までの向きごとに、顔の奥側の輪郭と、その凸包との差の最大"""
+    T, P = np.meshgrid(np.linspace(-2, 120, 489), np.linspace(-80, 0, 641)); X = sk.surf(T, P); zz = np.arange(lo, hi, .5); out = {}
+    k = np.round((X[..., 2] - lo) / .5).astype(int); ok = (k >= 0) & (k < len(zz))
+    for a in angles:
+        s = X[..., 0] * np.cos(np.radians(a)) - X[..., 1] * np.sin(np.radians(a)); q = np.full(len(zz), -1e9); np.maximum.at(q, k[ok], s[ok]); h = [0]
+        for i in range(1, len(zz)):
+            while len(h) > 1 and (q[h[-1]] - q[h[-2]]) * (zz[i] - zz[h[-2]]) <= (q[i] - q[h[-2]]) * (zz[h[-1]] - zz[h[-2]]): h.pop()
+            h.append(i)
+        out[a] = round(float((np.interp(zz, zz[h], q[h]) - q).max()), 2)
+    return out
+
+
 def static(face, parts):
     """髪と頭、眼球とまぶた、首とシャツの静止時の検査"""
     from akane.head import Skull, eye_ball
@@ -115,6 +128,7 @@ def static(face, parts):
         for b in (-1.6, 0, 1.6):
             W = (I - p) @ rot("z", np.degrees(a / R0)).T @ rot("x", np.degrees(b / R0)).T + p; lo = min(lo, float((eye_ball(W[:, 0], W[:, 2]) - W[:, 1]).min()))
     out["虹彩→白目"] = dict(max_mm=round(max(-lo, 0), 2), clearance_min=round(lo, 2))
+    out["輪郭のへこみ"] = dents(face.sk)
     N = Q[(Q[:, 2] < 1350)]
     out["首→シャツ"] = dict(max_mm=round(float(max(shirt_sdf(N).max(), 0)), 2))
     return out
