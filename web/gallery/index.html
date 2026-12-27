@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>あかねができるまで</title><meta name="description" content="キャラクター設定画から 3D のあかねを作った記録。測り方、頭、目、髪、色、骨、動き、指、服、布の計算、検査、失敗したことまで。">
+<title>あかねができるまで</title><meta name="description" content="キャラクター設定画から 3D のあかねを作った記録。測り方、頭、目、耳、髪、色、骨、動き、指、服、布の計算、検査、失敗したことまで。">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <style>
 :root{--ink:#46303a;--sub:#7f656f;--rose:#b53752;--line:#ecd8de;--bg:#fdf6f7;--card:#fff;--c1:#c03f5c;--c2:#3b6fb6;--c3:#b7791f;color:var(--ink);background:var(--bg);font:16px/1.9 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;scroll-behavior:smooth;scroll-padding-top:64px}
@@ -31,10 +31,13 @@ details.more{margin-top:22px;border:1px solid var(--line);border-radius:8px;back
 .toc{font-size:14px;line-height:1.6}.toc>summary{cursor:pointer;font-weight:600}.toc ol{padding:0;list-style:none;margin:10px 0 0}.toc li{margin:0}.toc li a{display:block;padding:4px 0 4px 12px;color:var(--sub);text-decoration:none;border-left:2px solid var(--line)}.toc li a:hover{color:var(--ink)}.toc a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--rose)}
 button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);background:var(--card);border:1px solid var(--rose);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer}:focus-visible{outline:3px solid #c03f5c66;outline-offset:2px}
 .lay{position:relative;--x:50%;overflow:hidden;border-radius:6px;background:var(--card)}.lay img{border-radius:0;user-select:none}.lay img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}.lay::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--x) - 1px);width:2px;background:#fff;box-shadow:0 0 0 1px #46303a55;pointer-events:none}.lay::before{content:"";position:absolute;z-index:1;bottom:14px;left:calc(var(--x) - 15px);width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--rose);pointer-events:none}.lay:has(:focus-visible){outline:3px solid #c03f5c66;outline-offset:2px}.lay input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.tags{display:flex;justify-content:space-between;font-size:14px;font-weight:600;line-height:1.7;margin-top:6px}.ab figcaption{margin-top:2px}
+.idx{columns:3;column-gap:32px;margin-top:22px}.idx>div{break-inside:avoid;padding-bottom:26px}.idx h3{font-size:16px;margin:0 0 6px;padding-top:8px;border-top:2px solid var(--rose)}.idx ul{list-style:none;padding:0;margin:0;font-size:15px;line-height:1.6}.idx li{margin:0}.idx a{display:block;padding:4px 0;text-decoration:none}.idx a:hover{text-decoration:underline}
+.ax2{stroke:var(--c1);stroke-width:2}.bad{stroke:var(--c1);stroke-width:3!important}.hit circle{fill:var(--c2)}
+.pick{align-items:start}.sw{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;font-size:15px}.sw li{counter-increment:s;margin:0;display:grid;grid-template-columns:22px 26px 26px 1fr auto;gap:0;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);line-height:1.5}.sw li::before{content:counter(s);color:var(--sub);font-size:14px}.sw i{height:26px}.sw span{padding-left:10px}.sw b{font-weight:600;font-variant-numeric:tabular-nums}
 @media(min-width:1100px){.cols{display:grid;grid-template-columns:176px minmax(0,1fr);gap:48px}.toc{position:sticky;top:28px;align-self:start;max-height:calc(100vh - 56px);overflow-y:auto;margin-top:64px}.toc>summary{list-style:none;pointer-events:none}.toc>summary::-webkit-details-marker{display:none}:root{scroll-padding-top:0}}
 @media(max-width:1099px){.toc{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -20px;padding:0 20px}.toc>summary{padding:12px 0}.toc[open]{padding-bottom:14px}.toc ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 14px;max-height:60vh;overflow-y:auto}.toc li a{padding:8px 0 8px 12px}}
-@media(max-width:900px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){.head{grid-template-columns:1fr;gap:24px}.head figure{order:-1;margin:0}.head img{aspect-ratio:1;object-fit:cover;object-position:50% 20%}.g3,.g4,.g5,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.chart .g2,.two{grid-template-columns:1fr}.two ul+ul{margin-top:6px}.ui{grid-template-columns:1fr}.ui figure+figure{max-width:260px}section{padding-top:52px}.s:not(.keep) thead{display:none}.s:not(.keep) tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.s:not(.keep) td,.s:not(.keep) th{display:block;border:0;padding:1px 0}.s:not(.keep) td[data-h]::before{content:attr(data-h) ": ";color:var(--sub);font-size:14px}.g3>:first-child,.g5>:first-child{grid-column:1/-1}.abs{grid-template-columns:1fr}.pair{grid-template-columns:1fr}}
+@media(max-width:900px){.idx{columns:2}.sw{grid-template-columns:1fr}.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.g.g2:has(.svg),.g2.tx{grid-template-columns:1fr}.idx{columns:1}.pick{grid-template-columns:1fr}.head{grid-template-columns:1fr;gap:24px}.head figure{order:-1;margin:0}.head img{aspect-ratio:1;object-fit:cover;object-position:50% 20%}.g3,.g4,.g5,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.chart .g2,.two{grid-template-columns:1fr}.two ul+ul{margin-top:6px}.ui{grid-template-columns:1fr}.ui figure+figure{max-width:260px}section{padding-top:52px}.s:not(.keep) thead{display:none}.s:not(.keep) tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.s:not(.keep) td,.s:not(.keep) th{display:block;border:0;padding:1px 0}.s:not(.keep) td[data-h]::before{content:attr(data-h) ": ";color:var(--sub);font-size:14px}.g3>:first-child,.g5>:first-child{grid-column:1/-1}.abs{grid-template-columns:1fr}.pair{grid-template-columns:1fr}}
 @media print{.toc,button{display:none}}
 </style></head><body><div class="page">
 <header><div class="head"><div><h1>あかねができるまで</h1><p>キャラクター設定画から、Blender で編集でき、スマホでも動かせる 3D のあかねを作った記録です。形も、色も、動きも、服も、すべて Python と JavaScript で書いています。</p>
@@ -45,13 +48,16 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <div class="cols">
 <details class="toc"><summary>目次</summary><nav aria-label="目次"><ol>
 <li><a href="#all">全体の流れ</a></li>
+<li><a href="#methods">使った手法の一覧</a></li>
 <li><a href="#measure">設定画から測る</a></li>
 <li><a href="#source">元の絵と見比べる</a></li>
 <li><a href="#head">髪のない頭</a></li>
 <li><a href="#eye">目</a></li>
+<li><a href="#ear">耳</a></li>
 <li><a href="#mouth">口と表情</a></li>
 <li><a href="#lab">顔を比べて直す道具</a></li>
 <li><a href="#hair">髪</a></li>
+<li><a href="#rays">光線（レイ）を使った所</a></li>
 <li><a href="#body">体、手、服の土台</a></li>
 <li><a href="#color">色と線</a></li>
 <li><a href="#rig">骨</a></li>
@@ -92,9 +98,36 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <tr><th>単位と座標</th><td>作るときは mm。前が −Y、上が +Z、本人の左が +X。書き出すときに m と glTF の向きへ直す</td></tr></tbody></table></details>
 </section>
 
+<section id="methods"><h2>使った手法の一覧</h2>
+<p>押すと、説明のある所へ飛びます。</p>
+<div class="idx">
+<div><h3>絵を読む、比べる</h3><ul><li><a href="#measure">背景だけを切り抜く</a></li><li><a href="#measure">色の決まりで部位に分ける</a></li><li><a href="#measure">輪郭の幅を行ごとに測る</a></li><li><a href="#measure">8 方向の輪郭を重ねて点数にする</a></li><li><a href="#measure">描かれた向きを逆算する</a></li><li><a href="#source">同じ大きさと位置で重ねる</a></li><li><a href="#source">線だけを取り出して比べる</a></li><li><a href="#heads">角度の書かれていない絵の向きを探す</a></li><li><a href="#colors">スポイトと色の差</a></li><li><a href="#colors">色のずれを自動で足し戻す</a></li><li><a href="#lab">後戻りを見つける検査</a></li></ul></div>
+<div><h3>形を作る</h3><ul><li><a href="#head">点と曲面で頭を作る</a></li><li><a href="#head">起伏を式で足す</a></li><li><a href="#head">まわりの皮膚を引き連れて動かす</a></li><li><a href="#head">輪郭のへこみをならす</a></li><li><a href="#fit">目を先に置き、顔を寄せる</a></li><li><a href="#project">光線で目の絵を顔に貼る</a></li><li><a href="#project">目の面の傾きを逆算する</a></li><li><a href="#lash">まつげを 1 本ずつなぞる</a></li><li><a href="#brow">眉の毛を 1 本ずつ生やす</a></li><li><a href="#ear">耳を高さの絵から作る</a></li><li><a href="#trace">表情シートをなぞる</a></li><li><a href="#mouth">あごの関節で口を開ける</a></li><li><a href="#xy">先に平面で置き、奥行きをあとで決める</a></li><li><a href="#xy">2 つの試作の間を混ぜる</a></li><li><a href="#hair">髪の外側の面を作る</a></li><li><a href="#strand">なぞった毛束を光線で面に載せる</a></li><li><a href="#body">距離の式で体を作る</a></li><li><a href="#body">網目をならして面へ戻す</a></li><li><a href="#cutwear">体の網目から服を切り出す</a></li></ul></div>
+<div><h3>絵と色</h3><ul><li><a href="#paint">立体の位置で塗る</a></li><li><a href="#paint">顔の正面に細かさを集める</a></li><li><a href="#body">高さの絵からしわを作る</a></li><li><a href="#lift">影をおさえる絵</a></li><li><a href="#color">明るい所と影の 2 段で塗る</a></li><li><a href="#color">輪郭線</a></li><li><a href="#hair">天使の輪</a></li><li><a href="#color">にじむ光と紙の質感</a></li></ul></div>
+<div><h3>骨と動き</h3><ul><li><a href="#rig">骨の効く割合</a></li><li><a href="#rig">ひねりを分ける補助の骨</a></li><li><a href="#motion">計測論文の値に合わせる</a></li><li><a href="#motion">足の軌道を自動で合わせる</a></li><li><a href="#motion">関節の限界を守る</a></li><li><a href="#motion">手の置き場所を自動で探す</a></li><li><a href="#motion">つなぎ目をばねで消す</a></li><li><a href="#feet">坂で足を解き直す</a></li><li><a href="#hands">指のばねと当たり</a></li><li><a href="#seats">座れる面を見つける</a></li><li><a href="#eye">目線を眼球の面で解く</a></li></ul></div>
+<div><h3>服と布</h3><ul><li><a href="#wear">隠れた肌を消す</a></li><li><a href="#cutwear">縁の折り返し、襟、帯</a></li><li><a href="#wear">1 枚の絵で色を替える</a></li><li><a href="#cloth">布の計算</a></li><li><a href="#cloth">布のかたさを試験で決める</a></li><li><a href="#cloth">服の重なりの順番</a></li><li><a href="#hair">髪の束ごとの揺れ</a></li><li><a href="#hair">髪を顔に埋もれさせない表</a></li></ul></div>
+<div><h3>確かめる</h3><ul><li><a href="#rays">光線で服の突き抜けを数える</a></li><li><a href="#rays">光線を使った所のまとめ</a></li><li><a href="#test">動きや目線の自動の検査</a></li><li><a href="#test">わざと失敗させて検査を試す</a></li></ul></div>
+</div>
+</section>
+
 <section id="measure"><h2>設定画から測る</h2>
 <p>全身を 8 方向から描いた設定画で、体の輪郭を画素の行ごとに読み取りました。身長を 168cm と決めると、1 画素は 2.88mm です。髪のない頭部図は 25 方向、表情シートは口の形を 1 画素 0.118mm で読んでいます。</p>
+<div class="g g4 num">
+<figure><a href="img/fig_turn_1.webp"><img src="img/fig_turn_1.webp" alt="水色の背景に切り抜いた全身の絵。白いシャツと靴にも水色の穴があいている" width="520" height="1224" loading="lazy"></a><figcaption>白い所を全部背景とみなすと、白い T シャツと靴に穴があく</figcaption></figure>
+<figure><a href="img/fig_turn_2.webp"><img src="img/fig_turn_2.webp" alt="水色の背景に切り抜いた全身の絵。シャツと靴は白いまま残っている" width="520" height="1224" loading="lazy"></a><figcaption>画像の端からつながった白だけを背景にすると、服が残る</figcaption></figure>
+<figure><a href="img/fig_turn_3.webp"><img src="img/fig_turn_3.webp" alt="全身を、髪は赤、肌は橙、シャツと靴は水色、ジーンズは紺で塗り分けた図" width="520" height="1224" loading="lazy"></a><figcaption>色の決まりで部位に分ける。靴はシャツと同じ白なので、同じ色になる</figcaption></figure>
+<figure><a href="img/fig_turn_4.webp"><img src="img/fig_turn_4.webp" alt="全身の輪郭線と、6 つの高さで測った幅の数字" width="520" height="1224" loading="lazy"></a><figcaption>輪郭の幅を行ごとに測り、mm に直す</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 切り抜きと部位分けの決まり</summary><ul>
+<li><b>背景</b>: 赤、緑、青のどれも 246 以上の画素のうち、画像の端からつながっているものだけ。</li>
+<li><b>髪</b>: 赤が緑の 1.55 倍、青の 1.35 倍より強く、鮮やかさが 0.42 を超える所。</li>
+<li><b>肌</b>: 髪でなく、赤が 200 を超え、赤と青の差が 24 を超える所。<b>シャツ</b>は鮮やかさ 0.09 未満で明るい所、<b>ジーンズ</b>は青が赤の 1.12 倍を超える暗い所。</li>
+<li>測った幅は JSON に保存する。形を作るスクリプトはその数字だけを読むので、絵がなくてもモデルを作り直せる（<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/measure.py">src/measure.py</a>）。</li></ul></details>
 <p>できたモデルを同じ向きから撮り、設定画の輪郭と重ねて、重なった割合を毎回計算します。前より悪くなると、検査が「退行」と知らせます。下の表は、服を着た全身の点数です。顔の元の絵は、<a href="#source">次の章</a>で 3D と見比べられます。</p>
+<div class="g g2">
+<figure><a href="img/ref_turn.webp"><img src="img/ref_turn.webp" alt="T シャツとジーンズの全身を 8 方向から描いた絵" width="1254" height="1254" loading="lazy"></a><figcaption>もらった全身図</figcaption></figure>
+<figure><a href="img/fig_over_turn.webp"><img src="img/fig_over_turn.webp" alt="8 方向の輪郭の重ね合わせ。大部分が灰色で、縁に赤と青が残る" width="1200" height="1268" loading="lazy"></a><figcaption>輪郭の重ね合わせ。灰は重なった所、赤は絵だけ、青は 3D だけ。足の裏の高さをそろえ、左右はいちばん重なる位置に置く</figcaption></figure>
+</div>
 <div class="tw"><table class="n"><thead><tr><th>向き</th><th>正面</th><th>45°</th><th>横 90°</th><th>135°</th><th>後ろ</th><th>225°</th><th>横 270°</th><th>315°</th><th>平均</th></tr></thead><tbody><tr><th>重なり</th><td>92.6%</td><td>80.5%</td><td>95.5%</td><td>89.6%</td><td>89.8%</td><td>88.5%</td><td>94.5%</td><td>74.5%</td><td>88.2%</td></tr></tbody></table></div>
 <p>45° と 315° だけ低いので、形が悪いのかと疑いました。向きを少しずつ変えながら重ねると、設定画のその 2 枚は約 33° と約 25° で描かれていました。その向きで重ねると 86% と 88% になります。形のずれではなかったので、モデルは変えていません（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/oblique.py">tools/oblique.py</a>）。</p>
 </section>
@@ -111,8 +144,19 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure class="ab"><div class="lay"><img src="img/ref_q45.webp" alt="元の絵。斜めの顔" width="1000" height="1000" loading="lazy"><img src="img/now_q45.webp" alt="今の 3D。同じ斜めの顔" width="1000" height="1000" loading="lazy"><input type="range" min="0" max="100" value="50" aria-label="斜め: 元の絵を見せる幅"></div><div class="tags"><span>元の絵</span><span>3D</span></div><figcaption>斜め 33°。顎先で合わせた</figcaption></figure>
 <figure class="ab"><div class="lay"><img src="img/ref_side.webp" alt="元の絵。横の顔" width="1000" height="1000" loading="lazy"><img src="img/now_side.webp" alt="今の 3D。同じ横の顔" width="1000" height="1000" loading="lazy"><input type="range" min="0" max="100" value="50" aria-label="横: 元の絵を見せる幅"></div><div class="tags"><span>元の絵</span><span>3D</span></div><figcaption>横。顎先で合わせた</figcaption></figure>
 </div>
-<p>絵を顔に貼ってはいません。正面の絵から、まぶた、眉、虹彩、口、顎の位置と大きさを 30 個の数字で読み取り、それに合う形を作りました。鼻や唇の出っ張りは横の絵に合わせています。色も、頬や唇など 16 か所をスポイトで拾って合わせています（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/facelab/reference.json">tools/facelab/reference.json</a>）。</p>
+<p>完成した顔に、絵は貼っていません。正面の絵から、まぶた、眉、虹彩、口、顎の位置と大きさを 30 個の数字で読み取り、それに合う形を作りました。鼻や唇の出っ張りは横の絵に合わせています。色も、頬や唇など 16 か所をスポイトで拾って合わせています（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/facelab/reference.json">tools/facelab/reference.json</a>）。</p>
 <div class="tw"><table class="n"><thead><tr><th>正面のずれ</th><th>上まぶた</th><th>下まぶた</th><th>眉</th><th>口</th><th>顎の輪郭</th></tr></thead><tbody><tr><th>二乗平均</th><td>0.30mm</td><td>0.40mm</td><td>0.31mm</td><td>0.42mm</td><td>0.79mm</td></tr></tbody></table></div>
+<div class="g g3">
+<figure><a href="img/fig_points.webp"><img src="img/fig_points.webp" alt="正面の顔の絵に、上まぶた、下まぶた、眉、虹彩、口、顎の点と線を重ねた図" width="760" height="760" loading="lazy"></a><figcaption>読み取った所。左右の目は高さが約 2mm 違うので、平均を使った</figcaption></figure>
+<figure><a href="img/fig_over_blend.webp"><img src="img/fig_over_blend.webp" alt="元の絵と 3D の顔を半分ずつ透かして重ねた図" width="760" height="760" loading="lazy"></a><figcaption>絵と 3D を半分ずつ透かして重ねる</figcaption></figure>
+<figure><a href="img/fig_over_edge.webp"><img src="img/fig_over_edge.webp" alt="顔の線だけを重ねた図。赤と青と緑の線" width="760" height="760" loading="lazy"></a><figcaption>線だけを取り出して重ねる。赤は絵、青は 3D、緑は両方にある線</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 重ね方と点数の出し方</summary><ul>
+<li><b>大きさをそろえる</b>: 正面と斜めの絵は 1 画素 0.724mm、横の絵は 0.651mm。顎先を同じ点に置き、3D を同じ広さで撮る。</li>
+<li><b>位置のずれ</b>: 読み取った 30 個の数字と、モデルの同じ場所の差。二乗して平均し、平方根をとる。</li>
+<li><b>線のずれ</b>: 少しぼかしてから、明るさが急に変わる所を線として取り出す（Canny 法）。絵の線から 3D のいちばん近い線までと、その逆を平均する。目から顎までで 0.77mm。</li>
+<li><b>見た目の近さ</b>: 明るさの並びを比べる SSIM は 0.633。1 に近いほど似ている。</li>
+<li>値を変えるたびに同じ点数を出すので、どれを変えると近づくかがわかる（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/facelab/facelab.py">tools/facelab/facelab.py</a>）。</li></ul></details>
 <p>見比べると、違うところもわかります。</p>
 <ul>
 <li>黒目は、絵より左右に 2.5mm ずつ外側にあります。絵の位置のままだと、3D では寄り目に見えたためです。</li>
@@ -139,7 +183,19 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 </ol>
 <p>顎と頬の輪郭が、斜めから見ると波打っていたことがあります。正面から 38° まで 6 つの向きで輪郭のへこみを測り、断面の曲がり方がゆっくり変わるように、点を平均 0.6mm、最大 2.9mm だけ動かしました（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/contour.py">tools/contour.py</a>、<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/fair_jaw.py">tools/fair_jaw.py</a>）。直線から見たへこみは最大 0.95mm から 0.11mm になりました。</p>
 </details>
-<p>髪のない頭部図と 25 方向で重ねると、平均 95.3%、正面では 98.6% 合います。最初のモデルは頭が約 20mm 細く、約 20mm 前後に長いものでした。</p>
+<h3 id="heads">髪のない頭の絵に合わせる</h3>
+<p>手本は、もらった 2 種類の絵です。最初のモデルは頭が約 20mm 細く、約 20mm 前後に長いものでした。5 方向の絵で頭の幅と奥行きを直し、25 方向の絵で確かめています。25 方向で重ねると、平均 95.3%、正面では 98.6% 合います。</p>
+<figure class="w"><a href="img/ref_head5.webp"><img src="img/ref_head5.webp" alt="髪も目鼻もない頭を 5 方向から描いた絵" width="1400" height="467" loading="lazy"></a><figcaption>もらった 5 方向の絵</figcaption></figure>
+<figure class="w"><a href="img/fig_over_head5.webp"><img src="img/fig_over_head5.webp" alt="5 方向の頭の輪郭の重ね合わせ。顎、鼻、首に青が残る" width="1400" height="219" loading="lazy"></a><figcaption>灰は重なった所、赤は絵だけ、青は 3D だけ。鼻と顎先は横顔の絵に合わせたので、前へ出ている</figcaption></figure>
+<div class="g g2">
+<figure><a href="img/ref_head25.webp"><img src="img/ref_head25.webp" alt="髪も目鼻もない頭を、左右 5 方向と上下 5 段の 25 通りに描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった 25 方向の絵</figcaption></figure>
+<figure><a href="img/fig_over_head25.webp"><img src="img/fig_over_head25.webp" alt="25 方向の頭の輪郭の重ね合わせ。大部分が灰色" width="1000" height="1000" loading="lazy"></a><figcaption>同じ並びで重ねたもの。黄色は首。絵では頭だけを傾けているので、点数に入れていない</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 角度の書かれていない絵に合わせる</summary><ul>
+<li>25 枚の絵には、角度が書かれていない。うなずき、左右の向き、カメラの高さの 3 つを少しずつ変え、輪郭がいちばん重なる組み合わせをコンピューターに探させた（ネルダー・ミード法）。</li>
+<li>頭の輪郭は、左右を裏返しても似た形になる。間違った向きで重ならないように、いくつかの角度から探し始め、絵の並びから大きく外れた答えには減点を付けた。</li>
+<li>左右の絵は鏡写しなので、片側だけを解いて、反対側へ写した（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/facelab/skull25.py">tools/facelab/skull25.py</a>）。</li>
+<li>5 方向の絵は、真横、斜め、正面なので、頭のてっぺんと顎先をそろえて重ね、高さ 15mm ごとに左右の差を mm で出す（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/facelab/skull.py">tools/facelab/skull.py</a>）。正面 97.7%、斜め 95.6%、横 93.5%。</li></ul></details>
 <figure class="w"><a href="img/stage_01_head.webp"><img src="img/stage_01_head.webp" alt="髪と目鼻のない頭部を 8 方向から見た図" width="1840" height="920" loading="lazy"></a></figure>
 </section>
 
@@ -153,11 +209,45 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure><a href="img/fig_eye_5.webp"><img src="img/fig_eye_5.webp" alt="光の点を足した" width="480" height="480" loading="lazy"></a><figcaption>光。映りこみなので別の部品</figcaption></figure>
 <figure><a href="img/fig_eye_6.webp"><img src="img/fig_eye_6.webp" alt="顔、まつげ、眉を足した目" width="480" height="480" loading="lazy"></a><figcaption>まぶた、まつげ、二重の線を重ねて完成</figcaption></figure>
 </div>
-<p>最初の目は、正面では合っているのに、斜めから見ると板に見えました。そこで、カメラの正面から光線を飛ばして目の絵を顔の面に貼り、斜めから見た形が設定画の斜めの絵と合うかを調べました。目の面は正面を向きすぎていて、22° から 28° へ傾けると合いました（設定画は 28.7°）。</p>
+<div class="g g2">
+<figure><a href="img/ref_eye.webp"><img src="img/ref_eye.webp" alt="目を、左右 3 方向と上下 3 段の 9 通りに描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった目の部品シート</figcaption></figure>
+<figure><a href="img/now_eye.webp"><img src="img/now_eye.webp" alt="同じ 9 方向から見た 3D の目" width="1000" height="1000" loading="lazy"></a><figcaption>今の 3D を同じ角度から。上の段は見下ろし、下の段は見上げ</figcaption></figure>
+</div>
+<h3 id="project">光線で目の絵を顔に貼る</h3>
+<p>最初の目は、正面では合っているのに、斜めから見ると板に見えました。顔の面の向きを考えずに、正面の絵だけで作っていたためです。</p>
+<p>そこで、正面の目の絵を、カメラの側から光線（レイ）で顔に貼りました。絵の 1 画素から 1 本ずつ、合わせて 53,300 本の光線を飛ばし、顔に当たった所へその画素の色を置きます。これを斜めから見て、斜めを向いた目の絵と同じ形になれば、顔の面の傾きは正しいとわかります。</p>
+<figure class="svg"><svg viewBox="0 0 400 258" role="img" aria-label="上から見た図。正面に置いた目の絵の画素から、まっすぐ奥へ光線が伸び、傾いた顔の面に当たる。当たった所に色を置き、斜めの位置から見る">
+<path d="M30 178Q60 100 130 72Q200 48 270 72Q340 100 370 178" class="skin"/><path d="M232 218H352" class="iris"/>
+<path d="M240 210V63M262 210V70M284 210V79M306 210V92M328 210V109M350 210V132" class="ray"/><g class="hit"><circle cx="240" cy="63" r="4"/><circle cx="262" cy="70" r="4"/><circle cx="284" cy="79" r="4"/><circle cx="306" cy="92" r="4"/><circle cx="328" cy="109" r="4"/><circle cx="350" cy="132" r="4"/></g>
+<path d="M96 214L210 104M197 108l13-4-4 13" class="ax2"/><text x="292" y="243" text-anchor="middle">正面の目の絵</text><text x="200" y="36" text-anchor="middle">顔の面（上から見た断面）</text><text x="28" y="236">斜めから見る</text></svg><figcaption>青い線が光線。当たった点に、絵の色を置いていく</figcaption></figure>
+<figure class="w"><a href="img/fig_project_1.webp"><img src="img/fig_project_1.webp" alt="もらった絵の目。左から斜め、正面、反対の斜め" width="1230" height="190" loading="lazy"></a><figcaption>もらった絵。左から、斜め、正面、反対の斜め</figcaption></figure>
+<figure class="w"><a href="img/fig_project_2.webp"><img src="img/fig_project_2.webp" alt="正面の目の絵を 3D の顔に貼り、斜めと正面から見た図。白い帯が貼った絵の範囲" width="1230" height="190" loading="lazy"></a><figcaption>正面の絵だけを光線で顔に貼り、同じ 3 つの角度から見たところ。白い帯が貼った範囲</figcaption></figure>
+<figure class="w"><a href="img/fig_project_3.webp"><img src="img/fig_project_3.webp" alt="今の 3D の目を、同じ 3 つの角度から見た図" width="1230" height="190" loading="lazy"></a><figcaption>今の 3D の目</figcaption></figure>
+<p>目の面は正面を向きすぎていて、22° から 28° へ傾けると合いました（絵から逆算すると 28.7°）。貼った絵は傾きを調べるためのもので、完成した目には使っていません。</p>
+<details class="more"><summary>くわしく: 光線の当て方と、傾きの逆算</summary><ul>
+<li>絵は横 410、縦 130 画素。1 画素は 0.36mm。虹彩の中心をモデルにそろえ、頭の中心の 40cm 前から、まっすぐ奥へ平行に飛ばす。</li>
+<li>当てる相手は、顔と白目の面。どの面に最初に当たるかは、面を箱に分けて探す仕組み（BVH）ですばやく求める。</li>
+<li>当たった点から 0.4mm 手前に色の点を置き、となりどうしを四角でつなぐ。前後に 3mm 以上離れた所は、まぶたと白目の段差なのでつながない。</li>
+<li>傾きは、絵の目頭と目尻の位置からも計算できる。顔が θ だけ横を向くと、左右の目の幅は cos θ 倍になる。正面と斜めの幅の比から、θ は 30.0° と出る。</li>
+<li>斜めの絵では、目頭と目尻の中心が横へずれる。このずれを sin θ で割ると、目頭が目尻よりどれだけ前にあるかがわかる。目の幅と合わせて、面の傾きは 28.7° になる（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/facelab/project.py">tools/facelab/project.py</a>）。</li></ul></details>
+<h3 id="fit">顔の面を目へ寄せる</h3>
+<div class="g g2 tx">
+<div><p>目の面は、傾き 28° の丸い面として式で置いてあります。目の穴のまわりでは、顔の面を、目の面からまぶたの厚み 1.4mm だけ手前へ引き寄せます。寄せる強さは、目の縁からの距離で決まります。縁では完全に寄せ、9mm 離れると半分弱、20mm でほぼ 0 です。</p><p>目を動かすと、まぶたも顔も自動でついてきます。</p></div>
+<figure><a href="img/fig_fit_eye.webp"><img src="img/fig_fit_eye.webp" alt="両目のまわりが濃い赤で、離れるほど薄くなる図" width="960" height="516" loading="lazy"></a><figcaption>赤が濃いほど、顔の面を目へ強く寄せる</figcaption></figure>
+</div>
 <figure class="svg"><svg viewBox="0 0 400 250" role="img" aria-label="目を上から見た断面。28 度傾いた白目の面の前に虹彩があり、両端にまぶたが 1.4 mm の厚みで重なる。虹彩は面の丸みの中心を軸に回る">
 <path d="M52 74Q200 58 352 182" class="ball"/><path d="M50 60Q82 54 112 56" class="lid"/><path d="M300 118Q336 146 362 174" class="lid"/>
 <path d="M150 66Q202 74 252 101" class="iris"/><path d="M205 70V22M198 32l7-11 7 11" class="ray"/><circle cx="160" cy="206" r="5" class="dot"/><path d="M160 206L202 82" class="ax"/>
 <text x="222" y="32">目線</text><text x="40" y="42">まぶた 1.4mm</text><text x="262" y="92">虹彩</text><text x="40" y="104">白目の面</text><text x="40" y="124">（28° 傾く）</text><text x="176" y="211">面の丸みの中心</text><text x="176" y="231">虹彩はここを軸に回る</text></svg><figcaption>上から見た断面。軸を面の丸みの中心に置くと、横を見ても虹彩が白目に沈まない</figcaption></figure>
+<h3 id="lash">まつげ、眉、鼻</h3>
+<figure class="mid"><a href="img/fig_lash_trace.webp"><img src="img/fig_lash_trace.webp" alt="拡大した目の絵に、上まつげ 14 本を赤、下まつげ 12 本を青でなぞった線" width="1000" height="525" loading="lazy"></a><figcaption>まつげは絵を拡大して 1 本ずつ、根元、途中、毛先の 3 点でなぞった。上が 14 本、下が 12 本</figcaption></figure>
+<p>なぞった線は、まぶたの線に沿った位置と向きに直して使います。目の大きさを変えても、まばたきをしても、根元がまぶたから離れません。毛先は顔から浮かせてあるので、横から見てもまつげが見えます。</p>
+<div class="g g4" id="brow">
+<figure><a href="img/ref_brow.webp"><img src="img/ref_brow.webp" alt="眉を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>眉の部品シート</figcaption></figure>
+<figure><a href="img/now_brow.webp"><img src="img/now_brow.webp" alt="同じ 9 方向から見た 3D の眉" width="1000" height="1000" loading="lazy"></a><figcaption>3D。薄い地の上に、下の縁から上の縁へ流れる毛を 28 本重ねた</figcaption></figure>
+<figure><a href="img/ref_nose.webp"><img src="img/ref_nose.webp" alt="鼻を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>鼻の部品シート</figcaption></figure>
+<figure><a href="img/now_nose.webp"><img src="img/now_nose.webp" alt="同じ 9 方向から見た 3D の鼻" width="1000" height="1000" loading="lazy"></a><figcaption>3D。形は起伏の式で作り、線と影と光を絵で足した。下の段で見切れているのは目</figcaption></figure>
+</div>
 <h3>目線とまばたき（ブラウザ）</h3>
 <p>目がいつも上を向いて見えるという指摘から、目線の計算を作り直しました。首はそのままで、首が向ききれない残りの角度だけを黒目が埋めます。Live2D の目のように、部品ごとに動く量を少しずつ変えています。</p>
 <div class="two"><ul>
@@ -173,30 +263,101 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure class="w"><a href="img/gaze_before_after.webp"><img src="img/gaze_before_after.webp" alt="目線を直す前と後の比較。開いた直後、近く、低いカメラ、横、怒った顔" width="1800" height="571" loading="lazy"></a><figcaption>上が直す前、下が直した後。前は黒目が上と鼻側に寄っていた</figcaption></figure>
 </section>
 
+<section id="ear"><h2>耳</h2>
+<p>耳は、先に平らな絵の上で線をなぞり、あとから高さを付けました。複雑に入り組んだ形でも、線ごとに「盛り上がり」か「くぼみ」かを決めるだけで作れます。</p>
+<div class="g g4 num">
+<figure><a href="img/fig_ear_1.webp"><img src="img/fig_ear_1.webp" alt="耳の絵に、外側の輪郭、内側の縁、溝、軟骨、くぼみの線を色分けしてなぞった図" width="520" height="744" loading="lazy"></a><figcaption>部品シートの耳をなぞる。赤は外の輪郭、青は巻いた縁の内側、黄は溝、緑は盛り上がる軟骨、紫は奥のくぼみ</figcaption></figure>
+<figure><a href="img/fig_ear_2.webp"><img src="img/fig_ear_2.webp" alt="耳の高さを明るさで表した図" width="520" height="759" loading="lazy"></a><figcaption>線からの距離で高さを決める。明るいほど手前</figcaption></figure>
+<figure><a href="img/fig_ear_3.webp"><img src="img/fig_ear_3.webp" alt="耳の形の網目" width="532" height="760" loading="lazy"></a><figcaption>高さのとおりに網目を持ち上げる。外周に近いほど細かい</figcaption></figure>
+<figure><a href="img/fig_ear_4.webp"><img src="img/fig_ear_4.webp" alt="影と線を描いた耳の絵" width="520" height="759" loading="lazy"></a><figcaption>まわりより低い所に影を塗り、同じ線で線画を描く</figcaption></figure>
+</div>
+<div class="g g2">
+<figure><a href="img/ref_ear.webp"><img src="img/ref_ear.webp" alt="左右の耳を、9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった耳の部品シート</figcaption></figure>
+<figure><a href="img/now_ear.webp"><img src="img/now_ear.webp" alt="同じ角度から見た 3D の耳" width="1000" height="1000" loading="lazy"></a><figcaption>3D の耳だけを、同じ角度から。平らな桃色の所は、頭に埋まって見えない切り口</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 高さの決め方</summary><ul>
+<li>絵の 1 画素は 0.215mm。高さは、いちばん深い所が −8.9mm、いちばん高い所が 5.4mm。</li>
+<li>縁は 3.2mm の丸みで立ち上げ、くぼみは線で囲んだ範囲をぼかして引き、軟骨は線からの距離のガウス関数で足す。</li>
+<li>網目は、耳の中ほどから外へ 30 段、まわりに 84 列。裏側は縁を回り込んで、付け根へすぼまる。</li>
+<li>頭には、後ろ側が 38° 開くように付ける。頭の幅を広げたときに張り出して見えたので、48° から直した（<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/ear.py">src/akane/ear.py</a>）。</li></ul></details>
+</section>
+
 <section id="mouth"><h2>口と表情</h2>
 <p>最初は唇だけが開いていて、口の動きが不自然でした。今は、耳のすぐ前にあるあごの関節を軸に、下あごごと回ります。口の形は表情シートからなぞり、「あいうえお」と笑顔で開く角度を変えています。</p>
+<figure id="trace"><a href="img/fig_mouth_trace.webp"><img src="img/fig_mouth_trace.webp" alt="6 種類の口の絵に、上唇の縁を赤、下唇の縁を青でなぞった線" width="1300" height="598" loading="lazy"></a><figcaption>表情シートの口に、なぞった線を重ねたもの。赤が上唇の縁、青が下唇の縁。この点がそのまま 3D の口の形になる</figcaption></figure>
+<figure><a href="img/fig_lid_trace.webp"><img src="img/fig_lid_trace.webp" alt="6 種類の目の表情の絵に、上まぶた、下まぶた、二重の線を重ねた図" width="1300" height="368" loading="lazy"></a><figcaption>まぶたも同じ。赤が上、青が下、黄が二重の線。3D の目の幅と目頭の位置に合わせて直した線なので、絵とは少しずれる</figcaption></figure>
+<div class="g g2">
+<figure><a href="img/ref_expr_mouth.webp"><img src="img/ref_expr_mouth.webp" alt="9 種類の口の絵" width="1000" height="575" loading="lazy"></a><figcaption>口の表情シート</figcaption></figure>
+<figure><a href="img/now_expr_mouth.webp"><img src="img/now_expr_mouth.webp" alt="同じ 9 種類の 3D の口" width="1000" height="575" loading="lazy"></a><figcaption>3D。同じ並び</figcaption></figure>
+<figure><a href="img/ref_expr_eye.webp"><img src="img/ref_expr_eye.webp" alt="9 種類の目の表情の絵" width="1000" height="575" loading="lazy"></a><figcaption>目の表情シート</figcaption></figure>
+<figure><a href="img/now_expr_eye.webp"><img src="img/now_expr_eye.webp" alt="同じ 9 種類の 3D の目" width="1000" height="575" loading="lazy"></a><figcaption>3D。同じ並び</figcaption></figure>
+</div>
+<div class="g g2">
+<figure><a href="img/ref_mouth.webp"><img src="img/ref_mouth.webp" alt="閉じぎみの口を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>口の部品シート。ふだんの口の形と、見る角度による違いを合わせた</figcaption></figure>
+<figure><a href="img/now_mouth.webp"><img src="img/now_mouth.webp" alt="同じ 9 方向から見た 3D の口" width="1000" height="1000" loading="lazy"></a><figcaption>3D。絵より唇の色と光がはっきりしている</figcaption></figure>
+</div>
 <div class="tw"><table class="n"><thead><tr><th>口の形</th><th>あ</th><th>い</th><th>う</th><th>え</th><th>お</th><th>にっこり</th><th>大笑い</th><th>あごだけ</th></tr></thead><tbody><tr><th>あごの角度</th><td>4.8°</td><td>1.1°</td><td>1.4°</td><td>2.3°</td><td>3.2°</td><td>0.8°</td><td>4.8°</td><td>6.5°</td></tr></tbody></table></div>
 <p>口の中は、上の歯は頭に固定し、下の歯、舌、奥のくぼみはあごについていきます。歯は 1 本ずつ分けると写実的になりすぎたので、1 本の白い帯に戻しました。</p>
 <p>表情は 25 個の形（シェイプキー）の組み合わせです。Blender でも同じ名前で動かせます。</p>
 <figure><a href="img/stage_05_expressions.webp"><img src="img/stage_05_expressions.webp" alt="16 種類の表情" width="1500" height="1200" loading="lazy"></a></figure>
+<details class="more"><summary>くわしく: 口を開けたときの皮膚の動き</summary><ul>
+<li>あごは、耳の前にある 1 本の軸で回る。下唇は回転にそのままついていき、上唇は動かず、口の端はその半分。頬へ向かって、ついていく割合をなめらかに減らす。</li>
+<li>なぞった唇の線へ、網目の縁を合わせる。その間の皮膚は、頭の章と同じ方程式で引き連れる。</li>
+<li>目の表情は、なぞった線の目頭と目尻を結び、その直線を 3D の目頭と目尻に重ねて写す。目の形を変えても、表情を描き直さなくて済む。</li></ul></details>
 <details class="more"><summary>25 個の形の一覧</summary><p><code>Blink</code> <code>Blink_L</code> <code>Blink_R</code> <code>Wink_L</code> <code>Wink_R</code> <code>Joy</code> <code>Wide</code> <code>HalfLid</code> <code>EyeAngry</code> <code>EyeSad</code> <code>BrowUp</code> <code>BrowAngry</code> <code>BrowSad</code> <code>A</code> <code>I</code> <code>U</code> <code>E</code> <code>O</code> <code>JawOpen</code> <code>Close</code> <code>Smile</code> <code>Grin</code> <code>Laugh</code> <code>Frown</code> <code>Pout</code></p><p>口の端は四角い面が裏返りやすい所です。どの表情でも裏返らない向きの対角線で、先に三角形へ分けてあります。裏返った面は 0 枚です。</p></details>
 </section>
 
 <section id="lab"><h2>顔を比べて直す道具</h2>
 <p>顔は 1 回では決まりませんでした。値を変えるたびに 1 つのフォルダを作り、画像、値、点数を残す道具を用意して、14 回作り直しています。2 回目では口が壊れています。</p>
-<figure class="w"><a href="img/fig_face_runs.webp"><img src="img/fig_face_runs.webp" alt="14 回の顔の試作を順に並べた図" width="2148" height="608" loading="lazy"></a><figcaption>1 が最初、14 が今の顔。<a href="../facelab/">試作の一覧</a>では、1 回ごとの値と点数も見られます</figcaption></figure>
+<figure class="w"><a href="img/fig_face_runs.webp"><img src="img/fig_face_runs.webp" alt="14 回の顔の試作を順に並べた図" width="2148" height="608" loading="lazy"></a><figcaption>1 が最初、14 がいちばん新しい試作。今の顔は、14 から瞳を少し小さく、鼻の影を薄くし、顎の線をならしたもの。<a href="../facelab/">試作の一覧</a>では、1 回ごとの値と点数も見られます</figcaption></figure>
 <table class="s"><thead><tr><th>道具</th><th>できること</th></tr></thead><tbody>
 <tr><td>試作と採点</td><td data-h="できること">値を変えて顔を作り、輪郭のずれ（mm）と色の差（ΔE）を出す。以前の修正から後戻りしていないかも調べる</td></tr>
 <tr><td>スポイト</td><td data-h="できること">設定画とモデルの同じ場所の色を比べる。今の顔全体の色の差は平均 3.5</td></tr>
 <tr><td>線形補間</td><td data-h="できること">2 つの試作の間を、好きな割合で混ぜる</td></tr>
 <tr><td>XY ツール</td><td data-h="できること">点を先に 2 次元で置き、奥行きをあとから決める。細い前髪の束に使った</td></tr>
-<tr><td>目の投影</td><td data-h="できること">正面からの光線で目の絵を顔に貼り、面の傾きを調べる</td></tr>
-<tr><td>頭部図の重ね合わせ</td><td data-h="できること">5 方向と 25 方向の頭部図に、輪郭を重ねて採点する</td></tr></tbody></table>
+<tr><td><a href="#project">目の投影</a></td><td data-h="できること">正面からの光線で目の絵を顔に貼り、面の傾きを調べる</td></tr>
+<tr><td><a href="#heads">頭部図の重ね合わせ</a></td><td data-h="できること">5 方向と 25 方向の頭部図に、輪郭を重ねて採点する</td></tr></tbody></table>
+<h3 id="colors">スポイトと色合わせ</h3>
+<p>絵と 3D の同じ 16 か所で色を拾い、差を数字にします。人の目の感じ方に近い Lab という色の表し方で測り、およそ 2.3 が、並べてやっと見分けられる差の目安です。虹彩の下と白目は、まだ差が残っています。色の見本は、左が絵、右が 3D です。</p>
+<div class="g g2 pick">
+<figure><a href="img/fig_patch.webp"><img src="img/fig_patch.webp" alt="正面の顔の絵に、色を拾った場所を 1 から 16 の番号で示した図" width="900" height="900" loading="lazy"></a><figcaption>色を拾った場所。同じ番号が 2 つある所は、差の数字が両方の平均</figcaption></figure>
+<ol class="sw"><li><i style="background:#f4d2c2"></i><i style="background:#f6d7ca"></i><span>頬</span><b>4.0</b></li><li><i style="background:#f4beb1"></i><i style="background:#f3c0b2"></i><span>頬の赤み</span><b>3.9</b></li><li><i style="background:#f5bcb1"></i><i style="background:#efb6aa"></i><span>目の下</span><b>2.3</b></li><li><i style="background:#f4d1c3"></i><i style="background:#f6d6c8"></i><span>顎</span><b>2.5</b></li><li><i style="background:#ebb7a8"></i><i style="background:#edbfb0"></i><span>鼻の影</span><b>3.5</b></li><li><i style="background:#f7d6c7"></i><i style="background:#f6d7ca"></i><span>鼻筋</span><b>1.4</b></li><li><i style="background:#f7dacd"></i><i style="background:#f5d3c5"></i><span>まぶた</span><b>3.0</b></li><li><i style="background:#d49586"></i><i style="background:#d29888"></i><span>首の影</span><b>2.3</b></li><li><i style="background:#612a32"></i><i style="background:#5c212b"></i><span>虹彩の上</span><b>3.7</b></li><li><i style="background:#c8525d"></i><i style="background:#d2606a"></i><span>虹彩の中</span><b>5.0</b></li><li><i style="background:#e69a9f"></i><i style="background:#f0a7aa"></i><span>虹彩の下</span><b>7.1</b></li><li><i style="background:#f4e9e7"></i><i style="background:#f1dcda"></i><span>白目</span><b>5.3</b></li><li><i style="background:#eb9587"></i><i style="background:#e9958b"></i><span>上唇</span><b>2.5</b></li><li><i style="background:#f1988e"></i><i style="background:#ea9189"></i><span>下唇</span><b>2.7</b></li><li><i style="background:#e3ae9e"></i><i style="background:#e3b3a3"></i><span>下唇の下</span><b>2.6</b></li><li><i style="background:#964845"></i><i style="background:#8b4744"></i><span>眉</span><b>4.9</b></li></ol>
+</div>
+<details class="more"><summary>くわしく: 色を拾う、足し戻す、混ぜる</summary><ul>
+<li><b>スポイト</b>: 9 × 9 画素の真ん中の値（中央値）を使う。1 画素だけ拾うと、線や光の粒に当たって値が暴れる。</li>
+<li><b>自動合わせ</b>: 絵と 3D の差を、3D の絵の具の色へ足し戻す。塗った色は影や光で変わって見えるので、絵の色をそのまま入れても合わない。1 回で動かす量には上限を付ける。</li>
+<li><b>主要色</b>: 選んだ範囲の画素を、近い色どうしで集めて代表の色を出す（k 平均法）。髪のように、1 色ではない所を調べるときに使う。</li>
+<li><b>黒目の位置</b>: 3D の黒目は、絵より外側に置いてある。虹彩の色は、絵と 3D それぞれの黒目の中心から数えて同じ所を比べる。</li></ul></details>
+<h3 id="xy">先に平面で置き、奥行きをあとで決める（XY ツール）</h3>
+<p>細い前髪の束は、正面の絵の上に点を置くことから始めました。奥行きはあとから決めます。数字を入れた点はその奥行きになり、数字のない点は、となりの点の間をまっすぐに補います。どこにも数字がなければ、顔の面か、髪の外側の面に載せます。</p>
+<div class="g g2">
+<figure><a href="img/fig_xy_1.webp"><img src="img/fig_xy_1.webp" alt="正面の絵の上に、前髪の細い束の点と線を置いた図" width="800" height="800" loading="lazy"></a><figcaption>正面。絵の上に置いた 17 本の線</figcaption></figure>
+<figure><a href="img/fig_xy_2.webp"><img src="img/fig_xy_2.webp" alt="同じ線を横から見た図。灰色の線が顔の横顔" width="800" height="800" loading="lazy"></a><figcaption>同じ線を横から。左が顔の前。この 17 本は、どれも髪の外側の面に載せた</figcaption></figure>
+</div>
+<details class="more"><summary>くわしく: 点の吸い付きと、試作の間の補間</summary><ul>
+<li><b>吸い付き</b>: 絵の中の細く暗い線をフィルターで取り出し（Sato フィルター）、太さ 1 画素の線にする。置いた点は、2.5mm 以内にある線へ吸い付く。</li>
+<li><b>補間</b>: 2 つの試作の値を、すべて同じ割合で混ぜる。0 と 1 の間だけでなく、1 を超えて「同じ向きにもっと変えたらどうなるか」も試せる。値ごとに上限と下限があり、壊れる所までは行かない。</li>
+<li><b>後戻りの検査</b>: 良かったときの点数を基準として残し、どれかが 1 割以上悪くなったら知らせる（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/facelab/assist.py">tools/facelab/assist.py</a>）。</li></ul></details>
 <p><a href="../lab/">調整ラボ</a>では、スポイト、点の配置、補間、奥行きの編集をブラウザで試せます。Python 版は <a href="https://github.com/Garashia/akane-character-3d/tree/main/tools/facelab">tools/facelab/</a> にあります。</p>
 </section>
 
 <section id="hair"><h2>髪</h2>
 <p>正面と横の輪郭から髪全体の外側の面を作り、その面の上に、分け目から毛束を 1 本ずつ流しました。毛束は 228 本、細い後れ毛は 36 本です。</p>
+<div class="g g2">
+<figure><a href="img/ref_hair.webp"><img src="img/ref_hair.webp" alt="赤い髪だけを 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった髪の部品シート</figcaption></figure>
+<figure><a href="img/now_hair.webp"><img src="img/now_hair.webp" alt="同じ 9 方向から見た 3D の髪" width="1000" height="1000" loading="lazy"></a><figcaption>3D の髪だけを、同じ角度から。顔を外しているので、前髪の奥に後ろ髪の内側が見える</figcaption></figure>
+</div>
+<h3 id="strand">なぞった毛束を立体に載せる</h3>
+<div class="g g4">
+<figure><a href="img/fig_hair_trace_1.webp"><img src="img/fig_hair_trace_1.webp" alt="正面の顔の絵に、つむじから前髪へ流れる 19 本の線をなぞった図" width="800" height="761" loading="lazy"></a><figcaption>正面の絵で、大きな流れを 19 本なぞる。色は重なりの順の違い</figcaption></figure>
+<figure><a href="img/fig_hair_trace_2.webp"><img src="img/fig_hair_trace_2.webp" alt="横顔の絵に、分け目から後ろと横へ流れる 17 本の線をなぞった図" width="800" height="761" loading="lazy"></a><figcaption>横の絵で 17 本。左右の両方に使う</figcaption></figure>
+<figure><a href="img/fig_hair_cast_1.webp"><img src="img/fig_hair_cast_1.webp" alt="正面から見た頭の上に、前髪の線が載った図" width="760" height="760" loading="lazy"></a><figcaption>正面から見ると、なぞった線のまま</figcaption></figure>
+<figure><a href="img/fig_hair_cast_2.webp"><img src="img/fig_hair_cast_2.webp" alt="斜めから見た頭の上に、前髪の線が丸みに沿って載った図" width="760" height="760" loading="lazy"></a><figcaption>斜めから見ると、髪の外側の面の丸みに沿っている</figcaption></figure>
+</div>
+<figure class="svg"><svg viewBox="0 0 400 230" role="img" aria-label="横から見た図。左の絵の上の点から、右の頭へ向かって光線が伸び、頭のまわりの髪の外側の面で止まる。幅を半分ずつにして止まる位置を求める">
+<path d="M52 24V206" class="lid"/><path d="M330 34C240 24 196 70 196 124C196 168 214 196 246 208" class="k5"/><path d="M340 62C272 56 232 88 232 128C232 160 244 184 266 198" class="skin"/>
+<path d="M58 62H226M58 96H200M58 130H196M58 164H203" class="ray"/><g class="hit"><circle cx="226" cy="62" r="4"/><circle cx="200" cy="96" r="4"/><circle cx="196" cy="130" r="4"/><circle cx="203" cy="164" r="4"/></g>
+<text x="64" y="28">正面の絵の点</text><text x="252" y="24">髪の外側の面</text><text x="262" y="134">頭</text><text x="66" y="200">見ている向きに</text><text x="66" y="220">まっすぐ伸ばす</text></svg><figcaption>なぞった線の点から、見ている向きに光線を伸ばし、髪の外側の面で止める。止まる位置は、範囲を半分にすることを 36 回くり返して求める</figcaption></figure>
 <div class="g g3">
 <figure><a href="img/fig_hair_1.webp"><img src="img/fig_hair_1.webp" alt="暗い色の内側の毛束だけを付けた頭" width="760" height="760" loading="lazy"></a><figcaption>内側の束 41 本。すき間から地肌が見えないように埋める</figcaption></figure>
 <figure><a href="img/fig_hair_2.webp"><img src="img/fig_hair_2.webp" alt="その上に赤い毛束を重ねた頭" width="760" height="760" loading="lazy"></a><figcaption>主な束を重ねて、流れを作る</figcaption></figure>
@@ -204,7 +365,8 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 </div>
 <figure class="mid"><a href="img/fig_hair_blade.webp"><img src="img/fig_hair_blade.webp" alt="根元から先へ細くなる、1 本の毛束の網目" width="960" height="340" loading="lazy"></a><figcaption>毛束 1 本。断面は表がふくらむレンズ形で、先は 1 点にとがる。閉じた形なので、どこから見ても裏が抜けない</figcaption></figure>
 <details class="more"><summary>くわしく: 毛束の作り方と色</summary><ul>
-<li>設定画の前髪と横髪は、絵の上でなぞった線を、外側の面へ二分法で投影して奥行きを決めた。</li>
+<li>外側の面は、横から見た輪郭の 21 点と、片側の 42 点から、頭と同じ方法で作る。毛束ごとに「頭皮と外側の面の間のどの高さを通るか」を決めてあり、重なりの順番になる。</li>
+<li>輪郭の外にある点は、面に当たらない。先に縁の少し内側まで寄せてから投影する。</li>
 <li>色は束ごとに少しずつ変え、根元、毛先、裏側、縁を暗くして、束どうしが 1 枚に見えないようにした。</li>
 <li>天使の輪は、向きごとに高さを変えた帯として毛束に焼き込んだ。前髪で低く、横から後ろで高い。輪の中の細い筋は絵（<code>hair.png</code>）のアルファに入れてある。</li>
 <li>前髪の太い束は、根元を共有して毛先で分かれる 3 本に分けた。</li>
@@ -217,21 +379,50 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure class="w"><a href="img/hair_nose_before_after.webp"><img src="img/hair_nose_before_after.webp" alt="髪が顔に埋まらないようにし、鼻の穴を描かないようにした前と後の比較" width="1500" height="825" loading="lazy"></a><figcaption>上が直す前、下が直した後。同じ版で、正面から見えていた鼻の穴も描かないようにした</figcaption></figure>
 </section>
 
+<section id="rays"><h2>光線（レイ）を使った所</h2>
+<p>「ある点から、ある向きへまっすぐ進むと、どこに当たるか」を調べる方法は、目の絵のほかにもあちこちで使いました。平らな絵を立体に移すときと、見えるか見えないかを確かめるときに役立ちます。</p>
+<table class="s"><thead><tr><th>使った所</th><th>どこから、どこへ</th><th>わかること</th></tr></thead><tbody>
+<tr><td><a href="#project">目の絵</a></td><td data-h="どこから、どこへ">正面の絵の画素から、顔と白目へ</td><td data-h="わかること">顔の面の傾きが、斜めの絵と合っているか</td></tr>
+<tr><td><a href="#strand">髪</a></td><td data-h="どこから、どこへ">絵でなぞった点から、見ている向きに髪の外側の面へ</td><td data-h="わかること">毛束の奥行き</td></tr>
+<tr><td>まつげ、眉、二重の線</td><td data-h="どこから、どこへ">正面の図の点から、顔の面へ</td><td data-h="わかること">顔に沿って置く位置。当たる所は 14 回のくり返し計算で求め、面の向きへ少し浮かせる</td></tr>
+<tr><td><a href="#cutwear">服の部品</a></td><td data-h="どこから、どこへ">体や腕の中心から外へ</td><td data-h="わかること">帯、襟、ひも、靴を、体の表面から何 mm の所に置くか</td></tr>
+<tr><td>服の突き抜け</td><td data-h="どこから、どこへ">肌の点から、外側と内側の両方へ</td><td data-h="わかること">隠れるはずの肌が、外から見えていないか</td></tr>
+<tr><td>袖の中の腕</td><td data-h="どこから、どこへ">袖の外へ出た腕の点から、まわりの最大 26 方向へ</td><td data-h="わかること">外から見えるときだけ、突き抜けと数える</td></tr>
+<tr><td><a href="#eye">目線</a></td><td data-h="どこから、どこへ">眼球の中心からカメラへ</td><td data-h="わかること">傾いた目の面の、どこに黒目を置くか</td></tr></tbody></table>
+<div class="g g2">
+<figure class="svg"><svg viewBox="0 0 400 240" role="img" aria-label="腰を上から見た断面。中心から 12 方向へ光線が伸び、体の表面から一定の厚みだけ外側で止まる">
+<path d="M200 48C290 48 346 82 346 122C346 164 288 194 200 194C112 194 54 164 54 122C54 82 110 48 200 48Z" class="skin"/><path d="M200 30C304 30 366 72 366 122C366 176 300 212 200 212C100 212 34 176 34 122C34 72 96 30 200 30Z" class="k5"/>
+<path d="M200 121V30M200 121L270 38M200 121L332 64M200 121H366M200 121L332 182M200 121L270 205M200 121V212M200 121L130 205M200 121L68 182M200 121H34M200 121L68 64M200 121L130 38" class="ray"/><circle cx="200" cy="121" r="5" class="dot"/>
+<g class="hit"><circle cx="200" cy="30" r="4"/><circle cx="270" cy="38" r="4"/><circle cx="332" cy="64" r="4"/><circle cx="366" cy="122" r="4"/><circle cx="332" cy="182" r="4"/><circle cx="270" cy="205" r="4"/><circle cx="200" cy="212" r="4"/><circle cx="130" cy="205" r="4"/><circle cx="68" cy="182" r="4"/><circle cx="34" cy="122" r="4"/><circle cx="68" cy="64" r="4"/><circle cx="130" cy="38" r="4"/></g></svg><figcaption>帯やベルト。体の中心から外へ進み、表面から決めた厚みの所で止まる。44 歩で大まかに越えた所を見つけ、半分に割ることを 14 回くり返して詰める</figcaption></figure>
+<figure class="svg"><svg viewBox="0 0 400 240" role="img" aria-label="突き抜けの検査。左は布の内側に肌がある合格の状態。右は布が肌の内側に潜り、外向きの光線は何にも当たらず、内向きの光線が布に当たる不合格の状態">
+<path d="M20 150H380" class="skin"/><path d="M20 118C90 118 150 118 196 128C236 138 236 178 276 182C320 186 340 176 380 174" class="lid"/>
+<path d="M90 146V122M85 131l5-9 5 9" class="ray"/><path d="M296 146V36M291 46l5-10 5 10M296 154V178M291 169l5 9 5-9" class="bad"/>
+<text x="24" y="104">布が肌の外にある</text><text x="24" y="190">合格</text><text x="306" y="46">外へ抜ける</text><text x="306" y="204" text-anchor="middle">内側で布に当たる</text><text x="306" y="224" text-anchor="middle">突き抜け</text><text x="152" y="172">肌</text></svg><figcaption>突き抜けの検査。外向きが何にも当たらず、内向きが 45mm 以内で布に当たったら、突き抜けと数える。2mm より深いものだけを記録する</figcaption></figure>
+</div>
+<p>突き抜けの検査は、服ごと、動きごとに 10 コマずつ行います（<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/fitcheck.py">src/fitcheck.py</a>）。えりや袖口、すその先で肌が見えるのは、内側に布がないので数えません。</p>
+</section>
+
 <section id="body"><h2>体、手、服の土台</h2>
 <p>T シャツ、ジーンズ、靴、腕の形は、距離関数で書いています。「この点は表面から何 mm 離れているか」を返す式で、球、カプセル、楕円の断面を、なめらかにつなげて作ります。網目はあとから、その表面へ沿わせます。</p>
+<div class="g g3">
+<figure><a href="img/fig_sdf.webp"><img src="img/fig_sdf.webp" alt="手の形を赤い線で囲み、内側と外側に等高線を描いた図" width="900" height="600" loading="lazy"></a><figcaption>手のひらを通る面で切った、距離の式の値。赤い線が表面（0）で、等高線は 2mm おき。指の 1 本ずつがカプセルで、手のひらとなめらかにつながる</figcaption></figure>
+<figure><a href="img/fig_relax_1.webp"><img src="img/fig_relax_1.webp" alt="角張って、間隔のそろわない手の網目" width="760" height="760" loading="lazy"></a><figcaption>網目を置いただけの手。角張り、間隔もそろっていない</figcaption></figure>
+<figure><a href="img/fig_relax_2.webp"><img src="img/fig_relax_2.webp" alt="なめらかになった手の網目" width="760" height="760" loading="lazy"></a><figcaption>ならしながら表面へ戻すことを 22 回くり返したあと。点の数もつながりも同じ</figcaption></figure>
+</div>
 <div class="g g3">
 <figure><a href="img/fig_hand_wire.webp"><img src="img/fig_hand_wire.webp" alt="四角い網目でできた左手" width="760" height="760" loading="lazy"></a><figcaption>手。指 1 本ごとに、関節で曲がるための輪を入れてある</figcaption></figure>
 <figure><a href="img/fig_shoe_wire.webp"><img src="img/fig_shoe_wire.webp" alt="網目でできたスニーカー" width="760" height="760" loading="lazy"></a><figcaption>靴。底、履き口、ひもまで計算で作っている</figcaption></figure>
 <figure><a href="img/fig_tex_shirt_n.webp"><img src="img/fig_tex_shirt_n.webp" alt="青紫色のシャツの凹凸の絵" width="520" height="520" loading="lazy"></a><figcaption>シャツのしわ。細かい凹凸は絵で持つ</figcaption></figure>
 </div>
 <details class="more"><summary>くわしく: 網目を表面へ沿わせる</summary>
-<p>先に、体の流れに沿った四角い網目を荒く置きます。そのあと「となりの点の真ん中へ寄る（面に沿う向きだけ）」と「距離関数の 0 の面へ戻る」を 30 回ほど交互に繰り返します。点の間隔はそろい、形は式のとおりになります（<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/sdf.py">src/akane/sdf.py</a> の <code>relax</code>）。</p>
+<p>先に、体の流れに沿った四角い網目を荒く置きます。そのあと「となりの点の真ん中へ寄る（面に沿う向きだけ）」と「距離関数の 0 の面へ戻る」を、部品ごとに 20〜40 回ほど交互に繰り返します。点の間隔はそろい、形は式のとおりになります（<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/sdf.py">src/akane/sdf.py</a> の <code>relax</code>）。</p>
 <p>面のうち約 98% が四角です。四角がそろっていると、曲げたときにしわが寄りにくく、Blender での手直しも楽です。</p>
 <p>しわは、引っ張られる点から放射状に出る形や、曲げたひじの内側で折り返す形を、高さの絵（mm）として描き、面の向きの絵（ノーマルマップ）に変えています。高さが実寸なので、絵の大きさを変えてもしわの深さは変わりません。</p>
 <p>体の寸法は、設定画が服を着た姿だけなので、服の寸法から布の厚みとゆとりを引いて決めました。</p></details>
 <figure class="w"><a href="img/turn.webp"><img src="img/turn.webp" alt="T シャツとジーンズの全身を 8 方向から見た図" width="2400" height="645" loading="lazy"></a></figure>
-<h3>絵も計算で描く</h3>
+<h3 id="paint">絵も計算で描く</h3>
 <p>頬の赤み、髪の筋、デニムの織り目も、画像の素材は使わず式で描いています。顔の絵は、画素ごとに「顔のどこか」を 3 次元の位置で求めてから塗るので、形を変えても頬の赤みが頬からずれません。</p>
+<figure class="mid"><a href="img/fig_unwrap.webp"><img src="img/fig_unwrap.webp" alt="平らに広げた顔の絵に、網目を重ねた図。目、鼻、口のある正面が広く取られている" width="1000" height="1000" loading="lazy"></a><figcaption>平らに広げた顔の絵と網目。同じ大きさの絵でも細かく描けるように、正面の 75° までに横幅の 8 割を使っている。後ろ頭は髪に隠れるので、端に詰めた</figcaption></figure>
 <div class="g g6">
 <figure><a href="img/fig_tex_face.webp"><img src="img/fig_tex_face.webp" alt="顔の肌の色を広げた絵" width="760" height="760" loading="lazy"></a><figcaption>顔</figcaption></figure>
 <figure><a href="img/fig_tex_face_lift.webp"><img src="img/fig_tex_face_lift.webp" alt="前面が白く、まわりが黒い絵" width="760" height="760" loading="lazy"></a><figcaption>影をおさえる絵</figcaption></figure>
@@ -252,7 +443,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure><a href="img/fig_shade_5.webp"><img src="img/fig_shade_5.webp" alt="影が桃色に寄り、線が細くなった顔" width="760" height="940" loading="lazy"></a><figcaption>影をローズへ転ばせ、線に強弱を付ける</figcaption></figure>
 <figure><a href="img/fig_shade_6.webp"><img src="img/fig_shade_6.webp" alt="全体が明るくにじんだ仕上がり" width="760" height="940" loading="lazy"></a><figcaption>にじむ光、淡い色、紙の質感で仕上げる</figcaption></figure>
 </div>
-<h3>影をおさえる絵</h3>
+<h3 id="lift">影をおさえる絵</h3>
 <p>頬が凹んで見えるという指摘がありました。測ると、形に大きな凹みはなく、頬へまだらに乗った影が原因でした。形を直す代わりに、影の付きにくさを白黒で描いた絵を 1 枚足しています。白い所ほど影が出にくく、影はあごの線に沿った細い帯だけになります。</p>
 <figure><a href="img/cheek_shadow_before_after.webp"><img src="img/cheek_shadow_before_after.webp" alt="影をおさえる絵を足す前と後の顔の比較。形は同じ" width="1200" height="960" loading="lazy"></a></figure>
 <details class="more"><summary>くわしく: 塗りの式</summary><ul>
@@ -271,6 +462,11 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <div class="g g2 bones">
 <figure><a href="img/fig_bones.webp"><img src="img/fig_bones.webp" alt="全身に重ねた骨の図" width="800" height="1280" loading="lazy"></a><figcaption>赤: 体と指。黄: ひねりを分ける補助の骨。青: 髪とイヤリング（胸の揺れの 2 本と目の 2 本は描いていない）</figcaption></figure>
 <figure><a href="img/fig_bones_head.webp"><img src="img/fig_bones_head.webp" alt="頭に重ねた髪の骨の図" width="800" height="800" loading="lazy"></a><figcaption>髪は 8 方向に 2 本ずつ。毛束は、向きと、根元からの距離で受け持つ骨が決まる</figcaption></figure>
+</div>
+<p>網目の点は、近くの骨に決まった割合でついていきます。割合の境目がなめらかでないと、曲げたときに折れて見えます。</p>
+<div class="g g2 bones">
+<figure><a href="img/fig_weight_hand.webp"><img src="img/fig_weight_hand.webp" alt="骨ごとに色分けした手の網目。指の節の境目で色が混ざる" width="760" height="760" loading="lazy"></a><figcaption>指の骨の効き方。色が骨の違いで、混ざった所は両方の骨に引かれる</figcaption></figure>
+<figure><a href="img/fig_weight_knee.webp"><img src="img/fig_weight_knee.webp" alt="ひざの上が白く、下へ向かって赤くなるジーンズの網目" width="760" height="760" loading="lazy"></a><figcaption>ひざ。赤いほど、すねの骨についていく</figcaption></figure>
 </div>
 <details class="more"><summary>くわしく: 補助の骨とウェイト</summary><ul>
 <li>手首をひねると、手首だけがぞうきんのように絞られる。前腕の途中に、ひねりの半分だけ回る骨を足して散らした。肩と股にも、回転の半分だけ回る骨がある。</li>
@@ -300,7 +496,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <li>足は、かかと、足裏全体、母指球、つま先の順に転がす。着いている点を地面に止めたまま、足首の位置を逆算する。全力疾走だけは前足部から着く。足の滑りは、歩きで毎秒 335mm から 1.3mm になった。</li>
 <li>軌道の数字は、論文の角度との差が小さくなるように自動で探した（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/fit_gait.py">tools/fit_gait.py</a>）。</li>
 <li>全部の動きの全部のコマで、関節の角度を解剖学の決め方で測る。日本の可動域の表と、20〜44 歳女性の平均を限界にして、超えたら書き出しを止める。最初は 24 か所が限界の外にあった。</li>
-<li>「かんがえる」や「すわる」の手は、実際のメッシュに対して「触れる手前で止まる位置」を探して決めた（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/fit_hands.py">tools/fit_hands.py</a>）。</li></ul></details>
+<li>「かんがえる」や「すわる」の手は、実際のメッシュに対して「触れる手前で止まる位置」を探して決めた。少しずつ違う 28 通りを試し、良かった 7 つの近くでまた 28 通りを試す、を 26 回くり返す（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/fit_hands.py">tools/fit_hands.py</a>）。</li></ul></details>
 <h3>動きのつなぎ目</h3>
 <p>ぎこちなさの多くは、動きそのものではなく切り替わりにありました。前の動きと次の動きを混ぜる代わりに、すぐ次の動きへ切り替え、そのとき生まれる姿勢と勢いの差だけを、ばねで消していきます。慣性補間と呼ばれる方法です。差が半分になる時間は、動きごとに 0.05〜0.22 秒です。</p>
 <figure class="w"><a href="img/transition_before_after.webp"><img src="img/transition_before_after.webp" alt="走り出して止まる、跳んで着地する、座る動きの、前と後の連続写真" width="1680" height="1522" loading="lazy"></a><figcaption>走り出して止まる、跳んで着地する、床に座る。それぞれ上が前、下が後</figcaption></figure>
@@ -360,13 +556,22 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <section id="wear"><h2>服と着せ替え</h2>
 <p>T シャツとジーンズのほかに 12 着あり、それぞれ色も選べます。服の下に着る体を 1 つ作り、その網目を距離関数の面まで持ち上げ、裾の線で切り抜いて服にしました。体と同じ点から作るので、骨の効き方もそのまま引き継げます。</p>
 <figure class="w"><a href="img/stage_07_wear.webp"><img src="img/stage_07_wear.webp" alt="12 着の服を着たあかね" width="1980" height="1120" loading="lazy"></a></figure>
+<h3 id="cutwear">体の網目から服を切り出す</h3>
+<ol class="pipe">
+<li><b>写す</b>体の網目のうち、服が覆う所だけを取り出す</li>
+<li><b>ふくらませる</b>服の形の式の面まで動かし、表面に沿ってならす</li>
+<li><b>切る</b>裾や襟ぐりの線で切る。線に近い点は線の上へ寄せ、細い三角形を作らない</li>
+<li><b>縁を作る</b>切り口をならし、内側へ折り返して厚みを付ける</li>
+<li><b>足す</b>襟、袖口、帯、リボン、ひも、ボタンを、光線で面の上へ置く</li>
+</ol>
+<p>柄は、展開した絵の上ではなく、布の面に沿った mm の座標で散らします。広げたときの伸び縮みで、花や水玉がゆがまないようにするためです（<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/wear.py">src/akane/wear.py</a>、<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/akane/outfits.py">src/akane/outfits.py</a>）。</p>
 <h3>体が服から突き抜けないように</h3>
 <p>服に深く隠れる肌は、最初から描きません。裾から 20mm より奥の肌を消し、その手前の縁は少しずつ内側へ引っ込めています。</p>
 <figure class="svg"><svg viewBox="0 0 400 230" role="img" aria-label="裾の断面。布の縁より外の肌はそのまま、縁から奥へ 20 mm は内側へ引っ込め、その奥の肌は描かない">
 <path d="M24 44H258Q271 44 271 53Q271 62 258 62H24" class="lid"/><path d="M380 100H271L112 122" class="skin"/><path d="M106 122H24" class="gone"/>
 <path d="M271 72V188M112 72V188" class="ax"/><path d="M114 178H269M123 173l-10 5 10 5M260 173l10 5-10 5" class="ray"/>
 <text x="24" y="28">布（縁は折り返す）</text><text x="288" y="88">見える肌</text><text x="191" y="168" text-anchor="middle">20mm</text><text x="24" y="146">描かない肌</text><text x="24" y="216">縁で 0mm、奥で 3.2mm 引っ込める</text></svg><figcaption>裾の断面。縁のすぐ内側だけは肌を残すので、下からのぞいても空洞に見えない</figcaption></figure>
-<p>12 着と 13 の動きの組み合わせで、覆われているはずの肌が外へ出た割合を調べました。平均は 0〜0.45% です。いちばん多いのは、裾の長い浴衣とドレスの足首です。</p>
+<p>12 着と 13 の動きの組み合わせで、覆われているはずの肌が外へ出た割合を、<a href="#rays">光線で</a>調べました。平均は 0〜0.45% です。いちばん多いのは、裾の長い浴衣とドレスの足首です。</p>
 <details class="more"><summary>くわしく: 服のデザイン、しわ、ファイル</summary><ul>
 <li>赤い髪に合わせて、服は青、白、濃い緑などを中心に選んだ。浴衣は右前、おはしょりあり、半幅帯は 15〜17cm。プリーツは片ひだ。</li>
 <li>胸、腰、ももなどのゆとりは、型紙の標準値と比べて確かめた（<a href="https://github.com/Garashia/akane-character-3d/blob/main/tools/ease.py">tools/ease.py</a>、<a href="https://github.com/Garashia/akane-character-3d/blob/main/analysis/wear_reference.md">服の根拠</a>）。</li>

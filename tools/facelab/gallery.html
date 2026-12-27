@@ -21,7 +21,7 @@ h2{font-size:15px;margin:18px 0 6px}.list{display:grid;grid-template-columns:rep
 .on{color:var(--red)}
 </style></head><body><main>
 <h1>facelab 顔の試作と比較</h1>
-<p>数値を変えるたびに 1 フォルダができ、ここに並びます。画像を左右になぞると A と B を見比べられます。設定画は、手元に原画がある環境でだけ選べます。今の顔と元の絵の見比べは<a href="https://garashia.github.io/akane-character-3d/gallery/#source">記録のページ</a>にあります。</p>
+<p>数値を変えるたびに 1 フォルダができ、ここに並びます。画像を左右になぞると A と B を見比べられます。A では、設定画も選べます（正面、斜め、横）。今の顔と元の絵の見比べは<a href="https://garashia.github.io/akane-character-3d/gallery/#source">記録のページ</a>にあります。</p>
 <div class="bar"><label>A <select id="a"></select></label><label>B <select id="b"></select></label><span id="views"></span></div>
 <div class="top"><div class="ab" id="ab"><img id="ia" alt=""><img id="ib" alt=""><i id="bar"></i><span id="la" style="left:8px"></span><span id="lb" style="right:8px"></span></div>
 <div><div id="note"></div><h2>A と B で違う値</h2><div id="diff"></div><h2>設定画との差</h2><div id="score"></div></div></div>
@@ -34,15 +34,15 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[
 const fmt=v=>typeof v==="string"?`<span class="sw" style="background:${esc(v)}"></span>${esc(v)}`:+(+v).toFixed(2);
 RUNS.forEach(r=>["a","b"].forEach(k=>$(k).add(new Option(r.id+(r.adopted?"（採用）":""),r.id))));
 const best=RUNS.find(r=>r.adopted)||RUNS.at(-1);$("a").value=RUNS[0].id;$("b").value=best.id;
-const probe=new Image;probe.onload=()=>$("a").add(new Option("設定画（手元のみ）","ref"),0);probe.src=`runs/${best.id}/private/ref_front.jpg`;
-function draw(){const a=sel("a"),b=sel("b"),ref=$("a").value==="ref";
- $("ia").src=ref?`runs/${b.id}/private/ref_${view}.jpg`:`runs/${a.id}/${view}.jpg`;$("ib").src=`runs/${b.id}/${view}.jpg`;$("la").textContent=ref?"設定画":a.id;$("lb").textContent=b.id;
+const REF=["front","q45","side"];$("a").add(new Option("設定画","ref"),0);
+function draw(){const a=sel("a"),b=sel("b"),ref=$("a").value==="ref";if(ref&&!REF.includes(view))view="front";
+ $("ia").src=ref?`ref/${view}.jpg`:`runs/${a.id}/${view}.jpg`;$("ib").src=`runs/${b.id}/${view}.jpg`;$("la").textContent=ref?"設定画":a.id;$("lb").textContent=b.id;
  $("ib").style.clipPath=`inset(0 0 0 ${pos*100}%)`;$("bar").style.left=pos*100+"%";$("note").textContent=b.note;
  const keys=ref?[]:Object.keys(LABELS).filter(k=>a.params[k]!==b.params[k]);
  $("diff").innerHTML=keys.length?"<table>"+keys.map(k=>`<tr><td>${LABELS[k][0]}</td><td class=n>${fmt(a.params[k])}</td><td class=n>${fmt(b.params[k])}</td></tr>`).join("")+"</table>":"<p>なし</p>";
  const row=(n,f)=>`<tr><td>${n}</td><td class=n>${ref?"":f(a.score)}</td><td class=n>${f(b.score)}</td></tr>`;
  $("score").innerHTML="<table><tr><th>部位</th><th>A</th><th>B</th></tr>"+Object.keys(b.score.mm).map(k=>row(k,s=>s.mm[k].rms+" mm")).join("")+row("色の差（平均 ΔE）",s=>s.color_total??"")+row("線の距離",s=>s.edge_mm?s.edge_mm+" mm":"")+"</table>";
- $("views").innerHTML=b.views.map(v=>`<button aria-pressed="${v===view}" data-v="${v}">${VN[v]}</button>`).join(" ");}
+ $("views").innerHTML=b.views.filter(v=>!ref||REF.includes(v)).map(v=>`<button aria-pressed="${v===view}" data-v="${v}">${VN[v]}</button>`).join(" ");}
 $("views").onclick=e=>{if(e.target.dataset.v){view=e.target.dataset.v;draw()}};$("a").onchange=$("b").onchange=draw;
 const mv=e=>{const r=$("ab").getBoundingClientRect();pos=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));draw()};
 $("ab").onpointerdown=e=>{$("ab").setPointerCapture(e.pointerId);mv(e)};$("ab").onpointermove=e=>{if(e.buttons)mv(e)};
