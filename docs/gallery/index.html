@@ -39,6 +39,8 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 @media(max-width:900px){.idx{columns:2}.sw{grid-template-columns:1fr}.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.g.g2:has(.svg),.g2.tx{grid-template-columns:1fr}.idx{columns:1}.pick{grid-template-columns:1fr}.head{grid-template-columns:1fr;gap:24px}.head figure{order:-1;margin:0}.head img{aspect-ratio:1;object-fit:cover;object-position:50% 20%}.g3,.g4,.g5,.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.chart .g2,.two{grid-template-columns:1fr}.two ul+ul{margin-top:6px}.ui{grid-template-columns:1fr}.ui figure+figure{max-width:260px}section{padding-top:52px}.s:not(.keep) thead{display:none}.s:not(.keep) tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.s:not(.keep) td,.s:not(.keep) th{display:block;border:0;padding:1px 0}.s:not(.keep) td[data-h]::before{content:attr(data-h) ": ";color:var(--sub);font-size:14px}.g3>:first-child,.g5>:first-child{grid-column:1/-1}.abs{grid-template-columns:1fr}.pair{grid-template-columns:1fr}}
 @media print{.toc,button{display:none}}
+
+.prompt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px;align-items:start}.prompt-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;scroll-margin-top:76px}.prompt-card h3{margin:0 0 14px;font-size:18px}.prompt-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.prompt-preview>a{display:block;background:#fff}.prompt-preview img{width:100%;height:auto;object-fit:contain}.prompt-preview p{font-size:14px;margin-top:6px}.prompt-note{font-size:13px!important;color:var(--sub);line-height:1.65}.prompt-details.more{margin-top:14px;background:var(--bg)}.prompt-details.more>summary{font-size:14px;padding:10px 12px}.prompt-details.more>:not(summary){margin-left:12px;margin-right:12px}.prompt-text{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 inherit;font-family:inherit;font-size:14px;line-height:1.8;margin-top:12px;color:var(--ink)}.copy-prompt{margin-top:14px}.prompt-card:target{border-color:var(--rose);box-shadow:0 0 0 2px #b5375220}.prompt-ref{display:inline-block;margin-left:8px;font-size:13px}@media(max-width:900px){.prompt-grid{grid-template-columns:1fr}}@media(max-width:460px){.prompt-card{padding:12px}.prompt-preview{gap:10px}.prompt-preview p{font-size:13px}}
 </style></head><body><div class="page">
 <header><div class="head"><div><h1>あかねができるまで</h1><p>キャラクター設定画から、Blender で編集でき、スマホでも動かせる 3D のあかねを作った記録です。形も、色も、動きも、服も、すべて Python と JavaScript で書いています。</p>
 <p>本文は大まかな流れ、「くわしく」の中は細かい技術の話です。画像は、押すと大きく開きます。</p>
@@ -47,6 +49,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <ul class="facts"><li><b>172,750</b>三角形</li><li><b>81</b>骨</li><li><b>41</b>動き</li><li><b>25</b>表情の形</li><li><b>228 + 36</b>毛束と後れ毛</li><li><b>13</b>着がえ</li><li><b>5</b>マップ</li><li><b>約 1.5 万</b>行の自作コード</li></ul></header>
 <div class="cols">
 <details class="toc"><summary>目次</summary><nav aria-label="目次"><ol>
+<li><a href="#image-prompts">設定画・生成プロンプト・用途</a></li>
 <li><a href="#all">全体の流れ</a></li>
 <li><a href="#methods">使った手法の一覧</a></li>
 <li><a href="#measure">設定画から測る</a></li>
@@ -75,6 +78,238 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <li><a href="#own">自分で作り直す</a></li>
 </ol></nav></details>
 <main>
+<section id="image-prompts"><h2>設定画・生成プロンプト・用途</h2>
+<p>ユーザーが提案した参照イラストは、ChatGPT の画像生成で作成したものです。掲載画像はギャラリーで使用している WebP 版です。生成モデルの具体的なバージョン（GPT Image 2 など）は確認できていません。</p>
+<p>このチャットで確認できる生成指示はその文面を掲載し、生成ツールに渡された最終文面が確認できないものは、ユーザーの元の依頼文と明記しています。別のチャットの履歴は未確認です。</p>
+<p>各資料は 3D 造形の参照用です。AI 画像生成のため、カメラ角度、比率、左右の特徴が指示どおりとは限りません。用途は制作時の参照目的を示し、正確な測量値を保証しません。</p>
+<div class="prompt-grid"><article class="prompt-card" id="prompt-ref_heads">
+<h3>頭部・9方向</h3>
+<div class="prompt-preview"><a href="img/ref_heads.webp"><img src="img/ref_heads.webp" alt="赤いショートボブの女性の顔を 9 方向から描いた絵" width="1254" height="1254" loading="lazy"></a>
+<div><h4>用途</h4><p>顔立ち、髪型、耳飾りの位置、顎や頬の形状を多角度から確認。</p><p class="prompt-note">ユーザーの依頼文（原文）</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">画像生成ツールに送信された最終プロンプトは未確認。ここではユーザーの元の依頼文を掲載。</p>
+<pre class="prompt-text">添付したキャラクターの顔を基準として、
+3Dモデリング用の頭部9方向参照画像を生成してください。
+
+【画像構成】
+・正方形、縦横比1:1
+・横3列×縦3段
+・各区画は正方形
+・頭頂部から首までを大きく描写する
+
+【カメラの位置】
+左右はキャラクター本人を基準とする。
+
+上段は上方30度から撮影
+・右斜め前45度
+・正面
+・左斜め前45度
+
+中段は水平0度から撮影
+・右斜め前45度
+・正面
+・左斜め前45度
+
+下段は下方30度から撮影
+・右斜め前45度
+・正面
+・左斜め前45度
+
+【厳守事項】
+・頭部自体の姿勢を固定し、カメラ位置だけを変更する
+・全方向で同じ顔、同じ表情、同じ髪型にする
+・瞳、眉、鼻、口、耳、顎の相対位置を維持する
+・頬、額、こめかみ、顎の立体構造を整合させる
+・視線をカメラに追従させない
+・元画像のキャラクターデザインを維持する
+・均一な照明と白無地背景にする
+・文字や枠線は入れない
+・可能な限り高精細に描写する</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_turn">
+<h3>全身・8方向</h3>
+<div class="prompt-preview"><a href="img/ref_turn.webp"><img src="img/ref_turn.webp" alt="T シャツとジーンズの全身を 8 方向から描いた絵" width="1254" height="1254" loading="lazy"></a>
+<div><h4>用途</h4><p>頭身、全身の比率、白Tシャツと藍色スキニー、服と体のシルエットを確認。</p><p class="prompt-note">ユーザーの依頼文（原文）</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">画像生成ツールに送信された最終プロンプトは未確認。ここではユーザーの元の依頼文を掲載。</p>
+<pre class="prompt-text">先ほど添付したキャラクターのイラストを基準として、
+3Dモデリング用の高精度なキャラクター設定資料
+（Character Turnaround Sheet）を生成してください。なお、衣装は白のTシャツと藍色のスキニーとする
+
+【目的】
+Blenderで元のイラストに忠実な3Dキャラクターを
+制作するための多方向参照画像です。
+造形の正確性と各方向の整合性を最優先してください。
+
+【画像構成】
+・正方形キャンバス
+・縦横比1:1
+・横4列×縦2段の均等配置
+・合計8方向の全身イラスト
+・可能な限り高解像度、高精細
+・各区画は縦横比1:2
+
+【配置順序】
+左右はキャラクター本人を基準とする。
+
+上段、左から
+
+1. 正面 0度
+2. 右斜め前 45度
+3. 右側面 90度
+4. 右斜め後方 135度
+
+下段、左から
+5. 背面 180度
+6. 左斜め後方 225度
+7. 左側面 270度
+8. 左斜め前 315度
+
+【キャラクターの一貫性】
+・全8方向で完全に同一のキャラクターとする
+・元画像の画風、顔立ち、体型、頭身を維持する
+・髪型、毛束、髪飾りの位置を統一する
+・衣装の構造、模様、装飾、色を統一する
+・左右非対称の特徴は正しい側に維持する
+・左右反転による代用は禁止
+・角度ごとのデザイン変更は禁止
+・同一の立体物を45度ずつ回転させて
+撮影したような整合性を持たせる
+
+【姿勢】
+・自然な直立姿勢
+・両腕を胴体から約20度離したAポーズ
+・両脚は自然に少し開く
+・左右均等に体重をかける
+・顔と身体は同じ方向を向く
+・視線は顔の正面方向に固定する
+・全方向で同一の姿勢と表情を維持する
+・髪や衣装に風や動きを加えない
+
+【カメラ設定】
+・平行投影（Orthographic Projection）風
+・遠近感を極力排除する
+・俯瞰、仰角、広角レンズによる歪みを避ける
+・全方向で同一の縮尺とカメラ設定を維持する
+・頭頂部から靴底まで完全に描写する
+・各段の頭頂、目、肩、腰、膝、足裏の高さを揃える
+
+【描画条件】
+・白無地背景
+・均一で柔らかな照明
+・輪郭と立体構造が判別できる陰影
+・強い影、逆光、被写界深度、演出効果は禁止
+・文字、番号、説明文、枠線、透かしは不要
+・各キャラクターが重ならないように配置する
+・上下左右に適切な余白を確保する
+
+元画像から確認できない背面や内部構造については、
+既存のデザインとの整合性を優先して補完する。
+未確認の装飾を過剰に追加しないこと。
+
+生成前に各方向の向き、衣装、髪型、身体比率、
+左右非対称の装飾に矛盾がないか確認してください。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_head5">
+<h3>頭部素体・水平5方向</h3>
+<div class="prompt-preview"><a href="img/ref_head5.webp"><img src="img/ref_head5.webp" alt="髪も目鼻もない頭を 5 方向から描いた絵" width="1400" height="467" loading="lazy"></a>
+<div><h4>用途</h4><p>髪や顔パーツの影響を除き、頭蓋、顎、頬、首の輪郭を確認する。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">Blenderの3Dキャラクターの頭部素体制作のための独立した頭蓋輪郭・頬・顎・額・こめかみ・首の立体参照シート。以前添付された赤髪の成人アニメ女性キャラクターの顔立ちと輪郭を基準にする（細い顎先、丸みのある頬、卵形の頭蓋、細い首、明るい桃色の肌）。髪、眉、目、まつげ、鼻、鼻孔、口、唇、耳、耳飾り、その他の顔パーツは完全に取り除き、顔の表面は滑らかな連続した無地の肌の曲面で構成する。ただし額、頬骨、頬、こめかみ、顎先、顎下の立体構造と頭部の全体的な形状、後頭部、首へのつながりは維持。人体の頭部の自然な滑らかな形状、マネキンのような穏やかな表面。正確に横5列×縦1段、5方向のみの横長キャンバス（可能な限り横長）。左から順に、キャラクター本人の右側面90°（顔の前側が画面右向き）、右斜め前45°（顔が画面右向き）、正面0°、左斜め前−45°（顔が画面左向き）、左側面−90°（顔の前側が画面左向き）。全カメラ水平0度、平行投影、同一縮尺、頭部姿勢固定、同じ頭部素体を旋回撮影したように一貫した形状。頭頂部から首の根元まで、肩と胴体は描かず、頭部を十分大きく描く。頭頂・顎・首の基準高さを5方向で揃える。左右反転で別の頭部を作らない。均等な5区画、白無地背景、柔らかい均一なスタジオ照明、形が読み取れる穏やかなグラデーション、精細なアニメ調の3Dモデリング用の資料、文字、番号、枠線、透かし一切なし。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_head25">
+<h3>頭部素体・25方向</h3>
+<div class="prompt-preview"><a href="img/ref_head25.webp"><img src="img/ref_head25.webp" alt="髪も目鼻もない頭を、左右 5 方向と上下 5 段の 25 通りに描いた絵" width="1000" height="1000" loading="lazy"></a>
+<div><h4>用途</h4><p>水平5方向と垂直5方向から頭頂、後頭部、顎下、首の曲面を確認する。</p><p class="prompt-note">耳を除く指示だったが、掲載画像には耳の形が残っている。指示角度や幾何学的整合性も保証されない。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">この添付された9方向の赤髪女性キャラクター設定画を直接参照し、このキャラクター本人の無顔・無毛の頭部素体を25方向の技術参照シートとして生成。元の画像そのものの各方向の顎先、頬骨、顎の角度、頬のふくらみ、額、こめかみ、頭部から首への接続、首の太さと高さを忠実に維持。隠れている頭蓋は髪の外周を頭蓋の位置にしない。髪の厚みを差し引いた自然な頭蓋を推定し、しっかりと形状の個性を保存する。目、眉、まつ毛、鼻、口、耳、髪、イヤリングなどの個別パーツを一切描かず、元のキャラクターの頬や顎・額などの主要な立体曲面と無地の肌だけの滑らかな素体とする。汎用の卵形マネキンに置き換えない。なるべく元画の特徴である下顔面の鋭すぎない小さい顎、頬の柔らかい曲面、顎の下から首へ移る形を個性的に保存する。正方形1:1、横5列×縦5段、厳密に25個の等しいセル。横は本人右側面+90度、右斜め前+45度、正面0度、左斜め前-45度、左側面-90度（左側の列では顔の前方が画面右向き）。縦は上から真上+90度、上方45度、水平0度、下方45度、真下-90度。すべての造形は単一の頭部からカメラ位置のみを変えたもの。真上および真下は垂直視点のままで画面内回転を変える。後頭部、顎下、頭頂、首の断面が角度に応じ正しく見える。平行投影風、同じ縮尺、柔らかく均一な照明、白無地背景、独立した頭部と首のみ、余白、文字・番号・枠線は一切ない。なるべく高精細。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_eye">
+<h3>目・9方向</h3>
+<div class="prompt-preview"><a href="img/ref_eye.webp"><img src="img/ref_eye.webp" alt="目を、左右 3 方向と上下 3 段の 9 通りに描いた絵" width="1000" height="1000" loading="lazy"></a>
+<div><h4>用途</h4><p>眼球、瞼、まつ毛、赤い虹彩、目の間隔と曲面の基準。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">添付画像の成人アニメ女性キャラクターの頭部デザインを根拠にした、Blender手作業造形用の独立部品の9方向技術参照シート。添付の顔の造形と赤い髪、肌色など、対象部品の造形だけ忠実に維持する。正方形の高解像度1:1画像を1枚生成。厳密な横3列縦3段、9個の等しい正方形セル、各セル中央に同じ一つの立体部品を大きく配置。画像上の並びはキャラクター本人基準の右斜め前45°、正面0°、左斜め前45°の順（本人の右側から見た左列では鼻の方向が画面右に向く）。上段はカメラが上方30度、中段は水平0度、下段は下方30度。各行で同じ横方向のカメラ角度。頭部の向き自体は固定しカメラだけが動く。平行投影風で、同じ縮尺・照明・白無地背景。各セルの影、ハイライトは立体の向きに従い、同一立体を一貫して見せる。部品の周りに十分な余白をとる。描画は元画像の上品で細密なアニメイラストの画風。文字、ラベル、番号、枠線、凡例、透かし一切なし。頭部全体や顔全体、首、身体、衣服は描かない。指定部品だけを9方向描く。隠れた部分は自然な立体を推定する。
+対象は左右両目だけ（眼球の見える部分、白目、赤みがかった虹彩、瞳孔、上まぶた、下まぶた、まつ毛、眼瞼の形とその周囲の最小限の肌）を自然な目間距離のまま1組として表示。眉毛・鼻・口・耳・髪は一切なし。両目は顔の正面に視線固定、カメラを追わない。視点の変化による左右の短縮やまぶたの厚みと眼球の曲率が正確に変化すること。2つの小さい肌のパッチで表現してよいが頭や鼻筋が見えないように。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_mouth">
+<h3>口・9方向</h3>
+<div class="prompt-preview"><a href="img/ref_mouth.webp"><img src="img/ref_mouth.webp" alt="閉じぎみの口を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a>
+<div><h4>用途</h4><p>唇と口角の形状、厚み、開き方を斜め・上下から確認。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">添付画像の成人アニメ女性キャラクターの頭部デザインを根拠にした、Blender手作業造形用の独立部品の9方向技術参照シート。添付の顔の造形と赤い髪、肌色など、対象部品の造形だけ忠実に維持する。正方形の高解像度1:1画像を1枚生成。厳密な横3列縦3段、9個の等しい正方形セル、各セル中央に同じ一つの立体部品を大きく配置。画像上の並びはキャラクター本人基準の右斜め前45°、正面0°、左斜め前45°の順（本人の右側から見た左列では鼻の方向が画面右に向く）。上段はカメラが上方30度、中段は水平0度、下段は下方30度。各行で同じ横方向のカメラ角度。頭部の向き自体は固定しカメラだけが動く。平行投影風で、同じ縮尺・照明・白無地背景。各セルの影、ハイライトは立体の向きに従い、同一立体を一貫して見せる。部品の周りに十分な余白をとる。描画は元画像の上品で細密なアニメイラストの画風。文字、ラベル、番号、枠線、凡例、透かし一切なし。頭部全体や顔全体、首、身体、衣服は描かない。指定部品だけを9方向描く。隠れた部分は自然な立体を推定する。
+対象は口だけ。元の小さめの淡い桃色の唇と、わずかに開いた自然な口の形、口角、唇の厚さ、口周辺の最小限の肌を独立パッチとして描く。鼻、顎の全体、目、眉、耳、髪は一切なし。表情と唇の開き方はすべて同一、角度に応じ口角と唇の奥行きが正しく短縮される。過度なメイク・強い光沢は禁止。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_nose">
+<h3>鼻・9方向</h3>
+<div class="prompt-preview"><a href="img/ref_nose.webp"><img src="img/ref_nose.webp" alt="鼻を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a>
+<div><h4>用途</h4><p>鼻梁、鼻先、小鼻、鼻孔、鼻底の立体形状を作る基準。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">添付画像の成人アニメ女性キャラクターの頭部デザインを根拠にした、Blender手作業造形用の独立部品の9方向技術参照シート。添付の顔の造形と赤い髪、肌色など、対象部品の造形だけ忠実に維持する。正方形の高解像度1:1画像を1枚生成。厳密な横3列縦3段、9個の等しい正方形セル、各セル中央に同じ一つの立体部品を大きく配置。画像上の並びはキャラクター本人基準の右斜め前45°、正面0°、左斜め前45°の順（本人の右側から見た左列では鼻の方向が画面右に向く）。上段はカメラが上方30度、中段は水平0度、下段は下方30度。各行で同じ横方向のカメラ角度。頭部の向き自体は固定しカメラだけが動く。平行投影風で、同じ縮尺・照明・白無地背景。各セルの影、ハイライトは立体の向きに従い、同一立体を一貫して見せる。部品の周りに十分な余白をとる。描画は元画像の上品で細密なアニメイラストの画風。文字、ラベル、番号、枠線、凡例、透かし一切なし。頭部全体や顔全体、首、身体、衣服は描かない。指定部品だけを9方向描く。隠れた部分は自然な立体を推定する。
+対象は鼻だけ。元イラストの小さく細い鼻筋、控えめで丸みのある鼻先、小鼻、鼻孔、鼻柱の3D形状を優先して、鼻の周囲の最小限の肌だけをフェードする独立した鼻の立体パッチとして表示。目、眉、口、輪郭、耳、髪は一切なし。低い角度では鼻底と鼻孔、上からは鼻梁と鼻先が見える。鼻の形は全区画で同一。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_brow">
+<h3>眉毛・9方向</h3>
+<div class="prompt-preview"><a href="img/ref_brow.webp"><img src="img/ref_brow.webp" alt="眉を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a>
+<div><h4>用途</h4><p>眉の位置、形、毛流れと額の曲率の確認。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">添付画像の成人アニメ女性キャラクターの頭部デザインを根拠にした、Blender手作業造形用の独立部品の9方向技術参照シート。添付の顔の造形と赤い髪、肌色など、対象部品の造形だけ忠実に維持する。正方形の高解像度1:1画像を1枚生成。厳密な横3列縦3段、9個の等しい正方形セル、各セル中央に同じ一つの立体部品を大きく配置。画像上の並びはキャラクター本人基準の右斜め前45°、正面0°、左斜め前45°の順（本人の右側から見た左列では鼻の方向が画面右に向く）。上段はカメラが上方30度、中段は水平0度、下段は下方30度。各行で同じ横方向のカメラ角度。頭部の向き自体は固定しカメラだけが動く。平行投影風で、同じ縮尺・照明・白無地背景。各セルの影、ハイライトは立体の向きに従い、同一立体を一貫して見せる。部品の周りに十分な余白をとる。描画は元画像の上品で細密なアニメイラストの画風。文字、ラベル、番号、枠線、凡例、透かし一切なし。頭部全体や顔全体、首、身体、衣服は描かない。指定部品だけを9方向描く。隠れた部分は自然な立体を推定する。
+対象は左右の眉毛だけ。元画像の細く自然な赤褐色の眉のライン、毛流れ、眉尻を忠実に維持。2本を本来の眉間距離、額の曲率のまま小さな曲面肌パッチ上に表示。眉毛はその場で固定され、視点に応じ短縮・遮蔽が変化。目、まつ毛、鼻、口、耳、髪なし。眉毛自体が見やすいように細い毛の描写を丁寧に。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_ear">
+<h3>耳・9方向</h3>
+<div class="prompt-preview"><a href="img/ref_ear.webp"><img src="img/ref_ear.webp" alt="左右の耳を、9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a>
+<div><h4>用途</h4><p>耳輪、耳甲介、耳たぶなど耳介の形を独立して造形する基準。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">添付画像の成人アニメ女性キャラクターの頭部デザインを根拠にした、Blender手作業造形用の独立部品の9方向技術参照シート。添付の顔の造形と赤い髪、肌色など、対象部品の造形だけ忠実に維持する。正方形の高解像度1:1画像を1枚生成。厳密な横3列縦3段、9個の等しい正方形セル、各セル中央に同じ一つの立体部品を大きく配置。画像上の並びはキャラクター本人基準の右斜め前45°、正面0°、左斜め前45°の順（本人の右側から見た左列では鼻の方向が画面右に向く）。上段はカメラが上方30度、中段は水平0度、下段は下方30度。各行で同じ横方向のカメラ角度。頭部の向き自体は固定しカメラだけが動く。平行投影風で、同じ縮尺・照明・白無地背景。各セルの影、ハイライトは立体の向きに従い、同一立体を一貫して見せる。部品の周りに十分な余白をとる。描画は元画像の上品で細密なアニメイラストの画風。文字、ラベル、番号、枠線、凡例、透かし一切なし。頭部全体や顔全体、首、身体、衣服は描かない。指定部品だけを9方向描く。隠れた部分は自然な立体を推定する。
+対象は左右の耳だけ。本来の頭の左右間隔で左右の耳介を対にして空間的に同じ位置に固定。耳輪、対耳輪、耳珠、耳甲介、耳たぶ、厚みを精密に描写。耳の内側と裏側を角度に応じて自然に描く。髪やイヤリングを取り外した裸の耳介のみ。顔、頭蓋輪郭、目、鼻、口、眉毛なし。遠い耳の向きも視点に連動し耳の形を変えない。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_hair">
+<h3>髪・9方向</h3>
+<div class="prompt-preview"><a href="img/ref_hair.webp"><img src="img/ref_hair.webp" alt="赤い髪だけを 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a>
+<div><h4>用途</h4><p>赤いショートボブの毛束、つむじ、襟足、前髪の構造を確認。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">添付画像の成人アニメ女性キャラクターの頭部デザインを根拠にした、Blender手作業造形用の独立部品の9方向技術参照シート。添付の顔の造形と赤い髪、肌色など、対象部品の造形だけ忠実に維持する。正方形の高解像度1:1画像を1枚生成。厳密な横3列縦3段、9個の等しい正方形セル、各セル中央に同じ一つの立体部品を大きく配置。画像上の並びはキャラクター本人基準の右斜め前45°、正面0°、左斜め前45°の順（本人の右側から見た左列では鼻の方向が画面右に向く）。上段はカメラが上方30度、中段は水平0度、下段は下方30度。各行で同じ横方向のカメラ角度。頭部の向き自体は固定しカメラだけが動く。平行投影風で、同じ縮尺・照明・白無地背景。各セルの影、ハイライトは立体の向きに従い、同一立体を一貫して見せる。部品の周りに十分な余白をとる。描画は元画像の上品で細密なアニメイラストの画風。文字、ラベル、番号、枠線、凡例、透かし一切なし。頭部全体や顔全体、首、身体、衣服は描かない。指定部品だけを9方向描く。隠れた部分は自然な立体を推定する。
+対象は赤いショートボブの髪の毛だけ。元の深い赤銅色、頭頂のつむじ、細い前髪、顔にかかる束、左右のボリューム、襟足の短い毛束、細い後れ毛を忠実に表現する。ウィッグ単体のように空間に固定し、顔・頭皮・頭部の皮膚・目・口・鼻・眉・耳・アクセサリー・首・台座を一切入れない。顔がある部分は白い空洞として背景が見える。前髪や内側の毛束で覆われる箇所は髪のみ。毛束の流れ、位置、長さ、分け目は全方向で同じ。同じ形状の髪を撮影したように、上からは頂部、低い角度では髪の内側の曲面を見せる。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_expr_eye">
+<h3>目・9種類の表情</h3>
+<div class="prompt-preview"><a href="img/ref_expr_eye.webp"><img src="img/ref_expr_eye.webp" alt="9 種類の目の表情の絵" width="1000" height="575" loading="lazy"></a>
+<div><h4>用途</h4><p>まばたき、見開き、困り目、笑い目、ウインクなどの表情制御用。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">添付されていた赤髪の成人女性アニメキャラクターと直前に生成した部位単体の資料に対応する、Blenderの表情シェイプキー用正面参照資料。正方形の画像1枚、厳密な横3列×縦3段、9個の均等な正方形セル。各セルの中央に1種類の表情の指定部位だけを大きく描く。全セルで同一キャラクター、同じ固定頭部・同じ正面水平カメラ、平行投影風、同じ縮尺、同じ肌色、均一な柔らかな光、白無地背景、余白。表情だけが変わり、部位のデザインや位置・比率が全セルで維持される。元絵の繊細で美しい半写実的なアニメ画風。文字・番号・ラベル・枠線等なし。顔全体、頭部、髪、身体は絶対に描かない。セル順は左から右へ、上から下へ厳密に指定通りに描画する。 今回の部位は左右両目だけ。目元の最低限の肌、上まぶた、下まぶた、長い黒いまつげ、同じ赤桃色の虹彩と瞳孔。眉毛は含めない。両目の間隔と外眼角・内眼角は固定。視線は正面。上段左=通常の自然な開き方、上段中央=両まぶたを自然に完全に閉じる（まつ毛の線だけで眼球は見えない）、上段右=驚いて大きく開く。中段左=困り・悲しみ（目頭側の上まぶたが上がり目尻が下がる）、中段中央=嬉しそうな笑い目で両目を閉じアーチ状の線、 中段右=怒り・鋭く細めた目。下段左=眠くて半開きの目、下段中央=本人の右目（画面左）だけ自然にウインクして閉じ左目は通常通り開く、下段右=本人の左目（画面右）だけ自然にウインクして閉じ右目は通常通り開く。すべてのセルで目の形に加えまぶたの厚みとまつ毛の付着を自然に保つ。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article>
+<article class="prompt-card" id="prompt-ref_expr_mouth">
+<h3>口・9種類の表情</h3>
+<div class="prompt-preview"><a href="img/ref_expr_mouth.webp"><img src="img/ref_expr_mouth.webp" alt="9 種類の口の絵" width="1000" height="575" loading="lazy"></a>
+<div><h4>用途</h4><p>閉口、笑顔、困り顔、母音発音などのシェイプキー用。</p><p class="prompt-note">生成指示の記録</p></div></div>
+<details class="more prompt-details"><summary>生成プロンプトを読む</summary>
+<p class="prompt-note">このチャットで確認できる画像生成指示。画像の生成結果が全条件を満たすことを保証するものではない。</p>
+<pre class="prompt-text">添付されていた赤髪の成人女性アニメキャラクターと直前に生成した部位単体の資料に対応する、Blenderの表情シェイプキー用正面参照資料。正方形の画像1枚、厳密な横3列×縦3段、9個の均等な正方形セル。各セルの中央に1種類の表情の指定部位だけを大きく描く。全セルで同一キャラクター、同じ固定頭部・同じ正面水平カメラ、平行投影風、同じ縮尺、同じ肌色、均一な柔らかな光、白無地背景、余白。表情だけが変わり、部位のデザインや位置・比率が全セルで維持される。元絵の繊細で美しい半写実的なアニメ画風。文字・番号・ラベル・枠線等なし。顔全体、頭部、髪、身体は絶対に描かない。セル順は左から右へ、上から下へ厳密に指定通りに描画する。 今回の部位は口のみ。元の淡い桃色で小ぶりな唇、口の周りだけ最小限の肌を同じ広さで。鼻や顎の全体や顔の他パーツを含めない。上段左=通常のリラックスした少し開いた唇、上段中央=自然に完全閉口、上段右=控えめな閉口微笑（口角だけ少し上げる）。中段左=自然な歯を少し見せる笑顔、中段中央=困った表情（口角をわずかに下げた閉じ口）、中段右=不満げに唇を軽く結んだ口。下段左=母音「あ」の自然な開口（縦横に開く）、下段中央=母音「い」の発音（横長、自然な歯が見える）、下段右=母音「お」の丸い開口（唇が円に近い小さめの開口）。歯と舌・口腔は見える範囲のみ自然に描画し、口の輪郭や唇の色、人物の造形を揃える。</pre>
+<button type="button" class="copy-prompt">プロンプトをコピー</button>
+</details></article></div>
+<p><a href="#all">次へ：全体の流れ</a>　<a href="#methods">使った手法の一覧</a></p>
+</section>
 <section id="all"><h2>全体の流れ</h2>
 <p>キャラクター設定画から寸法を測り、形、色、骨、動き、服、布まで、すべて Python のスクリプトで組み立てています。外部の 3D 生成サービスも、買ってきた素材や写真の質感も使っていません。</p>
 <ol class="pipe">
@@ -99,7 +334,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 </section>
 
 <section id="methods"><h2>使った手法の一覧</h2>
-<p>押すと、説明のある所へ飛びます。</p>
+<p><a href="#image-prompts">設定画・生成プロンプト・用途の一覧へ</a></p><p>押すと、説明のある所へ飛びます。</p>
 <div class="idx">
 <div><h3>絵を読む、比べる</h3><ul><li><a href="#measure">背景だけを切り抜く</a></li><li><a href="#measure">色の決まりで部位に分ける</a></li><li><a href="#measure">輪郭の幅を行ごとに測る</a></li><li><a href="#measure">8 方向の輪郭を重ねて点数にする</a></li><li><a href="#measure">描かれた向きを逆算する</a></li><li><a href="#source">同じ大きさと位置で重ねる</a></li><li><a href="#source">線だけを取り出して比べる</a></li><li><a href="#heads">角度の書かれていない絵の向きを探す</a></li><li><a href="#colors">スポイトと色の差</a></li><li><a href="#colors">色のずれを自動で足し戻す</a></li><li><a href="#lab">後戻りを見つける検査</a></li></ul></div>
 <div><h3>形を作る</h3><ul><li><a href="#head">点と曲面で頭を作る</a></li><li><a href="#head">起伏を式で足す</a></li><li><a href="#head">まわりの皮膚を引き連れて動かす</a></li><li><a href="#head">輪郭のへこみをならす</a></li><li><a href="#fit">目を先に置き、顔を寄せる</a></li><li><a href="#project">光線で目の絵を顔に貼る</a></li><li><a href="#project">目の面の傾きを逆算する</a></li><li><a href="#lash">まつげを 1 本ずつなぞる</a></li><li><a href="#brow">眉の毛を 1 本ずつ生やす</a></li><li><a href="#ear">耳を高さの絵から作る</a></li><li><a href="#trace">表情シートをなぞる</a></li><li><a href="#mouth">あごの関節で口を開ける</a></li><li><a href="#xy">先に平面で置き、奥行きをあとで決める</a></li><li><a href="#xy">2 つの試作の間を混ぜる</a></li><li><a href="#hair">髪の外側の面を作る</a></li><li><a href="#strand">なぞった毛束を光線で面に載せる</a></li><li><a href="#body">距離の式で体を作る</a></li><li><a href="#body">網目をならして面へ戻す</a></li><li><a href="#cutwear">体の網目から服を切り出す</a></li></ul></div>
@@ -125,7 +360,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <li>測った幅は JSON に保存する。形を作るスクリプトはその数字だけを読むので、絵がなくてもモデルを作り直せる（<a href="https://github.com/Garashia/akane-character-3d/blob/main/src/measure.py">src/measure.py</a>）。</li></ul></details>
 <p>できたモデルを同じ向きから撮り、設定画の輪郭と重ねて、重なった割合を毎回計算します。前より悪くなると、検査が「退行」と知らせます。下の表は、服を着た全身の点数です。顔の元の絵は、<a href="#source">次の章</a>で 3D と見比べられます。</p>
 <div class="g g2">
-<figure><a href="img/ref_turn.webp"><img src="img/ref_turn.webp" alt="T シャツとジーンズの全身を 8 方向から描いた絵" width="1254" height="1254" loading="lazy"></a><figcaption>もらった全身図</figcaption></figure>
+<figure><a href="img/ref_turn.webp"><img src="img/ref_turn.webp" alt="T シャツとジーンズの全身を 8 方向から描いた絵" width="1254" height="1254" loading="lazy"></a><figcaption>もらった全身図 <a class="prompt-ref" href="#prompt-ref_turn">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/fig_over_turn.webp"><img src="img/fig_over_turn.webp" alt="8 方向の輪郭の重ね合わせ。大部分が灰色で、縁に赤と青が残る" width="1200" height="1268" loading="lazy"></a><figcaption>輪郭の重ね合わせ。灰は重なった所、赤は絵だけ、青は 3D だけ。足の裏の高さをそろえ、左右はいちばん重なる位置に置く</figcaption></figure>
 </div>
 <div class="tw"><table class="n"><thead><tr><th>向き</th><th>正面</th><th>45°</th><th>横 90°</th><th>135°</th><th>後ろ</th><th>225°</th><th>横 270°</th><th>315°</th><th>平均</th></tr></thead><tbody><tr><th>重なり</th><td>92.6%</td><td>80.5%</td><td>95.5%</td><td>89.6%</td><td>89.8%</td><td>88.5%</td><td>94.5%</td><td>74.5%</td><td>88.2%</td></tr></tbody></table></div>
@@ -135,7 +370,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <section id="source"><h2>元の絵と見比べる</h2>
 <p>最初にあったのは、上・正面・下の高さから 3 方向ずつ描いた、9 方向の顔の絵です。顔はこの絵と横顔の絵から作り始めました。</p>
 <div class="g g2">
-<figure><a href="img/ref_heads.webp"><img src="img/ref_heads.webp" alt="赤いショートボブの女性の顔を 9 方向から描いた絵" width="1254" height="1254" loading="lazy"></a><figcaption>最初の絵</figcaption></figure>
+<figure><a href="img/ref_heads.webp"><img src="img/ref_heads.webp" alt="赤いショートボブの女性の顔を 9 方向から描いた絵" width="1254" height="1254" loading="lazy"></a><figcaption>最初の絵 <a class="prompt-ref" href="#prompt-ref_heads">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/ref_heads_3d.webp"><img src="img/ref_heads_3d.webp" alt="同じ 9 方向から見た 3D のあかね。白い T シャツを着ている" width="1254" height="1254" loading="lazy"></a><figcaption>今の 3D を、だいたい同じ向きから撮ったもの</figcaption></figure>
 </div>
 <p>正面、斜め、横は、大きさと位置をそろえて重ねました。線を左右に動かすと、左に元の絵、右に 3D が出ます。3D は形を見るため、耳飾りと首から下を外しています。</p>
@@ -185,10 +420,10 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 </details>
 <h3 id="heads">髪のない頭の絵に合わせる</h3>
 <p>手本は、もらった 2 種類の絵です。最初のモデルは頭が約 20mm 細く、約 20mm 前後に長いものでした。5 方向の絵で頭の幅と奥行きを直し、25 方向の絵で確かめています。25 方向で重ねると、平均 95.3%、正面では 98.6% 合います。</p>
-<figure class="w"><a href="img/ref_head5.webp"><img src="img/ref_head5.webp" alt="髪も目鼻もない頭を 5 方向から描いた絵" width="1400" height="467" loading="lazy"></a><figcaption>もらった 5 方向の絵</figcaption></figure>
+<figure class="w"><a href="img/ref_head5.webp"><img src="img/ref_head5.webp" alt="髪も目鼻もない頭を 5 方向から描いた絵" width="1400" height="467" loading="lazy"></a><figcaption>もらった 5 方向の絵 <a class="prompt-ref" href="#prompt-ref_head5">生成プロンプト・用途</a></figcaption></figure>
 <figure class="w"><a href="img/fig_over_head5.webp"><img src="img/fig_over_head5.webp" alt="5 方向の頭の輪郭の重ね合わせ。顎、鼻、首に青が残る" width="1400" height="219" loading="lazy"></a><figcaption>灰は重なった所、赤は絵だけ、青は 3D だけ。鼻と顎先は横顔の絵に合わせたので、前へ出ている</figcaption></figure>
 <div class="g g2">
-<figure><a href="img/ref_head25.webp"><img src="img/ref_head25.webp" alt="髪も目鼻もない頭を、左右 5 方向と上下 5 段の 25 通りに描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった 25 方向の絵</figcaption></figure>
+<figure><a href="img/ref_head25.webp"><img src="img/ref_head25.webp" alt="髪も目鼻もない頭を、左右 5 方向と上下 5 段の 25 通りに描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった 25 方向の絵 <a class="prompt-ref" href="#prompt-ref_head25">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/fig_over_head25.webp"><img src="img/fig_over_head25.webp" alt="25 方向の頭の輪郭の重ね合わせ。大部分が灰色" width="1000" height="1000" loading="lazy"></a><figcaption>同じ並びで重ねたもの。黄色は首。絵では頭だけを傾けているので、点数に入れていない</figcaption></figure>
 </div>
 <details class="more"><summary>くわしく: 角度の書かれていない絵に合わせる</summary><ul>
@@ -210,7 +445,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure><a href="img/fig_eye_6.webp"><img src="img/fig_eye_6.webp" alt="顔、まつげ、眉を足した目" width="480" height="480" loading="lazy"></a><figcaption>まぶた、まつげ、二重の線を重ねて完成</figcaption></figure>
 </div>
 <div class="g g2">
-<figure><a href="img/ref_eye.webp"><img src="img/ref_eye.webp" alt="目を、左右 3 方向と上下 3 段の 9 通りに描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった目の部品シート</figcaption></figure>
+<figure><a href="img/ref_eye.webp"><img src="img/ref_eye.webp" alt="目を、左右 3 方向と上下 3 段の 9 通りに描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった目の部品シート <a class="prompt-ref" href="#prompt-ref_eye">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/now_eye.webp"><img src="img/now_eye.webp" alt="同じ 9 方向から見た 3D の目" width="1000" height="1000" loading="lazy"></a><figcaption>今の 3D を同じ角度から。上の段は見下ろし、下の段は見上げ</figcaption></figure>
 </div>
 <h3 id="project">光線で目の絵を顔に貼る</h3>
@@ -243,9 +478,9 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure class="mid"><a href="img/fig_lash_trace.webp"><img src="img/fig_lash_trace.webp" alt="拡大した目の絵に、上まつげ 14 本を赤、下まつげ 12 本を青でなぞった線" width="1000" height="525" loading="lazy"></a><figcaption>まつげは絵を拡大して 1 本ずつ、根元、途中、毛先の 3 点でなぞった。上が 14 本、下が 12 本</figcaption></figure>
 <p>なぞった線は、まぶたの線に沿った位置と向きに直して使います。目の大きさを変えても、まばたきをしても、根元がまぶたから離れません。毛先は顔から浮かせてあるので、横から見てもまつげが見えます。</p>
 <div class="g g4" id="brow">
-<figure><a href="img/ref_brow.webp"><img src="img/ref_brow.webp" alt="眉を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>眉の部品シート</figcaption></figure>
+<figure><a href="img/ref_brow.webp"><img src="img/ref_brow.webp" alt="眉を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>眉の部品シート <a class="prompt-ref" href="#prompt-ref_brow">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/now_brow.webp"><img src="img/now_brow.webp" alt="同じ 9 方向から見た 3D の眉" width="1000" height="1000" loading="lazy"></a><figcaption>3D。薄い地の上に、下の縁から上の縁へ流れる毛を 28 本重ねた</figcaption></figure>
-<figure><a href="img/ref_nose.webp"><img src="img/ref_nose.webp" alt="鼻を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>鼻の部品シート</figcaption></figure>
+<figure><a href="img/ref_nose.webp"><img src="img/ref_nose.webp" alt="鼻を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>鼻の部品シート <a class="prompt-ref" href="#prompt-ref_nose">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/now_nose.webp"><img src="img/now_nose.webp" alt="同じ 9 方向から見た 3D の鼻" width="1000" height="1000" loading="lazy"></a><figcaption>3D。形は起伏の式で作り、線と影と光を絵で足した。下の段で見切れているのは目</figcaption></figure>
 </div>
 <h3>目線とまばたき（ブラウザ）</h3>
@@ -272,7 +507,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure><a href="img/fig_ear_4.webp"><img src="img/fig_ear_4.webp" alt="影と線を描いた耳の絵" width="520" height="759" loading="lazy"></a><figcaption>まわりより低い所に影を塗り、同じ線で線画を描く</figcaption></figure>
 </div>
 <div class="g g2">
-<figure><a href="img/ref_ear.webp"><img src="img/ref_ear.webp" alt="左右の耳を、9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった耳の部品シート</figcaption></figure>
+<figure><a href="img/ref_ear.webp"><img src="img/ref_ear.webp" alt="左右の耳を、9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった耳の部品シート <a class="prompt-ref" href="#prompt-ref_ear">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/now_ear.webp"><img src="img/now_ear.webp" alt="同じ角度から見た 3D の耳" width="1000" height="1000" loading="lazy"></a><figcaption>3D の耳だけを、同じ角度から。平らな桃色の所は、頭に埋まって見えない切り口</figcaption></figure>
 </div>
 <details class="more"><summary>くわしく: 高さの決め方</summary><ul>
@@ -287,13 +522,13 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <figure id="trace"><a href="img/fig_mouth_trace.webp"><img src="img/fig_mouth_trace.webp" alt="6 種類の口の絵に、上唇の縁を赤、下唇の縁を青でなぞった線" width="1300" height="598" loading="lazy"></a><figcaption>表情シートの口に、なぞった線を重ねたもの。赤が上唇の縁、青が下唇の縁。この点がそのまま 3D の口の形になる</figcaption></figure>
 <figure><a href="img/fig_lid_trace.webp"><img src="img/fig_lid_trace.webp" alt="6 種類の目の表情の絵に、上まぶた、下まぶた、二重の線を重ねた図" width="1300" height="368" loading="lazy"></a><figcaption>まぶたも同じ。赤が上、青が下、黄が二重の線。3D の目の幅と目頭の位置に合わせて直した線なので、絵とは少しずれる</figcaption></figure>
 <div class="g g2">
-<figure><a href="img/ref_expr_mouth.webp"><img src="img/ref_expr_mouth.webp" alt="9 種類の口の絵" width="1000" height="575" loading="lazy"></a><figcaption>口の表情シート</figcaption></figure>
+<figure><a href="img/ref_expr_mouth.webp"><img src="img/ref_expr_mouth.webp" alt="9 種類の口の絵" width="1000" height="575" loading="lazy"></a><figcaption>口の表情シート <a class="prompt-ref" href="#prompt-ref_expr_mouth">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/now_expr_mouth.webp"><img src="img/now_expr_mouth.webp" alt="同じ 9 種類の 3D の口" width="1000" height="575" loading="lazy"></a><figcaption>3D。同じ並び</figcaption></figure>
-<figure><a href="img/ref_expr_eye.webp"><img src="img/ref_expr_eye.webp" alt="9 種類の目の表情の絵" width="1000" height="575" loading="lazy"></a><figcaption>目の表情シート</figcaption></figure>
+<figure><a href="img/ref_expr_eye.webp"><img src="img/ref_expr_eye.webp" alt="9 種類の目の表情の絵" width="1000" height="575" loading="lazy"></a><figcaption>目の表情シート <a class="prompt-ref" href="#prompt-ref_expr_eye">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/now_expr_eye.webp"><img src="img/now_expr_eye.webp" alt="同じ 9 種類の 3D の目" width="1000" height="575" loading="lazy"></a><figcaption>3D。同じ並び</figcaption></figure>
 </div>
 <div class="g g2">
-<figure><a href="img/ref_mouth.webp"><img src="img/ref_mouth.webp" alt="閉じぎみの口を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>口の部品シート。ふだんの口の形と、見る角度による違いを合わせた</figcaption></figure>
+<figure><a href="img/ref_mouth.webp"><img src="img/ref_mouth.webp" alt="閉じぎみの口を 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>口の部品シート。ふだんの口の形と、見る角度による違いを合わせた <a class="prompt-ref" href="#prompt-ref_mouth">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/now_mouth.webp"><img src="img/now_mouth.webp" alt="同じ 9 方向から見た 3D の口" width="1000" height="1000" loading="lazy"></a><figcaption>3D。絵より唇の色と光がはっきりしている</figcaption></figure>
 </div>
 <div class="tw"><table class="n"><thead><tr><th>口の形</th><th>あ</th><th>い</th><th>う</th><th>え</th><th>お</th><th>にっこり</th><th>大笑い</th><th>あごだけ</th></tr></thead><tbody><tr><th>あごの角度</th><td>4.8°</td><td>1.1°</td><td>1.4°</td><td>2.3°</td><td>3.2°</td><td>0.8°</td><td>4.8°</td><td>6.5°</td></tr></tbody></table></div>
@@ -344,7 +579,7 @@ button{font:600 14px/1.4 inherit;font-family:inherit;color:var(--rose);backgroun
 <section id="hair"><h2>髪</h2>
 <p>正面と横の輪郭から髪全体の外側の面を作り、その面の上に、分け目から毛束を 1 本ずつ流しました。毛束は 228 本、細い後れ毛は 36 本です。</p>
 <div class="g g2">
-<figure><a href="img/ref_hair.webp"><img src="img/ref_hair.webp" alt="赤い髪だけを 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった髪の部品シート</figcaption></figure>
+<figure><a href="img/ref_hair.webp"><img src="img/ref_hair.webp" alt="赤い髪だけを 9 方向から描いた絵" width="1000" height="1000" loading="lazy"></a><figcaption>もらった髪の部品シート <a class="prompt-ref" href="#prompt-ref_hair">生成プロンプト・用途</a></figcaption></figure>
 <figure><a href="img/now_hair.webp"><img src="img/now_hair.webp" alt="同じ 9 方向から見た 3D の髪" width="1000" height="1000" loading="lazy"></a><figcaption>3D の髪だけを、同じ角度から。顔を外しているので、前髪の奥に後ろ髪の内側が見える</figcaption></figure>
 </div>
 <h3 id="strand">なぞった毛束を立体に載せる</h3>
@@ -742,6 +977,11 @@ $$('main section').forEach((s) => seen.observe(s));
 const all = document.getElementById('all-open'); all.hidden = false;
 all.onclick = () => { const on = all.getAttribute('aria-pressed') !== 'true'; $$('details.more').forEach((d) => { d.open = on; }); all.setAttribute('aria-pressed', on); all.textContent = on ? '「くわしく」を全部とじる' : '「くわしく」を全部ひらく'; };
 
+// 設定画の生成指示へ直接移動し、文面をコピーする
+const openPrompt = () => { const card = document.getElementById(location.hash.slice(1)); if (card?.classList.contains('prompt-card')) card.querySelector('.prompt-details').open = true; };
+window.addEventListener('hashchange', openPrompt); openPrompt();
+$('.prompt-ref').forEach(a => a.addEventListener('click', () => { const card = document.getElementById(a.hash.slice(1)); if (card) card.querySelector('.prompt-details').open = true; }));
+$('.copy-prompt').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.parentElement.querySelector('.prompt-text').textContent); b.textContent = 'コピーしました'; } catch { b.textContent = 'コピーできませんでした。文面を選択してください'; } }));
 // 元の絵と 3D の見比べ。押した所へ線が来る
 for (const r of $$('.lay input')) {
   const L = r.parentElement; let at = null;                       // at: 押している指やマウスの横の位置
