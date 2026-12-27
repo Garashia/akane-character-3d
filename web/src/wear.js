@@ -5,6 +5,7 @@ import { Sleeve } from './cloth.js';
 import { Drape, sections, hipSection, smooth } from './drape.js';
 import { Hem, hemLine, hemUniforms, edges, overlap } from './hem.js';
 import { refine } from './smooth.js';
+import { Trunk, HEAD } from './trunk.js';
 import { Flap, FLAPS, islands } from './flap.js';
 
 const LONG = .6;                        // 床まで届く裾では、技の間だけ、裾を下げる力をこの割合で使う（走りでは使わない。足が布に入りやすくなるため）
@@ -28,8 +29,9 @@ function geometry(d, at) {
 }
 
 // 布の性質。書かなかった値は drape.js の DRAPE のまま
+const SHORT = { raise: [.8, 1.3] };          // ひざ丈の服。床まで届く服より、ももを高く上げるまで裾を押さえておく
 const CLOTH = {
-  sundress: { shape: 12 }, knit: { shape: 26, bend: 2e-4 }, coat: { shape: 34, bend: 6e-5, air: 3 }, cafe: { shape: 16 }, yukata: { shape: 20, bend: 3e-4, air: 3, sit: 1.2, pinch: .4 }, dress: { shape: 7, air: 5 }, pareo: { shape: 8 },
+  sundress: { ...SHORT, shape: 12, cone: .70, pleat: 1.09 }, knit: { ...SHORT, shape: 26, bend: 1.2e-3, pleat: 1.55 }, coat: { ...SHORT, shape: 34, bend: 3e-4, air: 3 }, cafe: { ...SHORT, shape: 16 }, yukata: { shape: 20, bend: 1.2e-3, air: 3, sit: 1.2, pinch: .4 }, dress: { shape: 7, air: 5, pleat: 1.085 }, pareo: { ...SHORT, shape: 8, cone: .70 },
 };
 // 上着の裾の性質。書かなかった値は hem.js の HEM のまま。of: 布にするメッシュ
 const HEMS = {
@@ -53,6 +55,8 @@ export class Wardrobe {
     const all = [edges('Tee', g, mv), edges('Jeans', jeans.geometry)], sec = sections(this.legs, hipSection(jeans.geometry, jeans.skeleton.bones.map((b) => b.name)));
     for (const m of [jeans, ...skin]) { m.geometry.setAttribute('aOver', new THREE.BufferAttribute(m === jeans ? new Uint8Array(m.geometry.attributes.position.count) : overlap(m.name.startsWith('Akane_') ? m.name : 'Akane_Skin', m.geometry, all), 1, true)); if (!m.material.defines.LAYER) { m.material.defines.LAYER = 1; Object.assign(m.material.uniforms, hemUniforms()); m.material.needsUpdate = true; } }
     const hem = new Hem([g], names, sec, (n) => this.skin(n), { ...hc, inner: [jeans.geometry] }), sk = new THREE.Skeleton([...shirt.skeleton.bones, ...hem.bones], [...shirt.skeleton.boneInverses, ...hem.inverse]); for (const m of same) m.bind(sk, m.bindMatrix);
+    this.plainTrunk = new Trunk([shirt, ...skin].map((m) => ({ g: m.geometry, names: m.skeleton.bones.map((b) => b?.name) })), (n) => this.joint(n), (n) => this.skin(n));
+    const face = []; this.ch.model.traverse((m) => { if (m.isSkinnedMesh && /^Akane_(Head\d*|Ears|HairCap)$/.test(m.name)) face.push({ g: m.geometry, names: m.skeleton.bones.map((b) => b?.name) }); }); this.head = new Trunk(face, (n) => this.joint(n), (n) => this.skin(n), HEAD);
     this.tee = { hem, lit: [jeans.material], low: [] }; if (this.id === 'casual' && !this.now) this.dynamic = [hem];
   }
   // 骨の「休み姿勢の座標 → 今の世界座標」
@@ -74,20 +78,24 @@ export class Wardrobe {
       this.parts = parts; this.ch.model.add(G); return { G, parts };
     })());
   }
+  // 着がえる前に、ファイルだけを先に取っておく（ブラウザのキャッシュに入る。形や絵は、着るときに組み立てる）
+  async warm(id) { if (id === 'casual' || this.cache.has(id)) return; const { h } = unpack(await this.file(id + '.bin')); await Promise.all([...new Set(h.meshes.flatMap((d) => [d.tex, d.ntex]).filter(Boolean))].map(async (n) => (await fetch(this.base + n + '.webp' + this.ver)).blob())); }
   async load(id) {
     if (!this.cache.has(id)) this.cache.set(id, (async () => {
       const { h, at } = unpack(await this.file(id + '.bin')), tl = new THREE.TextureLoader(), maps = {}, G = new THREE.Group(), geos = h.meshes.map((d) => geometry(d, at)); G.visible = false;
       let drape = null; const cl = geos.filter((g) => clothy(g, h.joints)); if (cl.length) { this.sec ||= sections(this.legs, hipSection((await this.body()).parts.Akane_Body.g, this.bodyJoints)); drape = new Drape(cl, h.joints, this.sec, (n) => this.skin(n), h.cloth || CLOTH[id]); drape.hands = ['L', 'R'].map((s) => ({ bone: 'Hand_' + s, a: this.joint('Hand_' + s), b: this.joint('Middle1_' + s) })); }
+      if (drape) { const f = h.meshes.flatMap((d, i) => (/Geta|Sandal|Boots|Loafers|Pumps|Shoes|Mule|Slipper/.test(d.name) ? [geos[i]] : [])); drape.shoe(f.length ? f : [(await this.body()).parts.Akane_Body.g]); }
       const hc = HEMS[id], hg = hc ? h.meshes.flatMap((d, i) => (hc.of.test(d.name) ? [geos[i]] : [])) : [], over = this.layers(h.meshes.map((d) => d.name), geos, h.joints, hc);
       if (drape) geos.forEach((g, i) => { if (h.meshes[i].name === 'Inner') this.slim(g); });
       let hem = null, hsk = null; if (hg.length) { this.sec ||= sections(this.legs, hipSection((await this.body()).parts.Akane_Body.g, this.bodyJoints)); hem = new Hem(hg, h.joints, this.sec, (n) => this.skin(n), { ...hc, inner: geos.filter((g, i) => /Pants|Slacks|Shorts|Pleats/.test(h.meshes[i].name)) }, drape); hsk = this.skeleton(h.joints, hem); }
       const sk = this.skeleton(h.joints, drape), flaps = [], fsk = {};
-      for (const n of new Set((FLAPS[id] || []).map((f) => f.of))) { const i = h.meshes.findIndex((d) => d.name === n); if (i < 0) continue; const isle = islands(geos[i]), L = []; let at = h.joints.length; for (const f of FLAPS[id].filter((f) => f.of === n)) { L.push(new Flap(geos[i], h.joints, f, at, (b) => this.skin(b), isle)); at += f.points; } fsk[n] = this.skeleton(h.joints, { bones: L.flatMap((f) => f.bones), inverse: L.flatMap((f) => f.inverse) }); flaps.push(...L); }          // 帯の結び目、マフラーの端
+      for (const n of new Set((FLAPS[id] || []).map((f) => f.of))) { const i = h.meshes.findIndex((d) => d.name === n); if (i < 0) continue; const isle = islands(geos[i]), L = [], own = hg.includes(geos[i]) ? hem : cl.includes(geos[i]) ? drape : null; let at = h.joints.length + (own ? own.bones.length : 0); for (const f of FLAPS[id].filter((f) => f.of === n)) { L.push(new Flap(geos[i], h.joints, f, at, (b) => this.skin(b), isle)); at += f.points; } fsk[n] = this.skeleton(h.joints, { bones: [...(own?.bones || []), ...L.flatMap((f) => f.bones)], inverse: [...(own?.inverse || []), ...L.flatMap((f) => f.inverse)] }); flaps.push(...L); }          // 帯の結び目、マフラーの端
       await Promise.all([...new Set(h.meshes.flatMap((d) => [d.tex, d.ntex]).filter(Boolean))].map(async (n) => { const t = await tl.loadAsync(this.base + n + '.webp' + this.ver); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; maps[n] = t; }));
       const mats = {}, lit = [], low = [], back = drape ? (drape.low < .3 ? [drape.low + .02, .98, BACK_LONG] : [drape.low - .10, .98, BACK]) : [0, 0, 0]; for (const [i, d] of h.meshes.entries()) { const m = toonMaterial(d.mat.name, { ...d.mat, map: d.tex, normalMap: d.ntex }, maps, true, { TINT: 1, LAYER: 1 }); m.uniforms.uK.value = h.k; mats[d.g] = [m, d.mat.color]; this.mesh(d, geos[i], fsk[d.name] || (hg.includes(geos[i]) ? hsk : sk), m, G); if (/Pants|Slacks|Shorts|Tights|Leggings|Inner|Socks/.test(d.name) && !cl.includes(geos[i])) this.behind(m, back); (hem && !hg.includes(geos[i]) ? lit : cl.includes(geos[i]) || hg.includes(geos[i]) ? [] : low).push(m); }
       // 閉じたスカートの中の脚は、裾から 10〜25cm 奥で 11mm 引っこめる（ひざ裏など、布が強く折れる所で肌がのぞかないように）。長い裾（浴衣・ドレス）は、20cm より奥を描かない
       const tuck = Object.fromEntries(Object.entries(h.tuck).map(([k, v]) => [k, at(Uint8Array, v).slice()])); if (drape && !drape.open) { const P = (await this.body()).parts; for (const [n, t] of Object.entries(tuck)) { const Y = P[n].g.attributes.position.array; for (let i = 0; i < t.length; i++) { const y = Y[i * 3 + 1]; if (t[i] < 220 && y < .84 && Math.abs(Y[i * 3]) < .24) t[i] = drape.low < .3 && y > drape.low + .20 ? 255 : Math.max(t[i], 220 * smooth(drape.low + .10, drape.low + .25, y)); } } }
-      this.ch.model.add(G); return { h, G, mats, sk, hsk, fsk, flaps, drape, hem, over, lit, low, back, tuck, last: performance.now() };
+      const trunk = new Trunk([...geos.map((g) => ({ g, names: h.joints })), { g: (await this.body()).parts.Akane_Body.g, names: this.bodyJoints }], (n) => this.joint(n), (n) => this.skin(n));
+      this.ch.model.add(G); return { h, G, trunk, mats, sk, hsk, fsk, flaps, drape, hem, over, lit, low, back, tuck, last: performance.now() };
     })().catch((e) => { this.cache.delete(id); throw e; }));
     return this.cache.get(id);
   }
@@ -125,7 +133,8 @@ export class Wardrobe {
     const L = []; for (const [id, p] of this.cache) { const x = await p.catch(() => null); if (x) L.push([id, x]); } L.sort((a, b) => b[1].last - a[1].last);
     for (const [id, x] of L.slice(4)) { if (x === this.now) continue; this.cache.delete(id); x.G.removeFromParent(); x.G.traverse((m) => { if (!m.isMesh) return; m.geometry.dispose(); m.material.uniforms.uMap?.value?.dispose(); m.material.uniforms.uNormal?.value?.dispose(); m.material.dispose(); const i = this.ch.outlines.indexOf(m); if (i >= 0) this.ch.outlines.splice(i, 1); }); x.sk.dispose(); x.hsk?.dispose(); Object.values(x.fsk).forEach((s) => s.dispose()); }
   }
-  update(dt) { for (const d of this.dynamic) { if (d instanceof Drape) { d.wind.copy(this.wind).multiplyScalar(this.gust()); d.floor.copy(this.ch.root.position); d.floor.y -= this.lift + (this.ch.air || 0); d.up.copy(this.ch.feet.n); d.seat = this.ch.chair?.box || null; { const v = this.ch.vigor || 0, k = d.seat ? 0 : d.low < .3 ? (v > .9 ? LONG : 0) : v, n = d.keep || 0; d.keep = n + (k - n) * (1 - Math.exp(-(k > n ? 30 : 5) * dt)); } d.update(dt); } else d.update(dt, this.wind); } this.shade(); }
+  get trunk() { return this.now ? this.now.trunk : this.plainTrunk; }                          // 着ている服の、胴のいちばん外側の面
+  update(dt) { const t0 = performance.now(); for (const d of this.dynamic) { if (d instanceof Drape) { d.wind.copy(this.wind).multiplyScalar(this.gust()); d.floor.copy(this.ch.root.position); d.floor.y -= this.lift + (this.ch.air || 0); d.up.copy(this.ch.feet.n); d.seat = this.ch.chair?.box || null; { const v = this.ch.vigor || 0, k = d.seat ? 0 : d.low < .3 ? (v > .9 ? LONG : 0) : v, n = d.keep || 0; d.keep = n + (k - n) * (1 - Math.exp(-(k > n ? 30 : 5) * dt)); } d.update(dt); } else d.update(dt, this.wind); } this.shade(); this.cost = (this.cost || 0) * .95 + (performance.now() - t0) * .05; }
   // 裾の影の表を、内側の服の材質へ渡す
   shade() { const o = this.now || this.tee; if (!o) return; const top = o.hem || o.drape, put = (d, L) => { if (!d || !L.length) return; const U = L[0].uniforms; hemLine(d, U); for (const m of L) { m.uniforms.uHem = U.uHem; m.uniforms.uHemInv = U.uHemInv; m.uniforms.uHemK = U.uHemK; m.uniforms.uHemT = U.uHemT; } }; put(top, o.hem ? o.lit : o.low); if (o.drape) { const b = this.skins ||= []; if (this.parts && !b.length) b.push(...Object.entries(this.parts).filter(([n]) => /Body|Leg/.test(n)).map(([, x]) => x.mat)); put(o.drape, b); } }
   gust() { const t = performance.now() / 1000; return .35 + .65 * (.5 + .5 * Math.sin(t * 1.3) * Math.sin(t * .47 + 1)); }

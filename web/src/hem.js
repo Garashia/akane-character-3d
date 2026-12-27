@@ -14,6 +14,7 @@ export const HEM = {
   bend: 3e-4, damp: 5, air: 2.5, skim: .3, follow: .85, skin: .012, rub: .02,
   self: 0, slack: .045,         // 仕立ての形から離れてよい上限（m、裾で）
   over: .005,                   // 内側の服から離す距離
+  tight: 1.2,                   // 内側のスカートに押し出されたとき、縦糸が伸びてよい上限（倍）。ニットの裾はよく伸びる
 };
 const PI2 = Math.PI * 2, CZ = -.01;
 export const LINE = 32;                                                                       // 影の表の細かさ（1 周）
@@ -82,6 +83,8 @@ export class Hem extends Drape {
         for (const [k, w] of [[c, 1 - b], [(c + 1) % tab.n, b]]) { const A = k * 4; let v = 0; for (let a = 0; a < 3; a++) { const y0 = tab.y[A + a], y1 = tab.y[A + a + 1]; if (y <= y0 + 1e-6 && y > y1) { const h = (y0 - y) / (y0 - y1 || 1); v = tab.r[A + a] + (tab.r[A + a + 1] - tab.r[A + a]) * h; break; } } q += v * w; if (!v) q = -9; }
         if (q > 0 && r < q + o.over) { const k = Math.min(q + o.over - r, .03) / r, a = x * k, c_ = z * k; p[j] += e[0] * a + e[8] * c_; p[j + 1] += e[1] * a + e[9] * c_; p[j + 2] += e[2] * a + e[10] * c_; }
       }
+      // 押し出されたぶん布が伸びないよう、上の点からの長さを守る（伸びる代わりに、裾がずり上がる）
+      const { q, el, R, open } = this, W = open ? C - 1 : C; for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) { const j = (c + r * C) * 3, a = j - C * 3, L = el[(r - 1) * (W + C) + W + c] * o.tight, x = p[j] - p[a], y = p[j + 1] - p[a + 1], z = p[j + 2] - p[a + 2], d = Math.sqrt(x * x + y * y + z * z); if (d <= L) continue; const k = L / d - 1; p[j] += x * k; p[j + 1] += y * k; p[j + 2] += z * k; q[j] += x * k; q[j + 1] += y * k; q[j + 2] += z * k; }
     }
   }
 }

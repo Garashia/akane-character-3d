@@ -7,7 +7,7 @@ import json
 import bpy
 
 FACE = {"Sit": "すわる", "Seiza": "正座", "Idle": "立つ", "Walk": "歩く", "Run": "走る", "Jump": "跳ぶ", "Fall": "落ちる", "Land": "着地", "Wave": "手をふる", "Cheer": "やったー", "Bow": "おじぎ",
-        "Think": "かんがえる", "Stretch": "のびー", "Dance": "おどる"}
+        "Think": "かんがえる", "Stretch": "のびー", "Dance": "おどる", "JumpDeep": "深く溜めて跳ぶ"}
 
 
 def rig():
@@ -18,8 +18,15 @@ def wear_list():
     return json.loads(rig()["wardrobe"])
 
 
+def tool(name):
+    """.blend の中のほかのスクリプトを使えるようにする"""
+    return bpy.data.texts[name].as_module()
+
+
 def play(clip, scene=None):
     """動きを選ぶ。布の揺れは、その服のために計算ずみの動きを NLA で重ねる"""
+    if "take" in rig():
+        tool("記録の読みこみ.py").clear(rig())
     r = rig(); s = scene or bpy.context.scene; clips = json.loads(r["clips"]); w = wear_list()[r["outfit"]]
     if clip in ("Sit", "Seiza"):                                 # スカートの服は正座
         clip = "Seiza" if w["kneel"] else "Sit"
@@ -41,7 +48,10 @@ def play(clip, scene=None):
 
 def dress(i, scene=None):
     """服を替える。i は番号"""
-    r = rig(); r["outfit"] = int(i); r.update_tag()
+    r = rig()
+    if "take" in r:
+        tool("記録の読みこみ.py").clear(r)
+    r["outfit"] = int(i); r.update_tag()
     if r.get("motion"):
         play(r["motion"], scene)
 
@@ -79,6 +89,45 @@ class AKANE_OT_paint(bpy.types.Operator):
         paint(self.tint); return {"FINISHED"}
 
 
+def sway(scene=None):
+    """いま選んでいる動き（自分で作ったアクションでもよい）に合わせて、着ている服のスカートとたもとを計算する"""
+    w = wear_list()[rig()["outfit"]]
+    return tool("布の計算.py").sway(w.get("skirt"), w["id"], w.get("sleeves", False), scene) if w.get("skirt") or w.get("sleeves") else None
+
+
+def take(path, scene=None):
+    """ブラウザ版で記録した動き（.akt）を取りこむ"""
+    def wear(i, tint):
+        L = wear_list(); k = [w["id"] for w in L].index(i); dress(k, scene)
+        if tint and tint in L[k]["tints"]:
+            paint(tint)
+    return tool("記録の読みこみ.py").load(path, wear, scene)
+
+
+class AKANE_OT_sway(bpy.types.Operator):
+    """いまの動きに合わせて、スカートとたもとの揺れを計算する。自分で作った動きにも使える"""
+    bl_idname = "akane.sway"; bl_label = "いまの動きで布を計算"; bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        a = sway(context.scene); self.report({"INFO"}, f"{a.name} を作りました" if a else "この服には、計算する布がありません"); return {"FINISHED"}
+
+
+class AKANE_OT_take(bpy.types.Operator):
+    """公開ページの「設定 → 記録を始める」で保存した .akt を読みこむ"""
+    bl_idname = "akane.take"; bl_label = "ブラウザの記録を読みこむ"; bl_options = {"REGISTER", "UNDO"}
+    filepath: bpy.props.StringProperty(subtype="FILE_PATH"); filter_glob: bpy.props.StringProperty(default="*.akt", options={"HIDDEN"})
+
+    def invoke(self, context, event):
+        context.window_manager.fileselect_add(self); return {"RUNNING_MODAL"}
+
+    def execute(self, context):
+        try:
+            i = take(self.filepath, context.scene)
+        except (ValueError, OSError) as e:
+            self.report({"ERROR"}, str(e)); return {"CANCELLED"}
+        self.report({"INFO"}, f"{i['frames']} コマを読みこみました"); return {"FINISHED"}
+
+
 class AKANE_PT_panel(bpy.types.Panel):
     bl_label = "着せ替え"; bl_idname = "AKANE_PT_panel"; bl_space_type = "VIEW_3D"; bl_region_type = "UI"; bl_category = "あかね"
 
@@ -98,9 +147,12 @@ class AKANE_PT_panel(bpy.types.Panel):
         for n in json.loads(r["clips"]):
             if n != "Seiza":
                 g.operator("akane.play", text=FACE.get(n, n), depress=r.get("motion") in ((n, "Seiza") if n == "Sit" else (n,))).clip = n
+        g = y.box(); g.label(text="布と記録"); g.operator("akane.sway"); g.operator("akane.take")
+        if "take" in r:
+            g.label(text=f"読みこみ中の記録: {r['take']}")
 
 
-CLASSES = (AKANE_OT_dress, AKANE_OT_play, AKANE_OT_paint, AKANE_PT_panel)
+CLASSES = (AKANE_OT_dress, AKANE_OT_play, AKANE_OT_paint, AKANE_OT_sway, AKANE_OT_take, AKANE_PT_panel)
 
 
 def register():

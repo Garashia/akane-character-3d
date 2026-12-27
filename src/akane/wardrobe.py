@@ -9,7 +9,7 @@ from .wear import *
 from . import suit, rig, cloth, limbs, outfits
 from .suit import body_sdf, foot_sdf, from_foot, TOES
 
-ROW = 70                                                         # 頭と体のつなぎ目。頭のメッシュの行
+ROW = 77                                                         # 頭と体のつなぎ目。頭のメッシュの行（首の輪 NECK_T の 6.4 の所）
 K = 1.2                                                          # 絵の明るさの余裕（1 より明るい所を残すため、K で割って保存する）
 SEEN, TUCK, UNIT = 20.0, 3.2, .05                                           # 裾からこれより奥の体は消す mm、引っ込める深さ mm
 

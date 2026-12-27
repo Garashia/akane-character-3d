@@ -5,7 +5,7 @@ const clamp = THREE.MathUtils.clamp, sm = THREE.MathUtils.smoothstep, damp = THR
 
 // 数値はここだけ直せばよい（秒、m/s、rad）
 export const ACT = {
-  run: 3.5, dash: { speed: 6.0, wait: .55, half: .28, room: 20 },                       // 全力疾走: まっすぐ走り続けて wait 秒たつと入る。half: 加速の半減時間、room: これより狭いマップでは走らない
+  run: 3.5, dash: { speed: 6.0, wait: .55, half: .28, room: 5.5 },                       // 全力疾走: まっすぐ走り続けて wait 秒たつと入る。half: 加速の半減時間、room: 走っていく先に、これだけの距離（m）が空いていれば走る。端が近づくと、手前で自然に緩める
   turn: { min: 2.2, angle: 1.95, plant: .30, brake: .30, go: .40, sec: .68, pin: [.24, .50] },     // 折り返し: この速さ以上で、この角度以上に向きを変えたとき。横向きになる → 止まる → 押し出す時刻
   brake: { min: 2.6, sec: .20, per: .026 },                                             // 急停止: 滑る秒数 = sec + per × 速さ
   guard: 2.4, face: 2.4,                                                                // 構えを保つ秒数、この距離までの的へ向き直る
@@ -19,6 +19,11 @@ export const MOVES = /^(Guard|OneTwo|Kick|SpinKick|SpinHand|Palm|Dodge)$/;
 
 export class Action {
   constructor({ ch, P, D, fx, world }) { Object.assign(this, { ch, P, D, fx, world }); this.reset(); }
+  // 進む向きに、マップの端や物までどれだけ空いているか（m）
+  ahead() {
+    const W = this.world(), p = this.P.pos, x = Math.sin(this.P.yaw), z = Math.cos(this.P.yaw), b = p.x * x + p.z * z, R = W.bound; let d = -b + Math.sqrt(Math.max(0, b * b + R * R - p.x * p.x - p.z * p.z)); if (W.minZ !== undefined && z < -.05) d = Math.min(d, (p.z - W.minZ) / -z);
+    for (const [sx, sz, r] of W.solid) { const dx = sx - p.x, dz = sz - p.z, t = dx * x + dz * z; if (t > 0 && t < d && Math.abs(dx * z - dz * x) < r + .20) d = t - r; } return d;
+  }
   reset() { this.state = null; this.fast = 0; this.queue = false; this.t = 0; this.hold = 0; this.freeze = 0; this.shake = 0; this.dash = 0; this.push = V(); this.ch.pin = null; this.done = {}; }
   // スカートと水着のときは、脚を高く上げない動きだけを使う
   get calm() { const w = this.ch.wear; return !!(w?.now && (w.now.h.kneel || /^(bikini|pareo)$/.test(w.id))); }
@@ -27,8 +32,8 @@ export class Action {
 
   // 走る速さ。まっすぐ走り続けると全力疾走になる
   top(dt, on, err) {
-    const A = ACT, ok = on && this.world().bound > A.dash.room && (this.ch.wear?.stride ?? 1) > .93; this.fast = ok && Math.abs(err) < .6 ? this.fast + dt : on ? Math.max(0, this.fast - dt * 3) : 0;
-    this.dash = damp(this.dash, this.fast > A.dash.wait ? 1 : 0, Math.LN2 / A.dash.half, dt); return A.run + (A.dash.speed - A.run) * this.dash;
+    const A = ACT, near = on && this.ahead() < A.dash.room * (this.dash > .3 ? .8 : 1); if (near) this.fast = 0; const ok = on && !near && (this.ch.wear?.stride ?? 1) > .93; this.fast = ok && Math.abs(err) < .6 ? this.fast + dt : on ? Math.max(0, this.fast - dt * 3) : 0;
+    this.dash = damp(this.dash, this.fast > A.dash.wait ? 1 : 0, Math.LN2 / (near ? A.dash.half * .5 : A.dash.half), dt); return A.run + (A.dash.speed - A.run) * this.dash;
   }
 
   // ---- 折り返し
@@ -83,7 +88,8 @@ export class Action {
   // 姿勢が決まったあと。軌跡を描き、的に当たったかを調べる
   after(dt) {
     const { ch, fx } = this, n = ch.cur, act = ch.act[n]; if (this.state !== 'combo' || !act) { fx.trail(null); return; } const t = act.time, tr = (ACT.trail[n] || []).find((x) => t >= x[0] && t <= x[1]);
-    fx.trail(tr ? this.limb(tr[2]) : null); for (const [i, h] of (ACT.hit[n] || []).entries()) if (!this.done[i] && t >= h[0] && t <= h[1]) for (const T of this.world().targets || []) { const [p] = this.limb(h[2]); if (T.test(p, .13)) { this.done[i] = true; T.knock(V(T.x - this.P.pos.x, 0, T.z - this.P.pos.z).normalize(), h[3]); this.freeze = ACT.stop * Math.min(1.3, .7 + h[3] * .35); this.shake = .010 * h[3]; fx.burst(p, h[3]); this.onhit?.(n, h[3]); break; } }
+    fx.trail(tr ? this.limb(tr[2]) : null); for (const [i, h] of (ACT.hit[n] || []).entries()) if (!this.done[i] && t >= h[0] && t <= h[1]) for (const T of this.world().targets || []) { const [a, b] = this.limb(h[2]), p = [0, .4, .8].map((k) => a.clone().lerp(b, k)).find((q) => T.test(q, .13)); if (p) {          // 先端の 1 点だけだと、的が近いとき、先端が的の向こうを通って空振りになる
+      this.done[i] = true; T.knock(V(T.x - this.P.pos.x, 0, T.z - this.P.pos.z).normalize(), h[3]); this.freeze = ACT.stop * Math.min(1.3, .7 + h[3] * .35); this.shake = .010 * h[3]; fx.burst(p, h[3]); this.onhit?.(n, h[3]); break; } }
     void dt;
   }
   limb(k) { const B = this.ch.bones, f = k[0] === 'F', s = k.at(-1), a = V(), b = V(); if (f) { B['Toe_' + s].getWorldPosition(a); B['LowerLeg_' + s].getWorldPosition(b).lerp(a, .55); } else { B['Middle2_' + s].getWorldPosition(a); B['LowerArm_' + s].getWorldPosition(b).lerp(a, .5); } return [a, b]; }

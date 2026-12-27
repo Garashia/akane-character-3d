@@ -14,8 +14,9 @@ HEEL, TIP = np.array([106.0, 6]), np.array([-140.0, 8])
 # bob: 骨盤の (平均, 振幅, 最も低い時刻)
 WALK = dict(L=1370, sec=31 / 30, duty=.629, y0=-328.9, p0=-26.0, flat=.120, off=.360, p1=66.0, ease=1.826, toe=34, lift=43.7, peak=.2, bob=(-20.5, 15.2, .022))
 RUN = dict(L=2242, sec=22 / 30, duty=.341, y0=-144.6, p0=-16.0, flat=.02, off=.08, p1=73.9, ease=1.425, toe=34, lift=133.7, peak=.3185, bob=(-32.2, 27.0, .21))
-# 全力疾走。速さ 6.0 m/s、毎秒 4 歩、接地 0.13 秒、滞空 0.12 秒
-DASH = dict(L=3000, sec=.50, duty=.26, y0=-139.6, p0=-10.0, flat=.01, off=.05, p1=75.9, ease=1.745, toe=34, lift=272.6, peak=.3479, bob=(-35.9, 26.0, .16))
+# 全力疾走。速さ 6.0 m/s、毎秒 4 歩、接地 0.13 秒、滞空 0.12 秒。前足部から着き、着地の約 0.14 秒前にひざがいちばん高く上がる
+# p0 が + なら前足部から着く。drive: ひざを前へ引き上げる分 (前へ, 上へ, 時刻)、cock: 着く前につま先を起こす分 (角度, 時刻)
+DASH = dict(L=3000, sec=.50, duty=.26, y0=-150.4, p0=12.0, flat=.0345, off=.07, p1=76.6, ease=1.459, toe=34, lift=296.8, peak=.3403, bob=(-30.0, 26.0, .16), drive=(65.8, 103.0, .80), cock=(35.8, .806))
 
 
 def _r(a):
@@ -27,7 +28,8 @@ def _stance(u, G):
     ya = G["y0"] + G["L"] * u                                                         # 足裏を着けたままのときの足首
     g = np.array([ya - ANKLE[0], 0.0])                                                # 休止姿勢からのずれ
     if u < G["flat"]:
-        p = G["p0"] * (1 - float(smoothstep(0, 1, u / G["flat"]))); return HEEL + g + _r(p) @ (ANKLE - HEEL), p, 0.0
+        p = G["p0"] * (1 - float(smoothstep(0, 1, u / G["flat"]))); O = HEEL if p < 0 else BALL           # かかとから着くか、前足部から着くか
+        return O + g + _r(p) @ (ANKLE - O), p, 0.0
     if u <= G["off"]:
         return ANKLE + g, 0.0, 0.0
     p = G["p1"] * ((u - G["off"]) / (G["duty"] - G["off"])) ** G["ease"]
@@ -49,5 +51,9 @@ def foot(u, G):
     v = (u - D) / (1 - D); k = (1 - D) / h
     q = _herm(v, a, (a - a0) * k * [1, .5], b, (b1 - b) * k * [.8, 0])                 # 離れる速さと着く速さをつなぐ
     c = np.log(.5) / np.log(G["peak"]); q[1] += G["lift"] * np.sin(np.pi * v ** c) ** 2 * (1 if v < 1 else 0)
+    if "drive" in G:                                                                  # ひざを前へ引き上げる分 (前へ, 上へ, いちばん大きい時刻)
+        y, z, at = G["drive"]; b2 = np.sin(np.pi * v ** (np.log(.5) / np.log(at))) ** 2 if v > 0 else 0.0; q = q + b2 * np.array([-y, z])
     p = _herm(v, pa, (pa - qa) * k * .25, pb, 0.0)
+    if "cock" in G:                                                                   # 足が前へ出る間、つま先を起こしておく (角度, いちばん大きい時刻)
+        c, at = G["cock"]; p -= c * (np.sin(np.pi * v ** (np.log(.5) / np.log(at))) ** 2 if v > 0 else 0.0)
     return q, float(p), float(ta * (1 - smoothstep(0, .35, v)))

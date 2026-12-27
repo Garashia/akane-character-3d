@@ -3,14 +3,19 @@ import * as THREE from 'three';
 import { Feet } from './feet.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMaterial, outlineMaterial, head, setHead } from './toon.js';
+import { Locks } from './locks.js';
 import { Wardrobe } from './wear.js';
 import { Gaze } from './gaze.js';
 import { refine } from './smooth.js';
 import { Pose, Body, Soft, smooth } from './motion.js';
 import { Fingers, TRICKS } from './fingers.js';
+import { Arms } from './trunk.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
+
+// すそのある服の全力疾走で、ひざを高く上げる動きを混ぜる割合。残りは「走る」の動き。裾がももの上へずり上がらないように
+const SKIRT_DASH = .35;
 
 // 表情の組み合わせ。名前はモデルのシェイプキー
 export const FACES = [
@@ -98,7 +103,7 @@ export class Character {
     this.setFace('normal');
     this.look = new THREE.Vector2(); this.lookTarget = null; this.lookSnap = true; this.feet = new Feet(this); this.ground = null; this.gaze = new Gaze(this, info);
     this.mixer.update(0); this.model.updateMatrixWorld(true);
-    this.pose = new Pose(this); this.body = new Body(this); this.springs = new Springs(this, info); this.soft = new Soft(this, info); this.fingers = new Fingers(this, info); this.fingers.onend = (k) => { if (this.cur === k.arm) this.stop(0.35); };
+    this.pose = new Pose(this); this.body = new Body(this); this.springs = new Springs(this, info); this.locks = new Locks(this); this.soft = new Soft(this, info); this.fingers = new Fingers(this, info); this.arms = new Arms(this); this.fingers.onend = (k) => { if (this.cur === k.arm) this.stop(0.35); };
     this.chair = null; this.pin = null;                                                     // chair: 腰掛けている所（seats.js）。pin: 地面に固定する足（action.js）
     this.skelHelper = new THREE.SkeletonHelper(this.model); this.skelHelper.visible = false;
     this.skelHelper.material.depthTest = false; this.skelHelper.material.linewidth = 2; this.skelHelper.renderOrder = 10;
@@ -211,11 +216,14 @@ export class Character {
     this.gaze.update(dt);                                    // 首が向ききれない残りは目で追う
   }
 
+  // すそのある服を着ているか
+  get skirt() { const w = this.wear; return !!(w?.now && (w.now.h.kneel || w.id === 'pareo')); }
+
   update(dt, grounded = true) {
     const v = this.speed || 0, i = this.info.clips;
-    if (this.next) { const n = this.next; this.next = null; if (n === this.cur && !this.finished?.(n)) AIR[n] ? this.play(AIR[n], 0.16) : /Down$/.test(n) && !this.rising ? this.play(this.chair?.loop || this.sitting(), 0.4) : this.stop(0.3); }
+    if (this.next) { const n = this.next; this.next = null; if (n === this.cur && !this.finished?.(n)) AIR[n] ? this.play(AIR[n], AIR[n] === 'Fall' ? .28 : .16) : /Down$/.test(n) && !this.rising ? this.play(this.chair?.loop || this.sitting(), 0.4) : this.stop(0.3); }
     const w = i.Walk.speed, r = i.Run.speed, d = i.Dash.speed;
-    const run = clamp((v - w * 1.15) / (r * 0.82 - w * 1.15), 0, 1), dash = clamp((v - r * 1.17) / (d * 0.92 - r * 1.17), 0, 1), walk = clamp(v / (w * 0.7), 0, 1) * (1 - run), idle = 1 - Math.min(1, walk + run);
+    const run = clamp((v - w * 1.15) / (r * 0.82 - w * 1.15), 0, 1), dash = clamp((v - r * 1.17) / (d * 0.92 - r * 1.17), 0, 1) * (this.skirt ? SKIRT_DASH : 1), walk = clamp(v / (w * 0.7), 0, 1) * (1 - run), idle = 1 - Math.min(1, walk + run);
     const on = this.cur ? 0 : 1; this.act.Idle.setEffectiveWeight(idle * on + 1e-4); this.act.Walk.setEffectiveWeight(walk * on); this.act.Run.setEffectiveWeight(run * (1 - dash) * on); this.act.Dash.setEffectiveWeight(run * dash * on);
     // 止まっているところから歩き出すときは、曲がる側の足が地面を離れるところから始める（左右の足がそろった姿勢から自然につながる）
     if (this.go?.moving && !this.went && v < 0.3) this.phase = this.go.err > 0 ? 0.62 : 0.12; this.went = !!this.go?.moving;
@@ -227,12 +235,14 @@ export class Character {
     if (half) { step(-cad * dt); this.mixer.update(0); this.pose.before(); }
     step(0); this.mixer.update(dt); this.pose.after(dt, half, kick);
     this.root.updateMatrixWorld(true);
+    this.feet.tame(dt, this.skirt && !(this.wear.stride < 1) && !/^(Sit|Seiza|Chair)/.test(this.cur || ''));          // 床まで届く服（stride < 1）は、かかとが裾を蹴り上げるので使わない
     this.feet.update(dt, { ground: this.ground, lie: this.low(), kneel: this.low() && /^Seiza/.test(this.cur) });
-    this.fingers.update(dt); this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); this.soft.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
+    this.arms.update(dt); this.fingers.update(dt); this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); this.locks.update(dt, this.springs.wind); this.soft.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
   }
-  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.soft.reset(); this.body.reset(); this.fingers.reset(); this.wear?.reset(); }
+  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.locks.reset(); this.soft.reset(); this.body.reset(); this.fingers.reset(); this.arms.reset(); this.wear?.reset(); }
 }
-const AIR = { Jump: 'Fall', Leap: 'LeapFall', LeapR: 'LeapFallR' };
+// 跳ぶ動きが終わったあとに続ける、落ちる動き。その場の跳躍は腕を高く上げているので、ゆっくり切り替える（速いと、頂点で腕を振り下ろして見える）
+const AIR = { Jump: 'Fall', JumpDeep: 'Fall', Leap: 'LeapFall', LeapR: 'LeapFallR' };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 function stripAlpha(g) {

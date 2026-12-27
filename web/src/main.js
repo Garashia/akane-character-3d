@@ -7,6 +7,8 @@ import { Post, Sparkles } from './post.js';
 import { Action, ACT, MOVES } from './action.js';
 import { Effects } from './fx.js';
 import { Seats } from './seats.js';
+import { perch } from './perch.js';
+import { Recorder } from './record.js';
 import { TRICKS } from './fingers.js';
 
 const $ = (s) => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
@@ -38,6 +40,8 @@ blob.renderOrder = 2; scene.add(blob);
 
 let W = null, ch = null, busy = false, scaleDpr = 1, act = null, seats = null, still = 0, met = false, fidget = 22; const fx = new Effects(scene);      // act: 勢いのある動き、seats: 腰掛ける所、still: 動かずにいる秒数、met: 一度でも操作したか
 const P = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, vy: 0, air: false, landT: 0 }, D = new Drive(), GO = { rest: new THREE.Vector3() };
+// 深くためる跳び方: 押し始めてからこの秒数たっても押していたら切り替える、深い動きのどこから始めるか、離れる時刻、跳び出す速さ（m/s）
+const JUMP = { wait: .15, from: .20, off: .66, speed: 3.4 };
 const C = { yaw: 0, pitch: .10, dist: 3.4, tDist: 3.4, tYaw: 0, tPitch: .10, h: 1.1, free: false };
 
 // ---------------------------------------------------------------- 足あと
@@ -63,7 +67,7 @@ async function go(id, instant) {
   if (busy) return; busy = true; const m = MAPS.find((x) => x.id === id) || MAPS[0];
   if (!instant) { $('#fade').classList.add('on'); await wait(380); }
   if (W) drop(W);
-  const q = TIERS[S.tier]; W = m.make({ grass: q.grass, fx: calm ? q.fx * .3 | 0 : q.fx }); scene.add(W.group);
+  const q = TIERS[S.tier]; W = m.make({ grass: q.grass, fx: calm ? q.fx * .3 | 0 : q.fx }); perch(W); scene.add(W.group);
   scene.fog = new THREE.Fog(W.fog[0], W.fog[1], W.fog[2]); renderer.setClearColor(W.fog[0]);
   sun.color.set(W.light.sunCol); sun.intensity = W.light.sunI; hemi.color.set(W.light.skyCol); hemi.groundColor.set(W.light.gndCol); hemi.intensity = W.light.hemiI;
   toonLight.uSun.value.set(W.char.sun); toonLight.uAmb.value.set(W.char.amb); toonLight.uRimCol.value.set(W.char.rimCol); toonLight.uRimAdd.value = W.char.rim;
@@ -144,24 +148,24 @@ function applyTier() {
 }
 function resize() {
   const w = innerWidth, h = innerHeight, q = TIERS[S.tier], d = Math.min(Math.max(devicePixelRatio || 1, q.min || 1), q.dpr) * scaleDpr;
-  renderer.setPixelRatio(d); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 52 : 40; cam.updateProjectionMatrix(); post.resize(Math.floor(w * d), Math.floor(h * d)); toonLight.uDpr.value = d; toonLight.uPix.value = 2 * Math.tan(cam.fov * Math.PI / 360) / (h * d);
+  renderer.setPixelRatio(d); renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 52 : 40; cam.updateProjectionMatrix(); post.resize(Math.floor(w * d), Math.floor(h * d), d); toonLight.uDpr.value = d; toonLight.uPix.value = 2 * Math.tan(cam.fov * Math.PI / 360) / (h * d);
 }
 addEventListener('resize', resize);
 
 // ---------------------------------------------------------------- 入力
-const key = {}, stick = { x: 0, y: 0, id: null }; let runLock = false, jumpQ = false, hitQ = false, dodgeQ = false;
+const key = {}, stick = { x: 0, y: 0, id: null }; let runLock = false, jumpQ = false, hitQ = false, dodgeQ = false, jumpHold = false;
 const KEYS = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
 addEventListener('keydown', (e) => {
   if (e.target.closest('input, textarea, select') || e.metaKey || e.ctrlKey) return;
   if (KEYS[e.code]) { key[KEYS[e.code]] = 1; if (e.code.startsWith('Arrow')) e.preventDefault(); return; }
   if (e.repeat) return;
-  if (e.code === 'Space' && !e.target.closest('button')) { jumpQ = true; e.preventDefault(); }
+  if (e.code === 'Space' && !e.target.closest('button')) { if (!e.repeat) jumpQ = true; jumpHold = true; e.preventDefault(); }
   else if (e.code === 'KeyJ') hitQ = true; else if (e.code === 'KeyK') dodgeQ = true; else if (e.code === 'KeyF') sitHere(); else if (e.code === 'KeyR') trick(TRICKS[trickI++ % TRICKS.length].id);
   else if (/^Digit[1-7]$/.test(e.code)) emote(EMOTES[+e.code[5] - 1].id);
   else if (e.code === 'KeyE') cycleFace(1); else if (e.code === 'KeyQ') cycleFace(-1);
   else if (e.code === 'KeyM') sheet('maps'); else if (e.code === 'KeyC') sheet('wear'); else if (e.code === 'KeyT') chat(); else if (e.code === 'KeyH') document.body.classList.toggle('hideui'); else if (e.code === 'Escape') sheet(null);
 });
-addEventListener('keyup', (e) => { if (KEYS[e.code]) key[KEYS[e.code]] = 0; });
+addEventListener('keyup', (e) => { if (e.code === 'Space') jumpHold = false; if (KEYS[e.code]) key[KEYS[e.code]] = 0; });
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 const pad = $('#stick'), nub = $('#nub');
 pad.addEventListener('pointerdown', (e) => { stick.id = e.pointerId; pad.setPointerCapture(e.pointerId); moveStick(e); });
@@ -234,7 +238,20 @@ function fits() {
   for (const [n] of T) { const b = el('button', 'tier', n); b.setAttribute('aria-pressed', n === w.tint); b.onclick = () => dress(w.id, n, true); R.append(b); }
 }
 let toastT; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3600); }
-function sheet(id) { document.querySelectorAll('.sheet').forEach((s) => s.classList.toggle('on', s.id === id && !s.classList.contains('on'))); document.querySelectorAll('[data-sheet]').forEach((b) => b.setAttribute('aria-expanded', $('#' + b.dataset.sheet).classList.contains('on'))); }
+function sheet(id) { document.querySelectorAll('.sheet').forEach((s) => s.classList.toggle('on', s.id === id && !s.classList.contains('on'))); document.querySelectorAll('[data-sheet]').forEach((b) => b.setAttribute('aria-expanded', $('#' + b.dataset.sheet).classList.contains('on'))); if (id === 'wear') warm(); }
+
+// 服のファイルの先読み。着がえの画面を開いたときに始める。パソコンでは、何もしていない間に済ませておく。通信量を控える設定や遅い回線では、しない
+let warmed = false;
+async function warm() {
+  const net = navigator.connection; if (warmed || !ch?.wear.list || net?.saveData || /2g|3g/.test(net?.effectiveType || '')) return; warmed = true; const pick = FIT[W?.id] || [], L = ch.wear.list.map((x) => x.id).sort((a, b) => pick.includes(b) - pick.includes(a));
+  await ch.wear.file('body.bin').catch(() => {}); for (const id of L) await ch.wear.warm(id).catch(() => {});
+}
+// 動きの速さ。設定の画面を開いている間だけ表示する。数字はこの端末の中だけで使い、どこへも送らない
+const perf = { n: 0, t: 0, cpu: 0, last: 0 };
+function speed(ms, cpu) {
+  perf.n++; perf.t += ms; perf.cpu += cpu; if (perf.t < 1000) return; const f = perf.n / perf.t * 1000, c = perf.cpu / perf.n; perf.n = perf.t = perf.cpu = 0; if (!$('#conf').classList.contains('on')) return;
+  const e = renderer.domElement; $('#perf').textContent = `1 秒に ${f.toFixed(0)} コマ ／ 1 コマの計算 ${c.toFixed(1)} ミリ秒（布 ${(ch.wear.cost || 0).toFixed(1)}・髪 ${(ch.locks.cost || 0).toFixed(1)}）／ ${e.width}×${e.height}`;
+}
 
 // ---------------------------------------------------------------- 画面部品
 function buildUI() {
@@ -244,9 +261,9 @@ function buildUI() {
   for (const f of FACES) { const b = el('button', 'fac', `<i>${f.icon}</i><span>${f.label}</span>`); b.dataset.id = f.id; b.onclick = () => setFace(f.id); $('#acts .faces').append(b); }
   document.querySelectorAll('[data-sheet]').forEach((b) => { b.onclick = () => sheet(b.dataset.sheet); });
   document.querySelectorAll('.sheet .x').forEach((b) => { b.onclick = () => sheet(null); });
-  $('#jump').onpointerdown = (e) => { e.preventDefault(); jumpQ = true; }; $('#run').onclick = () => { runLock = !runLock; $('#run').setAttribute('aria-pressed', runLock); };
+  $('#jump').onpointerdown = (e) => { e.preventDefault(); jumpQ = jumpHold = true; }; addEventListener('pointerup', () => { jumpHold = false; }); addEventListener('pointercancel', () => { jumpHold = false; }); $('#run').onclick = () => { runLock = !runLock; $('#run').setAttribute('aria-pressed', runLock); };
   $('#hit').onpointerdown = (e) => { e.preventDefault(); hitQ = true; }; $('#dodge').onpointerdown = (e) => { e.preventDefault(); dodgeQ = true; }; $('#sit').onclick = () => { if (seats.state === 'sit') ch.rise(1.45); else sitHere(); };
-  $('#photo').onclick = photo; $('#talk').onclick = () => { met = true; chat(); };
+  $('#photo').onclick = photo; $('#rec').onclick = $('#recdot').onclick = record; $('#talk').onclick = () => { met = true; chat(); };
   const slider = (sel, k, fn) => { const i = $(sel); i.value = S[k]; i.oninput = () => { S[k] = +i.value; store.set(k, S[k]); fn?.(); }; fn?.(); };
   slider('#shojo', 'shojo'); slider('#line', 'line');
   $('#sparkle').checked = S.sparkle; $('#sparkle').onchange = (e) => { S.sparkle = e.target.checked; store.set('sparkle', S.sparkle); };
@@ -265,6 +282,13 @@ function buildUI() {
 function photo() {
   frame(0, true); renderer.domElement.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `akane_${W.id}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
   $('#flash').classList.remove('on'); void $('#flash').offsetWidth; $('#flash').classList.add('on');
+}
+
+// 動きの記録。もう一度押すか、20 秒たつか、着がえると終わり、Blender へ持っていけるファイルになる
+let rec = null;
+async function record() {
+  if (!rec?.on) { rec = new Recorder(ch); rec.start(W.id); $('#recdot').classList.add('on'); sheet(null); return; }
+  const id = rec.id; rec.on = false; $('#recdot').classList.remove('on'); const b = await rec.stop(); if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `akane_${id}.akt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Blender の「あかね」タブで読みこめます');
 }
 
 // ---------------------------------------------------------------- 更新
@@ -298,7 +322,9 @@ function move(dt) {
     const v = Math.hypot(P.vel.x, P.vel.z), leap = v > 2.2 && !act.calm, p = ch.phase; P.prep = v > 1.8 ? .10 : .30; if (ch.emote) ch.stop(.1); P.leap = leap ? (p > .35 && p < .86 ? 'Leap' : 'LeapR') : null;
     if (leap) ch.play(P.leap, .16); else { ch.play('Jump', v > 1.8 ? .20 : .15); ch.act.Jump.time = .30 - P.prep; } marks();
   } jumpQ = false;
-  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = 2.9; P.late = -P.prep; if (P.leap) fx.dust(P.pos, tmp.copy(P.vel).multiplyScalar(-.15), 4); } }
+  // 押したままなら、もっと深くしゃがんで高く跳ぶ（JUMP）。すぐ離せば、いつもの跳び方
+  if (P.prep > 0 && !P.deep && jumpHold && ch.act.JumpDeep && !P.leap && ch.cur === 'Jump' && !act.calm && .30 - P.prep >= JUMP.wait && Math.hypot(P.vel.x, P.vel.z) < 1) { P.deep = true; ch.play('JumpDeep', .14); ch.act.JumpDeep.time = JUMP.from; P.prep = JUMP.off - JUMP.from; }
+  if (P.prep > 0) { P.prep -= dt; if (P.prep <= 0) { P.air = true; P.vy = P.deep ? JUMP.speed : 2.9; P.deep = false; P.late = -P.prep; if (P.leap) fx.dust(P.pos, tmp.copy(P.vel).multiplyScalar(-.15), 4); } }
   if (P.air) { const h = P.late ?? dt; P.late = null; P.vy -= 9.8 * h; P.pos.y += (P.vy + 4.9 * h) * h; if (P.vy < 0 && P.pos.y <= g) { ch.kick = { v: new THREE.Vector3(0, P.vy, 0), t: Math.max(0, dt - (g - P.pos.y) / -P.vy) }; P.pos.y = g; P.air = false; if (Math.hypot(P.vel.x, P.vel.z) < 1.6) ch.play('Land', .16); else { ch.stop(.17); ch.phase = P.leap === 'LeapR' ? .5 : 0; if (P.leap) fx.dust(P.pos, tmp.copy(P.vel).multiplyScalar(.12), 4); } } } else P.pos.y = g;
   if (!P.air && ch.cur === 'Land' && Math.hypot(P.vel.x, P.vel.z) > .8) ch.stop(.24);
   const up = Math.max(0, P.pos.y - g), free_ = !held && !seated; Object.assign(GO, { moving: go || (held && act.state !== 'guard'), air: P.air, fall: P.air ? (P.vy + Math.sqrt(P.vy * P.vy + 19.6 * up)) / 9.8 : 0, vel: Math.hypot(P.vel.x, P.vel.z), acc: P.air || !free_ ? 0 : D.ac, spin: free_ ? D.spin : 0, err: free_ ? D.err : 0 }); GO.rest.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)).multiplyScalar(P.air || !free_ ? 0 : D.rest || 0); if (seats.state === 'align') GO.rest.set(seats.left.x, 0, seats.left.z); ch.go = GO;
@@ -328,7 +354,7 @@ function frame(dt, shot) {
   toonLight.uLight.value.copy(Lv).multiplyScalar(W.night > .9 ? .9 : .72).addScaledVector(tmp.copy(W.sunDir).normalize(), W.night > .9 ? .1 : .28).normalize();
   toonLight.uShojo.value = S.shojo; toonLight.uLine.value = S.line;
   ch.lookTarget = S.look && !(P.air || ch.speed > 2.4 || act.state === 'guard') ? cam.position : null; ch.gaze.target = cam.position; ch.gaze.on = S.look; ch.gaze.dark = W.night ? 1 : 0;
-  if (dt > 0) { ch.update(dt); act.after(dt); } stamp(); fx.update(dt, renderer.domElement.height); sitButton();
+  if (dt > 0) { ch.update(dt); act.after(dt); if (rec?.on && !rec.sample(dt)) record(); } stamp(); fx.update(dt, renderer.domElement.height); sitButton();
   W.uT.value = T; W.uP.value.copy(P.pos); W.uPx.value = renderer.domElement.height / 900; for (const f of W.tick) f(T);
   sun.target.position.copy(P.pos); sun.position.copy(P.pos).addScaledVector(tmp.copy(W.sunDir).normalize(), 28);
   const gy = W.height(P.pos.x, P.pos.z); blob.position.set(P.pos.x, gy, P.pos.z).addScaledVector(ch.feet.n, .02); blob.quaternion.setFromUnitVectors(tmp.set(0, 1, 0), ch.feet.n); blob.material.uniforms.k.value = (sun.castShadow ? .75 : 1.25) * (1 - sstep(P.pos.y - gy, 0, .9) * .6);
@@ -350,7 +376,7 @@ function bubble(dt) {
 }
 let last = 0, acc = 0, cnt = 0, slow = 0;
 function loop(t) {
-  requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0), raw = t - last; last = t; if (busy || document.hidden) return; frame(dt);
+  requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || 0), raw = t - last; last = t; if (busy || document.hidden) return; const c0 = performance.now(); frame(dt); if (raw < 400) speed(raw, performance.now() - c0);
   if (raw < 400) { acc += raw; cnt++; } if (acc > 2400 && !qs.has('q')) {                 // 重い端末では描画の細かさを自動で下げる
     const ms = acc / cnt; acc = cnt = 0; if (ms > 27 && ++slow >= 2) { slow = 0; if (scaleDpr > .62) { scaleDpr *= .84; resize(); } else if (W.grass && W.grass.geometry.instanceCount > 4000) W.grass.geometry.instanceCount = W.grass.geometry.instanceCount * .6 | 0; else if (sun.castShadow) { sun.castShadow = false; renderer.shadowMap.enabled = false; scene.traverse((o) => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); } } else if (ms <= 27) slow = 0; }
 }
@@ -369,8 +395,8 @@ $('#ver').textContent = `版 ${__VERSION__}（${__MARK__}）`;
     seats.onsit = () => { marks(); const L = REST[W.id]; setTimeout(() => { if (seats.state === 'sit') say(L[restI++ % L.length], 3.4); }, 1900); }; buildUI();
     const fit = qs.get('wear') || store.get('wear', 'casual'); if (fit !== 'casual') await dress(fit, qs.get('tint') ?? undefined, true);
     await go(qs.get('map') || store.get('map', 'field'), true); marks(); renderer.compile(scene, cam);
-    window.__akane = { TRICKS, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: () => { jumpQ = true; }, setFace, dress, frame, scene, cam, renderer, get W() { return W; } };
-    $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready');
+    window.__akane = { TRICKS, Recorder, key, stick, ch, C, P, D, S, act, seats, fx, go, emote, trick, sitHere, hit: () => { hitQ = true; }, dodge: () => { dodgeQ = true; }, jump: (hold = false) => { jumpQ = true; jumpHold = hold; }, setFace, dress, frame, scene, cam, renderer, post, get W() { return W; } };
+    $('#boot').classList.add('done'); setTimeout(() => $('#boot').remove(), 700); document.body.classList.add('ready'); if (!touch && !qs.has('manual')) setTimeout(warm, 12000);
     if (qs.has('manual')) return;                                      // 検査用: 自動で進めず frame() を外から呼ぶ
     requestAnimationFrame((t) => { last = t; loop(t); });
   } catch (e) { console.error(e); $('#bootmsg').textContent = '読み込みに失敗しました。通信環境を確認して、ページを開き直してください。'; }

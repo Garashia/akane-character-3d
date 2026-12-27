@@ -88,6 +88,19 @@ def posture(pose, bones, clips):
     return dict(over={c: {k: list(v) for k, v in o.items()} for c, o in J.over(R).items()}, gait=gait, angles=ang)
 
 
+def dents(sk, angles=(0, 8, 16, 24, 32, 38), lo=1451.0, hi=1515.0):
+    """頬からあご先までの輪郭のへこみ mm。正面から斜め 38 度までの向きごとに、顔の奥側の輪郭と、その凸包との差の最大"""
+    T, P = np.meshgrid(np.linspace(-2, 120, 489), np.linspace(-80, 0, 641)); X = sk.surf(T, P); zz = np.arange(lo, hi, .5); out = {}
+    k = np.round((X[..., 2] - lo) / .5).astype(int); ok = (k >= 0) & (k < len(zz))
+    for a in angles:
+        s = X[..., 0] * np.cos(np.radians(a)) - X[..., 1] * np.sin(np.radians(a)); q = np.full(len(zz), -1e9); np.maximum.at(q, k[ok], s[ok]); h = [0]
+        for i in range(1, len(zz)):
+            while len(h) > 1 and (q[h[-1]] - q[h[-2]]) * (zz[i] - zz[h[-2]]) <= (q[i] - q[h[-2]]) * (zz[h[-1]] - zz[h[-2]]): h.pop()
+            h.append(i)
+        out[a] = round(float((np.interp(zz, zz[h], q[h]) - q).max()), 2)
+    return out
+
+
 def static(face, parts):
     """髪と頭、眼球とまぶた、首とシャツの静止時の検査"""
     from akane.head import Skull, eye_ball
@@ -104,6 +117,9 @@ def static(face, parts):
     sel = (np.abs(np.abs(Q[:, 0]) - 38) < 17) & (np.abs(Q[:, 2] - 1544) < 9) & (Q[:, 1] < -30)
     g = eye_ball(np.abs(Q[sel, 0]), Q[sel, 2]) - Q[sel, 1]
     out["まぶた→眼球"] = dict(max_mm=round(float(max((-g).max(), 0)), 2), clearance_min=round(float(g.min()), 2))
+    m = parts["Akane_Head"]; Q0 = [f for f, k in zip(m.F, m.M) if k == 0]; T = np.array([f[:3] for f in Q0] + [(f[0], f[2], f[3]) for f in Q0 if len(f) == 4]);          # 皮ふの面だけ（口の中は数えない）
+    c = m.V[T].mean(1) / MM; T = T[(np.abs(np.abs(c[:, 0]) - 12) < 10) & (np.abs(c[:, 2] - 1487) < 10) & (c[:, 1] < -70)]
+    fl = lambda V: np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])[:, 1]; n0 = fl(m.V); out["口角の面の裏返り"] = dict(max=max([int(((fl(m.V + d) / MM ** 2 > .04) & (n0 < 0)).sum()) for d in m.keys.values()] + [0]))
     # 視線を左右 3.5mm・上下 1.6mm 動かしても虹彩が白目に沈まないか
     from akane.face_parts import eye_meshes, eye_pivot
     from akane.core import rot
@@ -112,6 +128,7 @@ def static(face, parts):
         for b in (-1.6, 0, 1.6):
             W = (I - p) @ rot("z", np.degrees(a / R0)).T @ rot("x", np.degrees(b / R0)).T + p; lo = min(lo, float((eye_ball(W[:, 0], W[:, 2]) - W[:, 1]).min()))
     out["虹彩→白目"] = dict(max_mm=round(max(-lo, 0), 2), clearance_min=round(lo, 2))
+    out["輪郭のへこみ"] = dents(face.sk)
     N = Q[(Q[:, 2] < 1350)]
     out["首→シャツ"] = dict(max_mm=round(float(max(shirt_sdf(N).max(), 0)), 2))
     return out

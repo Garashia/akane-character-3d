@@ -51,6 +51,16 @@ CRANIUM_W = [.02, .05, .10, .15, .16, .145, .16, .15]            # 高さごと�
 CRANIUM_B = [.64, .71, .82, .84, .84, .80]                     # 高さごとの後頭部の縮め率
 MID = [_cranium((0, y, z))[1:] for y, z in MID]
 SIDE = [_cranium(q) for q in SIDE]
+# 頬からあごの面をならす分: 制御点の番号 → 頭の中心から外への移動 mm。tools/fair_jaw.py が、斜めから見た輪郭にへこみが残らないように求めた
+FAIR = {0: -0.75, 1: -0.27, 2: -0.33, 3: -0.64, 4: -0.42, 5: 0.07, 6: 0.81, 7: -0.53, 12: 0.21, 13: -0.46, 14: -0.75, 15: 2.90, 16: -0.70, 17: -0.21, 18: 1.03, 19: -1.35,
+        20: -0.49, 21: 1.30, 22: 0.93, 23: -0.20, 24: 0.82, 25: 0.34, 26: -0.08, 27: -0.38, 50: 0.84, 51: 0.72, 52: 0.16, 53: 0.24}
+
+
+def _fair(i, p):
+    d = np.array(p, float) - C; return tuple(np.array(p) + d / np.linalg.norm(d) * FAIR.get(i, 0.0))
+
+
+SIDE = [_fair(i, p) for i, p in enumerate(SIDE)]
 
 # --------------------------------------------------------- 目・眉・口（正面図, mm）
 # 基準の輪郭。FP（顔パラメータ）で動かした結果を以後のすべての処理が使う
@@ -342,6 +352,7 @@ class Face:
     NH = 52                      # 片側の列数
     EC, EW, EH = None, 14, 6     # 目の穴（列数 × 行数）
     MW, MH = 12, 4
+    NECK_T = [.7, 1.1, 1.5, 1.85, 2.2, 2.6, 3.0, 3.4, 3.9, 4.4, 4.9, 5.4, 5.9, 6.4, 6.9, 7.4, 7.9, 8.4, 9.4, 10.4, 11.4, 12.4]      # 首の輪の並び。粗いと、横から見た首の線に角が出る
 
     def __init__(self):
         self.sk = Skull()
@@ -404,8 +415,6 @@ class Face:
             fixed[i, j] = True
         self.fixed, self.mask, self.inner = fixed, mask, inner
         self.H = Harmonic(self.nhd, self.nc, True, fixed, screen=.012)
-        # 首
-        self.nneck = 15
         self.peri = {k: self.perimeter(*v) for k, v in self.holes.items()}
         self.jw = self.jaw_weight()
 
@@ -522,7 +531,6 @@ class Face:
     # ----------------------------------------------------- 首から襟元
     def neck_points(self, last, prev):
         """頭部の最後の輪から、襟の内側に隠れる位置まで"""
-        n = self.nneck
         th = np.radians(self.th0)
         out = []
         zc = np.array([1440, 1425, 1410, 1396, 1384, 1373, 1362, 1350, 1335, 1318])
@@ -549,7 +557,7 @@ class Face:
         A = np.concatenate([prev[None], last[None], R], 0)
         t = np.array([-1, 0, 2.2] + [3.4 + k for k in range(len(R) - 1)], float)
         cs = CubicSpline(t, A, axis=0)
-        ts = np.concatenate([[.7, 1.5], t[2:]])
+        ts = np.array(self.NECK_T)
         N = cs(ts)
         # 鎖骨
         a, z, y = np.abs(N[..., 0]), N[..., 2], N[..., 1]

@@ -143,6 +143,26 @@ def jump(P, t):
     return P
 
 
+def jump_deep(P, t):
+    """反動を深くつけた跳躍（押したままのジャンプ）。0〜.66 秒が地面にいる時間（位相 .6875 で離れる）
+
+    垂直跳びの反動は、しゃがみ始めから離れるまで約 0.66 秒、そのうち伸び上がりが 0.2〜0.3 秒。腰を 300mm 下げ、0.21 秒で
+    354mm 押し上げて、毎秒 3.4m で離れる（v = 2 × 0.354 / 0.21）。腕は後ろへ大きく引き、伸び上がりに合わせて前から上へ振り抜く。
+    """
+    T0, TO = .469, .6875; c = key(t, [(0, 0), (T0, 1), (1, 1)]); u = np.clip((t - T0) / (TO - T0), 0, 1); h = u ** 1.5
+    d = key(t, [(0, 0), (T0 - .02, 1), (.76, 0), (1, 0)]); a = key(t, [(0, 0), (.675, 0), (.93, 1), (1, 1)])
+    back = key(t, [(0, 0), (.42, 1), (.72, 0), (1, 0)]); up = key(t, [(0, 0), (.42, 0), (.95, 1), (1, 1)])
+    P.T = np.array([0, 44 * d - 6 * h, lerp(-300 * c, 54, u * u) - 4 * (1 - u * u)])
+    P.rot("Hips", 25 * d - 4 * up).rot("Spine", 9 * d - 8 * up).rot("Chest", 3 * d - 8 * up).rot("Head", -27 * d + 8 * up)
+    for s, k in (("L", 1), ("R", -1)):
+        P.rs("Shoulder", s, 6 * back, -9 * up, 0).rs("UpperArm", s, 34 * back - (128 if k > 0 else 104) * up, 1 - 6 * back - 24 * up, 0).rs("LowerArm", s, -16 - 26 * up, 8, 0).curl(s, 20 - 12 * up, spread=6 * up, thumb=10)
+        heel = lerp(13 * c, 46, h)                                                   # 深く沈むと、かかとが少し浮く（足首の背屈の限界 37° に収める）
+        y, z = G.BALL + G._r(heel) @ (G.ANKLE - G.BALL)
+        tuck = np.array([k * 82, AN[1] + (-60 if k > 0 else 90), AN[2] + (175 if k > 0 else 78)])
+        P.leg(s, lerp(np.array([k * AN[0], y, z]), tuck, a), (lerp(heel, 26 if k > 0 else 44, a), 0, 5 + 3 * d), toe=-lerp(11 * c, 34, h) * (1 - a))
+    return P
+
+
 def fall(P, t):
     w = S(2 * PI * t)
     P.T = np.array([0, 0, -6])
@@ -421,16 +441,19 @@ def kick_step(t):
 
 
 def kick(P, t):
-    """右の回し蹴り（0.92 秒）。軸足のかかとを返して腰を開き、ひざ → すねの順に伸ばす。当てたあとは振り抜いてから足を引く"""
+    """右の回し蹴り（0.92 秒）。軸足のかかとを返して腰を開き、ひざ → すねの順に伸ばす。当てたあとは振り抜いてから足を引く
+
+    引きつけのひざ約 110 度・当てる瞬間のひざ約 20 度・股の外転約 45 度は、熟練者の実測（99±6 度・15±6〜43±7 度・50±7 度）に合わせた。
+    """
     d = kick_step(t); yaw, rl, x, y, z, ln = seq(t, [(0, -34, 0, 0, 26, -74, 6), (.10, -44, 0, 10, 0, -96, 10), (.27, 0, 10, 56, -170, -36, 0), (.40, 36, 26, 66, -196, -4, -10), (.50, 50, 24, 62, -190, -10, -10), (.68, 16, 8, 40, -160, -50, 2), (.86, -26, 0, 6, -140, -92, 8), (1, -34, 0, 0, -144, -74, 4)])
     body(P, (x, y - d, z), (ln, rl, yaw), (4, -rl * .45, -yaw * .10), (2, -rl * .30, -yaw * .16 - 6), (-6, -rl * .12, -yaw * .62 + 8))
     lu = key(t, [(0, 0), (.02, 0), (.20, 1), (1, 1)]); foot(P, "L", 74 - 20 * S(PI * min(t / .86, 1)), -140 - 170 * lu - d, up=26 * S(PI * lu), pitch=5 + 17 * key(t, [(0, 0), (.16, 0), (.38, 1), (.60, 1), (.84, 0), (1, 0)]), yaw=4 + 76 * key(t, [(0, 0), (.08, 0), (.38, 1), (.60, 1), (.90, 0), (1, 0)]), out=0)
     air = key(t, [(0, 0), (.12, 0), (.20, 1), (.74, 1), (.86, 0), (1, 0)])
     if air < 1:
-        foot(P, "R", 104, 236 - 170 * w01(t, .6, .9) - d, up=30 * S(PI * w01(t, .10, .2)) * (t < .5), pitch=18 + 40 * w01(t, .06, .16) * (t < .5) + 22 * (1 - w01(t, .76, .94)) * (t > .5), yaw=34)
+        foot(P, "R", 104, 236 - 170 * w01(t, .6, .9) - d, up=30 * S(PI * w01(t, .10, .2)) * (t < .5), pitch=18 + 34 * w01(t, .06, .16) * (t < .5) + 22 * (1 - w01(t, .76, .94)) * (t > .5), yaw=34)
         R0 = {k: P.R[k] for k in ("UpperLeg_R", "LowerLeg_R", "Foot_R", "Toe_R")}
     if air > 0:                                                                        # x は右が +。当てる瞬間に正面の遠くへ届く
-        ax, ay, az, px, py, pz = seq(t, [(.10, 100, 210, 190, .1, -1, .2), (.18, 210, 80, 400, .8, -1, .5), (.28, 210, -260, 680, .8, -.9, .7), (.395, 20, -1000, 1010, .7, -.2, .7), (.47, -200, -930, 985, .5, -.3, .8), (.58, 60, -420, 690, .5, -.9, .6), (.72, 120, -60, 330, .2, -1, .3), (.88, 104, 60, 120, .1, -1, .1)])
+        ax, ay, az, px, py, pz = seq(t, [(.10, 100, 210, 190, .1, -1, .2), (.18, 270, 230, 400, .8, -1, .5), (.28, 470, -150, 700, 1.1, -.9, .6), (.385, 20, -1036, 1006, .4, -.6, .9), (.47, -170, -930, 970, .4, -.3, .8), (.58, 60, -560, 560, 0, -1, .6), (.72, 140, -130, 300, .1, -1, .3), (.88, 104, 60, 120, .1, -1, .1)])
         limb(P, "R", (ax, ay - d, az), (px, py, pz), 34 - 20 * w01(t, .66, .84))
         if air < 1:
             for k, r in R0.items():
@@ -579,7 +602,7 @@ def leap(P, t):
     f, y = seq(t, [(0, 16, 0), (.167, 12, -14), (.45, 9, 0), (1, 13, 0)]); u = min(t / .1667, 1); z = lerp(-94, 50, u * u) - 58 * w01(t, .1667, 1)     # 蹴る 0.10 秒で腰を持ち上げ、離れる瞬間の速さを跳ぶ速さにそろえる
     op = key(t, [(0, 0), (.10, 0), (.55, 1), (1, .85)])
     P.T = np.array([0, y, z]); tw = seq(t, [(0, 10), (.30, -14), (.60, -10), (1, 6)])[0]; P.rot("Hips", f * .6, 0, tw * .5).rot("Spine", f * .3 - 3 * op, 0, -tw).rot("Chest", f * .1 - 4 * op, 0, -tw * .9).rot("Head", -f * .7 + 3 * op, 0, tw)
-    ly, lz, lp = seq(t, [(0, 190, 300, 50), (.167, -190, 470, 10), (.50, -470, 400, -6), (1, -300, 176, -8)]); ry, rz, rp = seq(t, [(0, 190, 128, 24), (.167, 386, 214, 66), (.50, 424, 452, 74), (1, 392, 424, 60)])
+    ly, lz, lp = seq(t, [(0, 190, 300, 50), (.167, -190, 470, 10), (.50, -470, 400, -6), (1, -300, 176, -8)]); ry, rz, rp = seq(t, [(0, 190, 128, 24), (.167, 372, 214, 66), (.50, 424, 452, 74), (1, 392, 424, 60)])
     P.leg("L", [72, ly, lz], (lp, 0, 4), toe=0); P.leg("R", [-72, ry, rz], (rp, 0, 4), toe=-10)
     for s, k in (("L", 1), ("R", -1)):
         a = seq(t, [(0, -20 * k), (.20, 36 * k), (.55, 38 * k), (1, 22 * k)])[0]; P.rs("Shoulder", s, 0, -6 * op, 0).rs("UpperArm", s, a - 14, -8 - 30 * op, 0).rs("LowerArm", s, -76 + 40 * op, 12, 0).twist(s, 30).curl(s, (10, 14, 10), spread=4 * op, thumb=8)
@@ -679,14 +702,14 @@ def snap(P, t):
 
 
 STEP = {"OneTwo": onetwo_step, "Kick": kick_step, "SpinKick": spinkick_step, "SpinHand": spinkick_step, "Palm": palm_step, "Dodge": dodge_step, "Brake": brake_step, "BrakeR": brake_step}
-RATE = {"Walk": 2, "Run": 2, "Dash": 4, "SpinKick": 2, "SpinHand": 2, "Kick": 2, "OneTwo": 2, "Palm": 2, "Dodge": 2, "Jump": 2, "Leap": 2, "LeapR": 2, "Brake": 2, "BrakeR": 2, "TurnL": 2, "TurnR": 2}                   # 公開用のデータで、1 秒 30 コマの何倍の細かさで記録するか
+RATE = {"Walk": 2, "Run": 2, "Dash": 4, "SpinKick": 2, "SpinHand": 2, "Kick": 2, "OneTwo": 2, "Palm": 2, "Dodge": 2, "Jump": 2, "JumpDeep": 2, "Leap": 2, "LeapR": 2, "Brake": 2, "BrakeR": 2, "TurnL": 2, "TurnR": 2}                   # 公開用のデータで、1 秒 30 コマの何倍の細かさで記録するか
 
 
 # 名前: (関数, 秒, ループするか, 進む速さ m/s)
 CLIPS = {
     "Idle": (idle, 4.0, True, 0), "Walk": (walk, G.WALK["sec"], True, G.WALK["L"] / 1000 / G.WALK["sec"]), "Run": (run, G.RUN["sec"], True, G.RUN["L"] / 1000 / G.RUN["sec"]),
     "Dash": (dash, G.DASH["sec"], True, G.DASH["L"] / 1000 / G.DASH["sec"]), "Brake": (brake, .70, False, 0), "BrakeR": (brake_r, .70, False, 0), "TurnL": (turn_l, .70, False, 0), "TurnR": (mirror(turn_l), .70, False, 0), "Leap": (leap, .60, False, 0), "LeapFall": (leapfall, 1.2, True, 0), "LeapR": (mirror(leap), .60, False, 0), "LeapFallR": (mirror(leapfall), 1.2, True, 0),
-    "Jump": (jump, .60, False, 0), "Fall": (fall, 1.2, True, 0), "Land": (land, .80, False, 0),
+    "Jump": (jump, .60, False, 0), "JumpDeep": (jump_deep, .96, False, 0), "Fall": (fall, 1.2, True, 0), "Land": (land, .80, False, 0),
     "Wave": (wave, 2.8, False, 0), "Cheer": (cheer, 2.6, False, 0), "Bow": (bow, 4.3, False, 0), "Think": (think, 3.6, False, 0),
     "Stretch": (stretch, 3.4, False, 0), "Sit": (sit, 4.0, True, 0), "Seiza": (seiza, 4.0, True, 0), "SitDown": (sit_down, 1.3, False, 0), "SeizaDown": (seiza_down, 1.7, False, 0), "Dance": (dance, 4.0, True, 0), "Shift": (shift, 3.0, False, 0),
     "Guard": (guard, 1.2, True, 0), "OneTwo": (onetwo, .72, False, 0), "Kick": (kick, .92, False, 0), "SpinKick": (spinkick, 1.05, False, 0), "Palm": (palm, .74, False, 0), "SpinHand": (spinhand, 1.0, False, 0), "Dodge": (dodge, .58, False, 0),

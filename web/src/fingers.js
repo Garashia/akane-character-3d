@@ -1,7 +1,7 @@
 // 指のシミュレーション。クリップの指の角度を「目標」として受け取り、人の指の性質を加えて動かす
 //   つられる   第 1 関節は第 2 関節に合わせて曲がる。となりの指も少し引っぱられる（薬指と小指はとくに強い）
 //   しなる     指ごとのばねと重さで動くので、手を振ると指先が遅れてついてくる。人差し指は速く、薬指と小指は少し遅い
-//   ふれる     太ももや座面に当たった節はそこで止まり、先の節が表面に沿う。親指は、相手の指の腹へ届く角度をその場で解く
+//   ふれる     太もも・座面・着ている服・顔・反対の腕に当たった節はそこで止まり、先の節が表面に沿う。となりの指どうしも重ならない。親指は、相手の指の腹へ届く角度をその場で解く
 //   しぐさ     サイン、指折り数え、コインを指の背で転がす、指を鳴らす、指先で机をたたくように鳴らす
 import * as THREE from 'three';
 import { toonMaterial } from './toon.js';
@@ -15,6 +15,7 @@ export const FINGER = {
   lag: .42, sway: .010, drift: 2.6,                // 手の回転・移動に遅れる強さ、何もしないときのゆらぎ（度）
   flex: [-18, 92], pip: [-2, 108], spread: 17,     // 動く範囲（度）
   r: [.0080, .0068, .0054],                        // 節の太さ m
+  reach: .13, soft: 16, gap: .0012,                         // これより近い物だけ調べる（m）、当たって反る速さ（1/秒）、となりの指と重なってよい量（皮膚がつぶれる分）
   coin: { r: .0125, thick: .0019, sec: .25 },      // コインの半径、厚み、指 1 本ぶん進む秒数
 };
 const NAME = ['Index', 'Middle', 'Ring', 'Little'], OUT = [-1, -.25, .55, 1];
@@ -131,15 +132,24 @@ export class Fingers {
 
   // ---- ふれる。面の下へ入らない範囲で、節を順に曲げて沿わせる
   // things: { a, b, r: [太い所, 細くなり始める位置 0〜1, 先の太さ] } の太い線（世界座標）か { y } の水平面
-  touch(h, things, press) {
-    const M = F4.copy(h.bone.matrixWorld).multiply(h.inv), I = M.clone().invert(), S = things.map((c) => c.a ? { a: c.a.clone().applyMatrix4(I), b: c.b.clone().applyMatrix4(I), r: c.r } : { n: V(0, 1, 0).transformDirection(I), p: V(0, c.y, 0).applyMatrix4(I) }), e = V(), g = V();
-    const dist = (p) => { let m = 9; for (const c of S) { if (c.n) m = Math.min(m, e.copy(p).sub(c.p).dot(c.n)); else { e.copy(c.b).sub(c.a); const u = clamp(g.copy(p).sub(c.a).dot(e) / e.lengthSq(), 0, 1); m = Math.min(m, g.copy(c.a).addScaledVector(e, u).distanceTo(p) - (c.r[0] + (c.r[2] - c.r[0]) * Math.max(0, (u - c.r[1]) / (1 - c.r[1])))); } } return m; };
+  touch(h, things, press, dt) {
+    const M = F4.copy(h.bone.matrixWorld).multiply(h.inv), I = M.clone().invert(), S = things.map((c) => c.a ? { a: c.a.clone().applyMatrix4(I), b: c.b.clone().applyMatrix4(I), r: c.r } : c.shell ? c : { n: V(0, 1, 0).transformDirection(I), p: V(0, c.y, 0).applyMatrix4(I) }), e = V(), g = V();
+    const dist = (p) => { let m = 9; for (const c of S) { if (c.shell) m = Math.min(m, -c.shell.at(g.copy(p).applyMatrix4(M), 0)); else if (c.n) m = Math.min(m, e.copy(p).sub(c.p).dot(c.n)); else { e.copy(c.b).sub(c.a); const u = clamp(g.copy(p).sub(c.a).dot(e) / e.lengthSq(), 0, 1); m = Math.min(m, g.copy(c.a).addScaledVector(e, u).distanceTo(p) - (c.r[0] + (c.r[2] - c.r[0]) * Math.max(0, (u - c.r[1]) / (1 - c.r[1])))); } } return m; };
     for (const f of h.f) { const x0 = f.x, y = f.y ||= new Float64Array(4); y.set(x0); f.x = y;
       for (let k = 0; k < 3; k++) { const lim = k ? FINGER.pip : FINGER.flex, r = FINGER.r[k], want = x0[k] + press * DEG; let lo = Math.max(lim[0] * DEG, -.35), hi = want; const ok = (a) => { y[k] = a; for (let q = k + 1; q < 3; q++) y[q] = 0; this.fk(h, f); if (dist(e2.copy(f.P[k]).lerp(f.P[k + 1], .5)) < r * .9) return false; for (let q = k; q < 3; q++) if (dist(f.P[q + 1]) < FINGER.r[q]) return false; return true; };          // 先の節をまっすぐ伸ばしても入らない角度まで
-        if (!ok(hi)) { for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; ok(m) ? lo = m : hi = m; } y[k] = lo; f.hit = true; } else y[k] = hi; }
-      f.x = x0; for (let k = 0; k < 3; k++) x0[k] += (y[k] - x0[k]) * h.hot; }
+        if (!ok(hi)) { for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; ok(m) ? lo = m : hi = m; } y[k] = press || ok(lo) ? lo : x0[k]; f.hit = true; } else y[k] = hi; }
+      f.x = x0; if (press) for (let k = 0; k < 3; k++) x0[k] += (y[k] - x0[k]) * h.hot; else for (let k = 0; k < 3; k++) (f.off ||= [0, 0, 0])[k] = damp(f.off[k], clamp(y[k] - x0[k], -.6, .6), FINGER.soft, dt); }
   }
 
+  // となりの指と重ならないように、付け根で開く。指 1 本を 3 本の線分とみなし、いちばん近い所を調べる
+  apart(h) {
+    const R = FINGER.r, lim = FINGER.spread * DEG * 1.3; for (const f of h.f) this.fk(h, f);
+    for (let it = 0; it < 2; it++) for (let i = 0; i < 3; i++) {
+      const A = h.f[i], B = h.f[i + 1]; let deep = 0, l = 1, sg = 0;
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { if (!a && !b) continue; const d = close(A.P[a], A.P[a + 1], B.P[b], B.P[b + 1], cA, cB), k = R[a] + R[b] - FINGER.gap - d; if (k > deep) { deep = k; const x = cA.clone().sub(A.P[0]), y = cB.clone().sub(B.P[0]); l = Math.max(.02, (x.length() + y.length()) / 2); sg = Math.sign(cT.crossVectors(h.side, x).dot(cB.clone().sub(cA).multiplyScalar(-1))) || (A.x[3] >= B.x[3] ? 1 : -1); } }
+      if (!deep) continue; const t = Math.min(deep / l, .22) / 2; A.x[3] = clamp(A.x[3] + sg * t, -lim, lim); B.x[3] = clamp(B.x[3] - sg * t, -lim, lim); this.fk(h, A); this.fk(h, B);
+    }
+  }
   update(dt) {
     if (dt <= 0) return; this.time += dt; if (this.trick) { this.t += dt; if (this.t > this.trick.sec) { const k = this.trick; this.end(); this.onend?.(k); } }
     const ch = this.ch, c = ch.cur || '', O_ = FINGER, T = this.time, calm = /^(Bow|Think|Sit|Seiza)$/.test(c) ? .35 : 1, still = !c && ch.speed < .3;
@@ -163,7 +173,8 @@ export class Fingers {
       for (const f of h.f) { const w = 2 * Math.PI * O_.freq[f.i], z = 2 * O_.zeta * w; f.v[0] += kick; f.v[1] += kick * .6; f.v[2] += kick * .5; f.v[3] += side;
         for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { f.v[k] += (w * w * (f.g[k] - f.x[k]) - z * f.v[k]) * s; f.x[k] += f.v[k] * s; }
         f.x[0] = clamp(f.x[0], O_.flex[0] * DEG, O_.flex[1] * DEG); f.x[1] = clamp(f.x[1], O_.pip[0] * DEG, O_.pip[1] * DEG); f.x[2] = clamp(f.x[2], -.10, 1.45); f.x[3] = clamp(f.x[3], -O_.spread * DEG, O_.spread * DEG) * (1 - .8 * sm(f.x[0], .5, 1.4)); f.hit = false; }
-      const S = this.surfaces(h); h.hot = damp(h.hot, S ? 1 : 0, 9, dt); if (S) { this.touch(h, S.list, S.press); }
+      this.apart(h); const S = this.surfaces(h), N_ = S ? null : this.near(h); h.hot = damp(h.hot, S ? 1 : 0, 9, dt); if (S || N_) this.touch(h, S ? S.list : N_, S ? S.press : 0, dt);
+      for (const f of h.f) if (f.off) for (let k = 0; k < 3; k++) { if (!N_) f.off[k] = damp(f.off[k], 0, O_.soft * .5, dt); }
       if (h.s === 'R') this.placeCoin(h);
       // 親指
       const t = h.t, w = 2 * Math.PI * O_.thumb, z = 2 * .8 * w; let aim = t.aim; if (t.to) { const [[fn, seg, sd, u], k] = t.to; aim = { p: this.on(h, h.f[NAME.indexOf(fn)], seg, sd, u, V()), w: k }; }
@@ -183,12 +194,23 @@ export class Fingers {
     const ch = this.ch, c = ch.cur || '', B = ch.bones, leg = (r0) => ['L', 'R'].map((s) => ({ a: B['UpperLeg_' + s].getWorldPosition(V()), b: B['LowerLeg_' + s].getWorldPosition(V()), r: [.086 + r0, .56, .050 + r0] }));
     if (/^(Chair|Seiza)$/.test(c)) return { list: leg(ch.wear?.now?.h.kneel ? .008 : .002), press: 10 }; if (c === 'ChairLean' && ch.seatTop !== undefined) return { list: [{ y: ch.seatTop + .004 }], press: 6 }; return null;
   }
+  // 手の近くにある物: 胴（着ている服の表面）、頭、反対の腕と手のひら、太もも。離れていれば何も返さない
+  near(h) {
+    const ch = this.ch, W = ch.wear, B = ch.bones, o = h.s === 'L' ? 'R' : 'L', L = [], c = B['Middle1_' + h.s].getWorldPosition(V()), at = (n) => B[n].getWorldPosition(V()), D = FINGER.reach, T = W?.trunk, fat = T ? T.fat[o] : .032;
+    if (T) { T.frame(); if (T.at(c, 0) > -D) L.push({ shell: T }); if (W.head) { W.head.frame(); if (W.head.at(c, 0) > -D) L.push({ shell: W.head }); } }
+    const bar = (a, b, r) => { const e = b.clone().sub(a), u = clamp(c.clone().sub(a).dot(e) / e.lengthSq(), 0, 1); if (a.clone().addScaledVector(e, u).distanceTo(c) - r[0] < D) L.push({ a, b, r }); };
+    bar(at('UpperArm_' + o), at('LowerArm_' + o), [fat + .003, .7, fat]); bar(at('LowerArm_' + o), at('Hand_' + o), [fat, .3, fat * .85]); bar(at('Hand_' + o), at('Middle1_' + o), [.017, .5, .014]); for (const s of ['L', 'R']) bar(at('UpperLeg_' + s), at('LowerLeg_' + s), [.084, .56, .050]);
+    // いま指がすでに入っている物は、手そのものが中にある。指だけ反らせても直らないので外す
+    return (h.close = L.filter((k) => { if (k.shell) return k.shell.at(c, 0) < .004; const e = k.b.clone().sub(k.a), u = clamp(c.clone().sub(k.a).dot(e) / e.lengthSq(), 0, 1); return k.a.clone().addScaledVector(e, u).distanceTo(c) > k.r[0] * .9; })).length ? h.close : null;
+  }
   write(h) {
     const a = F1, put = (j, r) => j.b.quaternion.copy(j.pre).multiply(r).multiply(j.post);
-    for (const f of h.f) { this.fk(h, f); put(f.j[0], f.R[0]); put(f.j[1], a.setFromAxisAngle(h.flex, f.x[1])); put(f.j[2], a.setFromAxisAngle(h.flex, f.x[2])); }
+    for (const f of h.f) { const x = f.x; if (f.off) f.x = [x[0] + f.off[0], x[1] + f.off[1], x[2] + f.off[2], x[3]]; this.fk(h, f); put(f.j[0], f.R[0]); put(f.j[1], a.setFromAxisAngle(h.flex, f.x[1])); put(f.j[2], a.setFromAxisAngle(h.flex, f.x[2])); f.x = x; }
     this.tk(h); const t = h.t; put(t.j[0], t.R[0]); put(t.j[1], a.setFromAxisAngle(h.tax, t.x[3])); put(t.j[2], a.setFromAxisAngle(h.tax, t.x[4])); h.bone.updateMatrixWorld(true);
   }
-  reset() { for (const h of this.hands) { h.q0 = null; for (const f of [...h.f, h.t]) f.v.fill(0); } }
+  reset() { for (const h of this.hands) { h.q0 = null; for (const f of [...h.f, h.t]) { f.v.fill(0); f.off?.fill(0); } } }
 }
 const TL = [[-14, 78], [-26, 34], [-18, 52], [-12, 66], [-14, 84]];                         // 親指の範囲（度）: 向かい合わせ, 開き, 曲げ 3 つ
-const F1 = Q(), F2 = V(), F3 = Q(), F4 = new THREE.Matrix4(), F5 = Q(), e2 = V(), e3 = V(); void toonMaterial;
+// 2 本の線分のいちばん近い点と距離
+const close = (a0, a1, b0, b1, A, B) => { const u = sU.copy(a1).sub(a0), v = sV.copy(b1).sub(b0), w = sW.copy(a0).sub(b0), a = u.dot(u), b = u.dot(v), c = v.dot(v), d = u.dot(w), e = v.dot(w), D = a * c - b * b; let s = D > 1e-12 ? clamp((b * e - c * d) / D, 0, 1) : 0, t = c > 1e-12 ? clamp((b * s + e) / c, 0, 1) : 0; s = a > 1e-12 ? clamp((b * t - d) / a, 0, 1) : 0; return A.copy(a0).addScaledVector(u, s).distanceTo(B.copy(b0).addScaledVector(v, t)); };
+const cA = V(), cB = V(), cT = V(), sU = V(), sV = V(), sW = V(), F1 = Q(), F2 = V(), F3 = Q(), F4 = new THREE.Matrix4(), F5 = Q(), e2 = V(), e3 = V(); void toonMaterial;
