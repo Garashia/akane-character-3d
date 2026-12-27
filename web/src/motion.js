@@ -11,7 +11,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const MOVE = {
   turn: { walk: .115, run: .145, stop: .07, air: .55, max: 8.5, acc: 75 },   // 向きを変える速さ。走っているほど大きく回る。max: 回る速さの上限 rad/s、acc: 回り始めの勢いの上限
   speed: { start: .10, run: .17, stop: .085, brake: .15 },               // 歩き出し・走り出し・歩きから止まる・走りから止まる
-  lean: { fwd: .62, side: .60, max: [.15, .19, .17], freq: 1.7, zeta: .58 },   // 加速度に対する傾き（1 = 力学どおり）、[前, 後ろ, 横] の上限 rad、戻るときの揺れ
+  lean: { fwd: .62, side: .60, max: [.22, .19, .19], freq: 1.7, zeta: .58 },   // 加速度に対する傾き（1 = 力学どおり）、[前, 後ろ, 横] の上限 rad、戻るときの揺れ
   lead: { chest: .34, head: .95, max: .62, freq: 3.6, zeta: .85 },        // 曲がる前に、胸と頭を先に向ける
   bounce: { freq: 2.1, zeta: .38, arm: 1.0, elbow: 1.3, head: .55, spine: .5 },  // 上下の動きに遅れてついてくる腕・頭・背中
   land: { half: .16 },                                                    // 着地で沈む深さと長さ。落ちてきた勢いを、ひざと腰で受け止める

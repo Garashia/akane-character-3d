@@ -16,7 +16,7 @@ from akane import blend as B, scene, rig, anim, armature, wardrobe, face_parts a
 from akane.core import MM, path, vertex_normals
 from akane.params import P as FP, SCHEMA
 
-VERSION = "3.3.0"
+VERSION = "3.4.0"
 SHAPE = ("2.0", "2.0", "2.0", "2.1")                                                     # 各工程の形を最後に変えた版
 STAGES = ("01_head", "02_face", "03_hair", "04_body")
 ANG = (0, 45, 90, 135, 180, 225, 270, 315)
@@ -127,7 +127,7 @@ def export(face, parts, obs, bones, arm):
                               export_influence_nb=4, export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=False,
                               export_optimize_animation_size=True, export_extras=False, export_materials="EXPORT", export_image_format="NONE")
     info = dict(version=VERSION, height=1.68, materials=B.MATS, outlines=lines,
-                clips={n: dict(sec=sec, loop=loop, speed=round(v, 3)) for n, (_, sec, loop, v) in anim.CLIPS.items()},
+                clips=anim.table(), hand=anim.hand_table(),
                 bones=[dict(n=n, h=[round(float(x) * MM, 5) for x in h], t=[round(float(x) * MM, 5) for x in t], p=p) for n, h, t, p in bones],
                 expressions=sorted({k for m in parts.values() for k in m.keys}),
                 head=head_table(face), eye=eye_table())
@@ -139,6 +139,7 @@ def export(face, parts, obs, bones, arm):
     if lost:
         raise SystemExit(f"GLB に入っていない動き: {sorted(lost)}")
     print("GLB", round(os.path.getsize(glb) / 1e6, 2), "MB  動き", len(head["animations"]), flush=True)
+    subprocess.run([sys.executable, path("tools", "clips.py")], check=True)                       # 速い動きは細かいコマで書き直す
 
 
 def eye_table():
@@ -182,7 +183,8 @@ SHOTS = {
     "body": ("04_body", (400, 860), [(a, dict(azimuth=a, target=(0, 0, .85), scale=1.76)) for a in ANG], 8),
 }
 POSES = [("Idle", 0, 20), ("Walk", .0, 90), ("Walk", .25, 90), ("Run", .0, 90), ("Run", .2, 60), ("Jump", .35, 60), ("Jump", 1, 45), ("Land", .28, 45),
-         ("Wave", .5, 0), ("Cheer", .6, 0), ("Bow", .5, 45), ("Think", .5, 20), ("Stretch", .5, 0), ("Sit", 0, 45), ("Seiza", 0, 45), ("Dance", .6, 30)]
+         ("Wave", .5, 0), ("Cheer", .6, 0), ("Bow", .5, 45), ("Think", .5, 20), ("Stretch", .5, 0), ("Sit", 0, 45), ("Seiza", 0, 45), ("Dance", .6, 30),
+         ("Dash", .12, 90), ("TurnL", .4, 45), ("Leap", 1, 60), ("OneTwo", .5, 60), ("SpinKick", .5, 60), ("Dodge", .5, 90), ("Chair", 0, 45), ("ChairLean", 0, 60)]
 WEAR = [(0, k, "Idle", 0, 18) for k in range(1, 13)] + [(1, 5, "Walk", 3, 60), (1, 5, "Seiza", 0, 45), (1, 6, "Run", 6, 60), (1, 10, "Walk", 4, 50), (1, 10, "Seiza", 0, 35), (1, 11, "Dance", 30, 20), (1, 11, "Jump", 14, 60), (1, 2, "Run", 14, 70), (1, 7, "Walk", 14, 110), (1, 9, "Think", 50, 20), (1, 3, "Run", 6, 70), (1, 12, "Stretch", 50, 20)]
 FACES = ["", "Blink", "Wink_L+Smile", "Joy+Grin", "Joy+Laugh", "Smile", "Wide+O", "EyeAngry+BrowAngry+I", "EyeSad+BrowSad+Frown", "HalfLid+Pout", "A", "I", "U", "E", "O", "Close"]
 

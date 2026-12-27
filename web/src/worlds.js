@@ -1,6 +1,7 @@
 // マップ: 草原 / 海辺 / 夜桜の神社 / 雪原 / スタジオ。地形の高さは 1 本の式を JS と GLSL の両方で使う
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Tumbler } from './fx.js';
 
 const PI = Math.PI;
 const JS_LIB = 'const {sin,cos,sqrt,abs,min,max,exp}=Math; const sm=(a,b,v)=>{const t=min(max((v-a)/(b-a),0),1);return t*t*(3-2*t);}; const len=(a,b)=>sqrt(a*a+b*b);';
@@ -231,9 +232,18 @@ function drift(W, { n, size, color, color2, fall, box = 14, shape = 'soft', glow
 }
 
 function base(name, label, o) {
-  const W = { id: name, label, group: new THREE.Group(), solid: [], fx: [], tick: [], uT: { value: 0 }, uP: { value: new THREE.Vector3() }, uPx: { value: 1 }, uSun: { value: new THREE.Color(1, 1, 1) }, bound: 88, spawn: [0, 0, 0], night: 0, wind: [.8, 0, .25], step: 'none', ...o };
+  const W = { id: name, label, group: new THREE.Group(), solid: [], seats: [], targets: [], fx: [], tick: [], uT: { value: 0 }, uP: { value: new THREE.Vector3() }, uPx: { value: 1 }, uSun: { value: new THREE.Color(1, 1, 1) }, bound: 88, spawn: [0, 0, 0], night: 0, wind: [.8, 0, .25], step: 'none', ...o };
   W.h = both(o.hexpr); W.height = W.sole = W.h.js;
   return W;
+}
+// 腰掛ける所。yaw: 座ったときに向く方向、h: 座面の高さ、w: 座れる幅、d: 奥行きの半分、loops: 座っている間の姿勢（anim.py のクリップ）
+const seat = (W, x, z, yaw, h, w, loops, r = .19, d = .21) => { W.seats.push({ x, z, yaw, h, w, loops, d }); const n = Math.max(1, Math.round(w / .5)); for (let i = 0; i < n; i++) { const u = n > 1 ? (i / (n - 1) - .5) * (w - .3) : 0; W.solid.push([x + Math.cos(yaw) * u - Math.sin(yaw) * .05, z - Math.sin(yaw) * u - Math.cos(yaw) * .05, r]); } };
+// 練習相手の起き上がりこぼし（ねこ）
+function tumbler(W, x, z, yaw = 0) {
+  const k = new Kit(), pts = []; for (let i = 0; i <= 22; i++) { const u = i / 22, a = Math.PI * u; pts.push(new THREE.Vector2(Math.sin(a) * (.34 - .10 * u - .035 * Math.sin(2 * Math.PI * Math.min(1, u * 1.12))), .585 - Math.cos(a) * .585)); } pts[0].x = pts[22].x = .0001;
+  const body = new THREE.LatheGeometry(pts, 32); k.add(body, '#e8566c', 0, 0, 0); { const g = k.g[0], p = g.attributes.position, c = g.attributes.color, w = new THREE.Color('#fff6ee'), b = new THREE.Color('#ffd98a'); for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), f = Z > 0 && Math.hypot(X / .19, (Y - .86) / .19) < 1, t = Z > 0 && Math.hypot(X / .20, (Y - .36) / .22) < 1; if (f || t) c.setXYZ(i, w.r, w.g, w.b); else if (Y > .60 && Y < .66) c.setXYZ(i, b.r, b.g, b.b); } }
+  for (const s of [-1, 1]) k.add(new THREE.ConeGeometry(.085, .17, 4), '#e8566c', s * .13, 1.13, 0, { rz: -s * .32, ry: .78 }).ball('#4a2f3a', .022, s * .075, .895, .222, { sy: 1.5, sz: .5 }, 1).ball('#ffb3b8', .030, s * .125, .835, .213, { sy: .6, sz: .4 }, 1); k.ball('#d9707b', .013, 0, .862, .243, { sz: .6 }, 1).ball('#ffd98a', .045, 0, .63, .272, {}, 2);
+  const m = k.mesh(toon({ side: THREE.DoubleSide })), g = new THREE.Group(), y = W.height(x, z); m.rotation.y = yaw; g.add(m); W.group.add(g); const T = new Tumbler(g, x, y, z, { r: .32, h: 1.2 }); W.targets.push(T); W.solid.push([x, z, .30]); W.tick.push((t) => T.tick(t));
 }
 const lights = (W, sunCol, sunI, skyCol, gndCol, hemiI) => { W.light = { sunCol, sunI, skyCol, gndCol, hemiI }; };
 
@@ -257,7 +267,9 @@ function field(q) {
   plant(W, kinds, t, tex);
   const k = new Kit(), Y = (x, z) => W.height(x, z);
   for (let i = 0; i < 26; i++) { const z = -34 + i * 2.1, x = 7 * Math.sin(z * .045) - 2.4, y = Y(x, z); if (i > 11 && i < 17) continue; k.box('#f4ece0', .09, .95, .09, x, y + .42, z); if (i < 25 && i !== 11) { const z2 = z + 2.1, x2 = 7 * Math.sin(z2 * .045) - 2.4, a = Math.atan2(x2 - x, 2.1); for (const h of [.42, .74]) k.box('#f4ece0', .05, .08, 2.14, (x + x2) / 2, (y + Y(x2, z2)) / 2 + h, z + 1.05, { ry: a, rx: -(Y(x2, z2) - y) / 2.1 }); } W.solid.push([x, z, .25]); }
-  { const x = 7.4, z = -5.2, y = Y(x, z); k.box('#c98f63', 1.5, .07, .42, x, y + .44, z, { ry: .5 }).box('#c98f63', 1.5, .34, .06, x - .1, y + .74, z - .19, { ry: .5, rx: -.15 }); for (const s of [-.6, .6]) k.box('#7d5a48', .08, .44, .36, x + s * .88, y + .22, z - s * .48, { ry: .5 }); W.solid.push([x, z, .7]); }
+  { const x = 7.4, z = -5.2, y = Y(x, z); k.box('#c98f63', 1.5, .07, .42, x, y + .44, z, { ry: .5 }).box('#c98f63', 1.5, .34, .06, x - .1, y + .74, z - .19, { ry: .5, rx: -.15 }); for (const s of [-.6, .6]) k.box('#7d5a48', .08, .44, .36, x + s * .88, y + .22, z - s * .48, { ry: .5 }); seat(W, x, z, .5, .475, 1.5, ['Chair', 'ChairLean']); }
+  { const x = -2.1, z = -1.5, y = Y(x, z); k.cyl('#8a6a55', .30, .235, .43, x, y + .195, z, {}, 13).cyl('#e6c79a', .225, .225, .012, x, y + .414, z, {}, 13).cyl('#c79f6e', .15, .15, .004, x, y + .4215, z, {}, 13).cyl('#e6c79a', .115, .115, .004, x, y + .4235, z, {}, 13); for (let i = 0; i < 4; i++) k.ball('#8a6a55', .10, x + Math.cos(i * 1.6 + .4) * .27, y + .03, z + Math.sin(i * 1.6 + .4) * .27, { sy: .6 }, 1); seat(W, x, z, .7, .425, .42, ['Chair'], .20); }                  // 切り株
+  tumbler(W, 2.9, -1.9, -.4);
   { const x = -34, z = -40, y = Y(x, z); k.cyl('#fff6ea', 2.5, 1.55, 8.4, x, y + 4, z, {}, 16).cyl('#d9707b', 2.0, .1, 2.0, x, y + 9.1, z, {}, 16).box('#a8684d', 1.1, 2.0, .2, x + 1.0, y + 1, z + 2.15, { ry: .43 }); for (const h of [3.4, 5.9]) k.box('#8fb8d8', .7, .8, .2, x + .85, y + h, z + 1.85, { ry: .43, rx: -.1 }); W.solid.push([x, z, 2.8]);
     const v = new Kit(); for (let i = 0; i < 4; i++) { const a = i * PI / 2; v.box('#8a6a55', .12, 4.6, .1, -Math.sin(a) * 2.3, Math.cos(a) * 2.3, 0, { rz: a }); v.box('#fffaf2', .95, 3.5, .04, -Math.sin(a) * 2.75 + Math.cos(a) * .42, Math.cos(a) * 2.75 + Math.sin(a) * .42, .03, { rz: a }); } v.ball('#d9707b', .28, 0, 0, .15);
     const m = v.mesh(toon({ side: THREE.DoubleSide })), h = new THREE.Group(); h.position.set(x + .85, y + 8.1, z + 1.9); h.rotation.y = .43; h.add(m); W.group.add(h); W.tick.push((t) => { m.rotation.z = -t * .5; }); }
@@ -313,6 +325,7 @@ function beach(q) {
   const para = (x, z, a, b) => { const y = Y(x, z); k.cyl('#fff', .03, .03, 2.3, x, y + 1.1, z, { rz: .1 }, 6); for (let i = 0; i < 12; i++) k.add(new THREE.ConeGeometry(1.45, .55, 2, 1, true, i * PI / 6, PI / 6), i % 2 ? a : b, x - .12, y + 2.2, z, { rz: .1 }); W.solid.push([x, z, .15]); k.box(a, .75, .05, 1.9, x + .9, y + .06, z + .2, { ry: .15 }).box('#ffffff', .75, .052, .24, x + .84, y + .062, z - .3, { ry: .15 }); };
   para(-4.6, 1.5, '#ff8fa6', '#fffaf4'); para(7.5, 2.4, '#69bfe8', '#fffaf4'); para(15.5, .4, '#ffc861', '#fffaf4');
   { const x = 1.9, z = 1.6; for (let i = 0; i < 6; i++) k.add(new THREE.SphereGeometry(.24, 3, 10, i * PI / 3, PI / 3), ['#ff7f93', '#fff', '#5fb7ec'][i % 3], x, Y(x, z) + .23, z, { rz: .5 }); W.solid.push([x, z, .24]); }
+  { const x = -1.7, z = 2.7, y = Y(x, z), a = PI - .25; k.cyl('#c9ad8a', .19, .165, 1.75, x, y + .185, z, { rz: PI / 2, ry: a, rx: 0 }, 10); for (const [u, l, q] of [[-.62, .42, .5], [.55, .34, -.7]]) k.cyl('#bda07c', .05, .02, l, x + Math.cos(a) * u, y + .38, z - Math.sin(a) * u, { rx: -.5, rz: q }, 6); seat(W, x, z, a, .36, 1.1, ['ChairLean', 'Chair'], .18, .14); }                                                     // 流木
   k.ball('#7b9b78', 13, -78, -3, -72, { sy: .55, sx: 1.5 }).ball('#8aa987', 8, -62, -3, -76, { sy: .5 }).cyl('#fffaf2', 1.6, 1.05, 9, -74, 8.0, -70, {}, 14).cyl('#e4626d', 1.38, 1.27, 1.9, -74, 8.4, -70, {}, 14).cyl('#6b7690', 1.2, 1.2, .25, -74, 12.6, -70, {}, 14).cyl('#ffe7a0', .7, .7, 1.2, -74, 13.3, -70, {}, 10).cyl('#e4626d', .95, .05, .9, -74, 14.3, -70, {}, 12);
   k.ball('#93b7a9', 30, 95, -8, -190, { sy: .5, sx: 2 }).ball('#a3c3b8', 24, 150, -8, -175, { sy: .5, sx: 2 });
   W.group.add(k.mesh(toon({ side: THREE.DoubleSide })));
@@ -348,6 +361,7 @@ function night(q) {
   for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { const x = s * 2.75, z = 14 - i * 5.4; if (Math.abs(z + 24) < 1) continue;   // 石灯籠と吊り提灯
     if (i % 2) { k.cyl('#9b90a4', .30, .22, .25, x, .1, z, {}, 6).cyl('#a89db0', .13, .11, .8, x, .6, z, {}, 8).cyl('#9b90a4', .16, .30, .14, x, 1.05, z, {}, 6).cyl('#9b90a4', .42, .06, .28, x, 1.60, z, {}, 6).ball('#a89db0', .07, x, 1.78, z, {}, 1); glow.box('#ffd28a', .30, .32, .30, x, 1.29, z); W.solid.push([x, z, .32]); }
     else { k.cyl('#4a3a48', .05, .04, 2.6, x, 1.3, z, {}, 6).box('#4a3a48', .7, .05, .05, x - s * .3, 2.55, z); glow.ball('#ff9a7a', .26, x - s * .55, 2.12, z, { sy: 1.25 }, 2); k.cyl('#352a3c', .13, .13, .06, x - s * .55, 2.45, z, {}, 10).cyl('#352a3c', .13, .13, .06, x - s * .55, 1.79, z, {}, 10); W.solid.push([x, z, .12]); } }
+  { const x = 2.62, z = 11.3, y = Y(x, z); k.box('#c8374a', .56, .035, 1.62, x, y + .4125, z).box('#8f2438', .57, .06, .10, x, y + .385, z - .74).box('#8f2438', .57, .06, .10, x, y + .385, z + .74).box('#6b4a4a', .50, .06, 1.50, x, y + .365, z); for (const a of [-1, 1]) for (const b of [-1, 1]) k.box('#5a3d42', .06, .36, .06, x + a * .20, y + .17, z + b * .64); seat(W, x, z, -PI / 2, .43, 1.4, ['Chair', 'ChairLean'], .19, .28); }                                         // 緋毛氈の縁台
   { const z = -36; k.box('#a99db0', 11, .7, 9, 0, .3, z).box('#b8acbd', 4, .35, 1.2, 0, .15, z + 4.9).box('#f4e6da', 7.4, 3.0, 5.2, 0, 2.1, z - .4); for (const x of [-3.6, -1.6, 1.6, 3.6]) k.cyl('#d8503f', .17, .16, 3.1, x, 2.1, z + 2.9, {}, 10); k.box('#c9443a', 8.2, .3, .3, 0, 3.6, z + 2.9);
     for (const s of [-1, 1]) for (let i = 0; i < 7; i++) k.box(i % 2 ? '#4b4668' : '#534e72', 10.6 - i * .28, .16, 1.0, 0, 3.85 + i * .36 + (i > 4 ? .1 * (i - 4) : 0), z - .2 + s * (4.0 - i * .62), { rx: s * (.50 + i * .04) }); k.box('#3b3558', 9.0, .36, .6, 0, 6.45, z - .2);
     glow.box('#ffc986', 2.6, 1.9, .08, 0, 1.75, z + 2.24); for (const x of [-.85, 0, .85]) k.box('#8a4a40', .07, 1.95, .1, x, 1.75, z + 2.26); for (const x of [-2.5, 2.5]) glow.ball('#ffab7d', .34, x, 2.85, z + 3.2, { sy: 1.25 }, 2); k.cyl('#d9b26a', .13, .13, 1.6, 0, 2.7, z + 3.1, {}, 8); W.solid.push([-3.7, z, 5], [3.7, z, 5], [0, z, 5]); }
@@ -382,7 +396,7 @@ function snow(q) {
   { const x = 3.4, z = -1.2, y = Y(x, z); k.ball('#ffffff', .52, x, y + .42, z).ball('#ffffff', .38, x, y + 1.12, z).ball('#ffffff', .27, x, y + 1.62, z).add(new THREE.ConeGeometry(.045, .28, 7), '#ff9a4d', x, y + 1.62, z + .36, { rx: PI / 2 }).cyl('#d9606c', .30, .30, .13, x, y + 1.38, z, {}, 14).box('#d9606c', .13, .42, .07, x + .14, y + 1.16, z + .33, { rz: .1 }).cyl('#3b3450', .30, .30, .04, x, y + 1.83, z, {}, 14).cyl('#3b3450', .19, .18, .30, x, y + 1.98, z, {}, 14); for (const s of [-.1, .1]) k.ball('#3b3450', .035, x + s, y + 1.70, z + .245, {}, 1); for (const s of [-1, 1]) k.cyl('#6b5660', .025, .015, .75, x + s * .62, y + 1.28, z, { rz: -s * 1.0 }, 5); W.solid.push([x, z, .55]); }
   { const x = -2.6, z = -3.6, y = Y(x, z); for (let i = 0; i < 9; i++) k.ball('#8d8aa0', .15, x + Math.cos(i * .7) * .52, y + .06, z + Math.sin(i * .7) * .52, {}, 1); for (let i = 0; i < 4; i++) k.cyl('#7a5546', .07, .07, .85, x, y + .16, z, { ry: i * .8, rx: 1.3 }, 6); W.solid.push([x, z, .65]);
     const f = new Kit(); f.add(new THREE.ConeGeometry(.26, .85, 9), '#ff7a45', 0, .42, 0, { top: '#ffd36b' }).add(new THREE.ConeGeometry(.15, .55, 8), '#ffe28a', 0, .32, 0, { top: '#fffbe0' }); const m = new THREE.Mesh(mergeGeometries(f.g), new THREE.MeshBasicMaterial({ vertexColors: true })); m.position.set(x, y + .12, z); W.group.add(m); const L = new THREE.PointLight('#ff9a5a', 14, 9, 1.8); L.position.set(x, y + .9, z); W.group.add(L); W.tick.push((t) => { m.scale.set(1 + .1 * Math.sin(t * 9), 1 + .18 * Math.sin(t * 7.3) + .08 * Math.sin(t * 17), 1 + .1 * Math.cos(t * 8)); m.rotation.y = t * 2; L.intensity = 14 + 3 * Math.sin(t * 9.7) + 2 * Math.sin(t * 23); });
-    k.cyl('#8a6555', .2, .2, 1.5, x - 1.4, y + .2, z + .5, { rx: PI / 2, ry: .3 }, 9); W.solid.push([x - 1.4, z + .5, .5]); }
+    k.cyl('#8a6555', .2, .2, 1.5, x - 1.4, y + .2, z + .5, { rx: PI / 2, ry: .3 }, 9); seat(W, x - 1.4, z + .5, 1.871, .40, 1.3, ['ChairWarm', 'Chair'], .18, .15); }
   W.group.add(k.mesh(toon({ side: THREE.DoubleSide }))); W.group.add(new THREE.Mesh(mergeGeometries(glow.g), new THREE.MeshBasicMaterial({ vertexColors: true })));
   drift(W, { n: q.fx * 1.4 | 0, size: .034, color: '#ffffff', color2: '#e3ecff', fall: .55, wind: .45, box: 12 });
   return W;
@@ -396,6 +410,8 @@ function studio() {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#fdf1f4'; g.fillRect(0, 0, 512, 512); g.fillStyle = '#fbe0e8'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) g.fillRect(i * 64, j * 64, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); t.anisotropy = 8;
   const f = new THREE.Mesh(new THREE.CircleGeometry(20, 64).rotateX(-PI / 2), new THREE.MeshToonMaterial({ map: t })); f.receiveShadow = true; W.group.add(f);
+  { const k = new Kit(), x = 1.75, z = -.5; k.cyl('#f5a9ba', .25, .25, .36, x, .22, z, {}, 28).cyl('#ffd3dd', .235, .225, .05, x, .418, z, {}, 28).cyl('#fff', .255, .255, .03, x, .385, z, {}, 28).cyl('#d9808f', .23, .24, .05, x, .025, z, {}, 28); W.group.add(k.mesh(toon())); seat(W, x, z, -.35, .44, .44, ['Chair'], .20); }                                                             // 丸い腰掛け
+  tumbler(W, -1.9, -.7, .5);
   sky(W, { kind: 'PLAIN', top: '#f9cfdb', mid: '#fde6ec', low: '#fdeef2' });
   return W;
 }

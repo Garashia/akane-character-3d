@@ -12,7 +12,7 @@ const R = await page.evaluate(async () => {
   A.renderer.render = () => {}; A.S.look = false; const fps = 60, out = {};
   const reset = () => { for (const k in key) key[k] = 0; ch.stop(0); P.pos.set(0, 0, 4); P.pos.y = A.W.height(0, 4); P.vel.set(0, 0, 0); P.vy = 0; P.air = false; P.prep = 0; P.yaw = Math.PI; C.yaw = C.tYaw = 0; for (let i = 0; i < 90; i++) { C.tYaw = C.yaw = 0; A.frame(1 / fps); } };
   // 1 コマごとの記録
-  const film = (sec, act) => { const L = []; for (let i = 0; i < sec * fps; i++) { act?.(i / fps); C.tYaw = C.yaw = 0; A.frame(1 / fps); const o = { yaw: P.yaw, v: P.vel.toArray(), air: P.air, y: P.pos.y - A.W.height(P.pos.x, P.pos.z) }; for (const n of N) o[n] = B[n].getWorldPosition(new V()).toArray();
+  const film = (sec, act) => { const L = []; for (let i = 0; i < sec * fps; i++) { act?.(i / fps); C.tYaw = C.yaw = 0; A.frame(1 / fps); const o = { yaw: P.yaw, act: A.act?.state || '', skid: A.act?.state === 'brake' && P.vel.length() > .1, v: P.vel.toArray(), air: P.air, y: P.pos.y - A.W.height(P.pos.x, P.pos.z) }; for (const n of N) o[n] = B[n].getWorldPosition(new V()).toArray();
     const c = B.Chest; o.bust = ['Bust_L', 'Bust_R'].map((n) => c.worldToLocal(B[n].localToWorld(new V(0, bl[n], 0))).toArray()); L.push(o); } return L; };
   const space = (at) => { let d = 0; return (t) => { if (t >= at && !d) { d = 1; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true })); } }; };
   const S = {
@@ -32,13 +32,13 @@ const JOLT = { Hips: .45, Chest: .55, Head: .65, Hand_L: 1.6, Hand_R: 1.6 }, HAR
 if (process.env.RAW) fs.writeFileSync(process.env.RAW, JSON.stringify(R));
 for (const [n, L] of Object.entries(R)) {
   // 速度が 1 コマでどれだけ変わったか（m/s）。床からの力で変わる分より大きければ、姿勢が飛んでいる
-  const Lm = /跳ぶ|振り返る/.test(n) ? HARD : JOLT, J = Object.keys(JOLT).map((k) => { let m = 0, at = 0; for (let i = 2; i < L.length; i++) { const d = len(sub(sub(L[i][k], L[i - 1][k]), sub(L[i - 1][k], L[i - 2][k]))) * fps; if (d > m) { m = d; at = i / fps; } } return [k, m, at]; });
+  const Lm = /跳ぶ|振り返る|走って止まる/.test(n) ? HARD : JOLT, J = Object.keys(JOLT).map((k) => { let m = 0, at = 0; for (let i = 2; i < L.length; i++) { const d = len(sub(sub(L[i][k], L[i - 1][k]), sub(L[i - 1][k], L[i - 2][k]))) * fps; if (d > m) { m = d; at = i / fps; } } return [k, m, at]; });
   const over = J.filter(([k, m]) => m > Lm[k]); say(!over.length, `${n}: 1 コマの速度変化 ${J.map(([k, m, t]) => `${k} ${m.toFixed(2)}@${t.toFixed(2)}`).join('  ')}`);
 }
 // 横滑り: 体の向きと進む向きのずれ
-for (const n of ['歩いて直角に曲がる', '走って振り返る']) { let m = 0, sp = 9; for (const f of R[n]) { const s = flat(f.v); if (s > .5) m = Math.max(m, Math.abs(Math.atan2(Math.sin(Math.atan2(f.v[0], f.v[2]) - f.yaw), Math.cos(Math.atan2(f.v[0], f.v[2]) - f.yaw))) * 180 / Math.PI); sp = Math.min(sp, s); } say(m < 60, `${n}: 体の向きと進む向きのずれ 最大 ${m.toFixed(0)}°`); }
-// 足のすべり: 止まるとき、床に着いている足が動いた長さ
-for (const n of ['歩き出して止まる', '走って止まる', 'その場で跳ぶ']) { const L = R[n], low = Math.min(...L.map((f) => Math.min(f.Foot_L[1], f.Foot_R[1]))), t0 = n === 'その場で跳ぶ' ? L.findIndex((f, i) => i > 30 && !f.air && L[i - 1].air) : (n[0] === '歩' ? 1.6 : 1.9) * fps; let s = 0; for (let i = Math.max(t0, 1); i < L.length; i++) for (const k of ['Foot_L', 'Foot_R']) if (L[i][k][1] < low + .010 && L[i - 1][k][1] < low + .010) s += flat(sub(L[i][k], L[i - 1][k])); say(s < .12, `${n}: 止まるときに足が床をすべった長さ ${(s * 100).toFixed(1)} cm`); }
+for (const n of ['歩いて直角に曲がる', '走って振り返る']) { let m = 0, sp = 9; for (const f of R[n]) { const s = flat(f.v); if (s > .5) m = Math.max(m, Math.abs(Math.atan2(Math.sin(Math.atan2(f.v[0], f.v[2]) - f.yaw), Math.cos(Math.atan2(f.v[0], f.v[2]) - f.yaw))) * 180 / Math.PI); sp = Math.min(sp, s); } const turn = R[n].some((f) => f.act === 'turn'); say(m < (turn ? 100 : 60), `${n}: 体の向きと進む向きのずれ 最大 ${m.toFixed(0)}°${turn ? '（横向きになって踏ん張る折り返し）' : ''}`); }
+// 足のすべり: 止まるとき、床に着いている足が動いた長さ。急停止で、わざと滑りながら踏ん張っている間（skid）は数えない
+for (const n of ['歩き出して止まる', '走って止まる', 'その場で跳ぶ']) { const L = R[n], low = Math.min(...L.map((f) => Math.min(f.Foot_L[1], f.Foot_R[1]))), t0 = n === 'その場で跳ぶ' ? L.findIndex((f, i) => i > 30 && !f.air && L[i - 1].air) : (n[0] === '歩' ? 1.6 : 1.9) * fps; let s = 0; for (let i = Math.max(t0, 1); i < L.length; i++) for (const k of ['Foot_L', 'Foot_R']) if (!L[i].skid && L[i][k][1] < low + .010 && L[i - 1][k][1] < low + .010) s += flat(sub(L[i][k], L[i - 1][k])); say(s < .12, `${n}: 止まるときに足が床をすべった長さ ${(s * 100).toFixed(1)} cm`); }
 // やわらかい部分: 胸の骨の先が、胸郭から見てどれだけ動いたか
 const off = (f) => Math.max(...f.bust.map((p, i) => len(sub(p, rest[i])))) * 1000, most = (L) => Math.max(...L.map(off)), J = R['その場で跳ぶ'], land = J.findIndex((f, i) => i > 30 && !f.air && J[i - 1].air), last = J.length - 1 - [...J].reverse().findIndex((f) => off(f) > 2);
 const rng = (t, v, a, b) => say(v >= a && v <= b, `${t} ${v.toFixed(1)} mm（目安 ${a}〜${b}）`);

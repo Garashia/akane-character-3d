@@ -94,6 +94,56 @@
 | 揺れの速さ | 胸郭に対する動きは 4 Hz 付近で最大。減衰比は 0.215（80B、支えなし）[20] | 2.9 Hz、減衰比 0.26（下着と服の支えを含む） | 要約 |
 | 着地での動き | スポーツブラで上下 28.8mm、支えなしで 51.5mm [21] | 骨の先で 20mm 前後。服が支える強さは服ごとに変える | 要約 |
 
+## 全力疾走（3.4.0）
+
+設定画の身長と体格に近い、競技者ではない女性の全力を目安にしました。形は `src/akane/gait.py` の `DASH`、速さは `web/src/action.js` にあります。
+
+| 項目 | 資料の値 | あかね | 確かさ |
+|---|---|---|---|
+| 速さ | 大学女子サッカー選手の最高速度 7.08 ± 0.34 m/s [22] | 6.0 m/s | 要約 |
+| 歩数 | 女子短距離選手で毎秒 4.3〜4.6 歩 [23] [24] | 毎秒 4 歩 | 要約 |
+| 1 歩の長さ | 女子短距離選手で 1.94m [23] [24] | 1.5m | 要約 |
+| 足が着いている時間 | 0.08〜0.10 秒 [23] [24] [25] | 0.13 秒 | 要約 |
+| 両足が浮いている時間 | 0.11〜0.13 秒 [23] [24] | 0.12 秒 | 要約 |
+| 胴の前傾 | 約 10° [26] | 10° 前後 | 要約 |
+| ひじ | 前で約 103°、後ろで約 45° まで曲げ伸ばし。肩の振り幅は 111〜118° [27] | 同じ向きに大きく振る | 要約 |
+| 速さの上げ方 | 7 m/s までは、主に 1 歩を長くして速くなる [28] | ジョギングより 1 歩を長くした | 要約 |
+| 脚の使い方 | 後ろへの伸びより、前でひざを高く上げる動きが大きい [29] | ひざを腰の高さ近くまで上げる | 要約 |
+
+ひざ（最大 112°）と股関節（最大 72°）の曲がりは、資料の図表を確認できなかったので、可動域の中で自分で決めた値です。
+
+## 折り返しと急停止（3.4.0）
+
+180° の折り返しでは、最後から 2 歩目で減速し、最後の 1 歩で向きを変えます。ひざは深く曲がり、胴は新しい進行方向へ傾きます [30] [31]（要約）。この順番を、横向き → 停止 → 押し出しの 0.68 秒にまとめました。秒数は操作への反応を優先して決めた値です。
+
+## 勢いの見せ方（3.4.0）
+
+「アキバズトリップ」は、テンポの速い連続技の雰囲気だけを参考にしました。評では、動きの硬さや操作への反応の遅さも指摘されています [32] [33]（要約）。そこで、次のことを優先しました。
+
+- 予備動作は短く、振り抜いた後の流れは長くする [34] [35] [36]（要約）
+- 1 枚で動きが伝わる姿勢を先に作り、間はゲーム側でなめらかにつなぐ [37]（要約）
+- 走りは、体の上下と、脚の開きと閉じの差をはっきり見せる [38] [39]（要約）
+- 当たった瞬間に 0.075 秒だけ止める（自分で決めた値）
+
+打撃の速さと角度に、格闘技の実測値は使っていません。脚の上がりは、可動域の表の範囲に収めています。
+
+## 指（3.4.0）
+
+| 項目 | 資料の値 | あかね | 確かさ |
+|---|---|---|---|
+| 第 1 関節と第 2 関節 | 第 1 ≒ 第 2 の 2/3 という近似 [40] [41]。指ごとの傾きは 0.77、0.75、0.75、0.57 [42] | 指ごとの傾きを採用 | 要約 |
+| となりの指がつられる動き | 1 本だけに力を入れても、ほかの指が動く。となりほど、また薬指と小指で強い [43] [44] | 7〜22%。割合は自分で決めた値 | 要約 |
+| 手の動きの作り方の全体像 | 当たり、つられ、姿勢の合成をまとめた総説 [45] | 当たりとつられを計算し、形は目標として与える | 要約 |
+| コインを指の背で転がす | 人差し指から小指へ順に渡し、親指で手のひらの下を通して戻す [46] [47] | 指 1 本ぶんを 0.25 秒 | 要約 |
+
+指ごとのばねの速さ（6.6〜8.5 Hz）と、遅れの強さは、自分で決めた値です。
+
+## 腰掛ける（3.4.0）
+
+- 立つ、座る動きは、上体を前へ倒す → 腰が座面に触れる（離れる） → 体を起こす、の順に分けられます [48] [49] [50]（要約）。座る動きは 1.35 秒で、座る前に肩ごしに座面を見ます。
+- 歩いて近づき、最後の数十 cm で向きと位置を座面に合わせます。ゲームで使われる位置合わせの方法です [51] [52]（要約）。
+- 座面の高さは 44cm を基準にし、席の高さに合わせて脚を計算し直します。
+
 ## 根拠が見つからなかったもの
 
 - 床にひざを抱えて座るときの関節角の実測値は見つかりませんでした。可動域の中で、手がすねに触れる位置を探索して決めています。
@@ -122,3 +172,34 @@
 19. [Multiplanar breast kinematics during different exercise modalities（ポーツマス大学）](https://researchportal.port.ac.uk/en/publications/multiplanar-breast-kinematics-during-different-exercise-modalitie/)
 20. [胸の動きの有限要素解析（Ergonomics 2013）](https://informahealthcare.com/doi/abs/10.1080/00140139.2013.777798)
 21. [跳躍の着地でのブラの効果（ISBS）](https://ojs.ub.uni-konstanz.de/cpa/article/view/6456/5823)
+22. [大学女子サッカー選手の疾走（立命館大学）](https://www.ritsumei.ac.jp/~isaka/ronbun/arai.pdf)
+23. [女子短距離走の歩幅、歩数、接地時間（PMC8580521）](https://pmc.ncbi.nlm.nih.gov/articles/PMC8580521)
+24. [同（PMC7595692）](https://pmc.ncbi.nlm.nih.gov/articles/PMC7595692)
+25. [同（PMC7739693）](https://pmc.ncbi.nlm.nih.gov/articles/PMC7739693)
+26. [疾走時の胴の傾き（ISBS）](https://ojs.ub.uni-konstanz.de/cpa/article/view/6065)
+27. [疾走時の腕の角度の表（JSSM 13-128）](https://www.jssm.org/tablejssm-13-128.xml/table002.xml)
+28. [Dorn, Schache & Pandy 2012（PubMed 22573774）](https://pubmed.ncbi.nlm.nih.gov/22573774/)
+29. [疾走の脚の動き（Frontiers 2025）](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2025.1535798/pdf)
+30. [180° の方向転換（MDPI IJERPH 18-11-5519）](https://mdpi.com/1660-4601/18/11/5519)
+31. [方向転換の技術（PMC6132493）](https://pmc.ncbi.nlm.nih.gov/articles/PMC6132493)
+32. [AKIBA'S TRIP の評（RPG Site）](https://www.rpgsite.net/review/3797-akibas-trip-undead-and-undressed-review)
+33. [同（GameRevolution）](https://www.gamerevolution.com/review/65121-akibas-trip-review)
+34. [The 12 principles of animation in video games](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)
+35. [Adding weight to your game design: anticipation](https://gamedeveloper.com/design/adding-weight-to-your-game-design-part-2-anticipation)
+36. [Adding weight to your game design: follow-through & overlap](https://gamedeveloper.com/design/adding-weight-to-your-game-design-part-5-follow-through-overlap)
+37. [Animation Bootcamp: An Indie Approach（GDC）](https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach)
+38. [Animating dynamic run cycles（Animation Mentor）](https://www.animationmentor.com/blog/animating-dynamic-run-cycles/)
+39. [宮崎駿の走りについての記事（Animation Obsessive）](https://animationobsessive.substack.com/p/hayao-miyazaki-on-running)
+40. [ElKoura & Singh 2003, Handrix](https://www.ece.uvic.ca/~bctill/papers/mocap/ElKoura_Singh_2003.pdf)
+41. [Neff & Seidel 2006](https://www.cs.ucdavis.edu/~neff/papers/amdo_06_NeffSeidel.pdf)
+42. [指の関節の連動の実測（PeerJ 14051）](https://peerj.com/articles/14051)
+43. [Zatsiorsky ほか 2000](https://link.springer.com/doi/10.1007/s002219900261)
+44. [指の独立した動きの限界（PMC5167409）](https://pmc.ncbi.nlm.nih.gov/articles/PMC5167409)
+45. [Finger and hand modeling の総説（Fingers STAR）](https://www.cs.ucdavis.edu/~neff/papers/Fingers_STAR_final.pdf)
+46. [Coin walk（Wikipedia）](https://wikipedia.com/wiki/Coin_walk)
+47. [Coin knuckle roll（Instructables）](https://instructables.com/Coin-knuckle-roll)
+48. [座る動きの分析（PMC3995647）](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3995647/)
+49. [同（Frontiers 2024）](https://www.frontiersin.org/articles/10.3389/fnhum.2024.1399179/full)
+50. [同（PMC4514829）](https://pmc.ncbi.nlm.nih.gov/articles/PMC4514829)
+51. [Motion Warping（Unreal Engine）](https://dev.epicgames.com/documentation/en-us/unreal-engine/motion-warping-in-unreal-engine)
+52. [椅子に座る動きの作例（Unreal フォーラム）](https://forums.unrealengine.com/t/community-tutorial-ue5-lyra-interaction-ability-sitting-down-on-a-chair-using-motion-warping-tutorial/1929830)

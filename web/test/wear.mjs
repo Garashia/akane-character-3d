@@ -1,6 +1,6 @@
 // 着せ替えと布の検査: 全部の服 × 全部の動きを実際の画面で動かして調べる
 //   読み込み失敗、体の隠し忘れ、計算の破綻、布の伸び、脚への潜り込み、ももが布で覆われている割合、座ったあとの震え、立ったあと元へ戻るか、上着の裾が内側の服へ潜らないか
-//   node test/wear.mjs [-v] [服 ...]     DOCS=… で別の版を、OPT='{"sit":1}' で布の性質（drape.js の DRAPE）を変えて調べる
+//   node test/wear.mjs [-v] [服 ...]     DOCS=… で別の版を、OPT='{"sit":1}' で布の性質（drape.js の DRAPE）を、CLIPS='^Chair' で動きを選んで調べる
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const HERE = path.dirname(fileURLToPath(import.meta.url)), D = process.env.DOCS || path.join(HERE, '../../docs'), T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp' };
@@ -11,7 +11,7 @@ await p.goto(`http://localhost:${srv.address().port}/?q=low&map=studio&manual`);
 const L = await p.evaluate(async () => (await __akane.ch.wear.index()).map((x) => [x.id, Object.keys(x.tints).length])), want = process.argv.slice(2).filter((x) => x !== '-v'), V = process.argv.includes('-v'), OPT = JSON.parse(process.env.OPT || '{}'); let ng = 0, n = 0;
 for (const [id, tints] of L) {
   if (want.length && !want.includes(id)) continue;
-  const r = await p.evaluate(async ([id, tints, opt]) => {
+  const r = await p.evaluate(async ([id, tints, opt, pat]) => {
     const A = __akane, ch = A.ch, w = ch.wear, out = [], log = []; const draw = A.renderer.render; A.renderer.render = () => {}; let tick = 0; w.gust = () => .6 + .4 * Math.sin(tick++ * .02); await w.set(id); const s = w.drape, hem = w.hem; for (const d of [s, hem]) if (d) d.o.budget = 1e9; if (s) Object.assign(s.o, opt);          // 刻みを減らす仕組みは止めて、毎回同じ結果にする（遅い端末の下限は OPT='{"rate":240}' で調べる）
    
     const see = (re) => { let v = 0; ch.model.traverse((o) => { if (!o.isSkinnedMesh || !re.test(o.name + '|' + (o.parent?.name || ''))) return; let q = o, on = true; while (q) { on &&= q.visible; q = q.parent; } v += on; }); return v; };
@@ -20,7 +20,8 @@ for (const [id, tints] of L) {
     const finite = (d) => { for (const x of d.shown) if (!Number.isFinite(x)) return false; return true; };
     let stretched = 0; const stretch = (d) => { let m = 0; stretched = 0; for (let k = 0; k < d.mids; k++) { const a = d.ea[k] * 3, b = d.eb[k] * 3, l = Math.hypot(d.p[a] - d.p[b], d.p[a + 1] - d.p[b + 1], d.p[a + 2] - d.p[b + 2]) / d.el[k]; if (Math.abs(d.ea[k] - d.eb[k]) >= d.C) { m = Math.max(m, l); if (l > 1.5) stretched++; } } return m; };          // 縦糸だけ。横は座ると広がってよい
     // 断面から押し出される距離 = 体の中にいる深さ。折りたたんだすねは、ももとの間で布がつぶれる所なので数えない
-    const inside = (d, m) => { let q = 0; for (let i = d.C; i < d.N; i++) { v3[0] = d.shown[i * 3]; v3[1] = d.shown[i * 3 + 1]; v3[2] = d.shown[i * 3 + 2]; d.body(v3, 0, m(i), d.M1, -1, 19 | (d.fold[0] ? 0 : 4) | (d.fold[1] ? 0 : 8)); q = Math.max(q, Math.hypot(v3[0] - d.shown[i * 3], v3[1] - d.shown[i * 3 + 1], v3[2] - d.shown[i * 3 + 2])); } return q * 1000; };
+    const inside = (d, m) => { let q = 0; const e = ch.chair?.box; for (let i = d.C; i < d.N; i++) { if (e && d.shown[i * 3 + 1] < e.top + .05) continue;          // 座面と太ももにはさまれた布は、つぶれているので数えない
+      v3[0] = d.shown[i * 3]; v3[1] = d.shown[i * 3 + 1]; v3[2] = d.shown[i * 3 + 2]; d.body(v3, 0, m(i), d.M1, -1, 19 | (d.fold[0] ? 0 : 4) | (d.fold[1] ? 0 : 8)); q = Math.max(q, Math.hypot(v3[0] - d.shown[i * 3], v3[1] - d.shown[i * 3 + 1], v3[2] - d.shown[i * 3 + 2])); } return q * 1000; };
     // もも（付け根からひざ上 10cm まで）の前と外側の面から外向きに線を伸ばし、布に当たる割合
     const cover = (d) => {
       const P = d.shown, { C, R, open } = d, T = []; for (let r = 0; r < R - 1; r++) for (let c = 0; c < (open ? C - 1 : C); c++) { const a = c + r * C, b = (c + 1) % C + r * C; T.push([a, b, a + C], [b, b + C, a + C]); } let hit = 0, all = 0;
@@ -37,24 +38,29 @@ for (const [id, tints] of L) {
       for (let k = 0; k < 4; k++) { c.position.set(h.x + Math.sin(k * 1.571 + .4) * 6, h.y, h.z + Math.cos(k * 1.571 + .4) * 6); c.lookAt(h); c.updateMatrixWorld(); for (const on of [1, 0]) { for (const m of inn) m.colorWrite = m.depthWrite = !!on; draw.call(A.renderer, A.scene, c); g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, B[on]); } let n = 0; for (let i = 0; i < B[0].length; i += 4) if (Math.abs(B[0][i] - B[1][i]) + Math.abs(B[0][i + 1] - B[1][i + 1]) + Math.abs(B[0][i + 2] - B[1][i + 2]) > 40) n++; most = Math.max(most, n); }
       for (const o of rest) o.layers.enable(0); sm.autoUpdate = au; for (const m of inn) m.colorWrite = m.depthWrite = true; c.position.copy(keep[0]); c.quaternion.copy(keep[1]); c.fov = keep[2]; c.updateProjectionMatrix(); return most;
     };
-    const by = {}, all = { inner: 0, len: 0, knee: 0, kn: 0, ln: 0, deep: 0, cover: 1, hem: 0, hemlen: 0 }, note = (k, v, c, hi = 1) => { if ((v - all[k]) * hi > 0) { all[k] = v; all[k + '@'] = c; } };
+    const calm = A.act.calm, only = pat ? new RegExp(pat) : null, by = {}, all = { inner: 0, len: 0, knee: 0, kn: 0, ln: 0, deep: 0, cover: 1, hem: 0, hemlen: 0 }, note = (k, v, c, hi = 1) => { if ((v - all[k]) * hi > 0) { all[k] = v; all[k + '@'] = c; } };
     for (const c of Object.keys(ch.act)) {
-      if (c.startsWith(off) || (!s && !hem)) continue;
-      ch.stop(0); ch.setSpeed(0); ch.update(1 / 60); ch.reset(); for (let i = 0; i < 20; i++) ch.update(1 / 60);          // いつも、立った姿勢から始める
-      if (['Walk', 'Run'].includes(c)) ch.setSpeed(ch.info.clips[c].speed); else if (c !== 'Idle') { ch.play(c === 'Seiza' ? 'SeizaDown' : c === 'Sit' ? 'SitDown' : c, .2); if (c === 'Fall') ch.act.Fall.play(); }
-      const still = /^(Sit|Seiza)$/.test(c), F = Math.ceil(ch.info.clips[c].sec * 60) + (still ? 60 : /Walk|Run/.test(c) ? 60 : 0); let nan = false;
-      for (let i = 0; i < F; i++) { ch.update(1 / 60); if (i % 6 || i < 18) continue; for (const d of [s, hem]) if (d && !finite(d)) nan = true; if (s) { { const kneel = /^Seiza/.test(c); note(kneel ? 'knee' : 'len', stretch(s), c); note(kneel ? 'kn' : 'ln', stretched, c); } note('deep', inside(s, () => 0), c); if (!(i % 12)) note('cover', cover(s), c, -1); if (inn.length && i % 36 === 18 && !/Down$/.test(c)) { const n = peek(); note('inner', n, c); by[c] = Math.max(by[c] || 0, n); } } if (hem) { note('hem', inside(hem, (k) => Math.max(0, hem.m[k] - .008)), c); note('hemlen', stretch(hem), c); } }
+      if (c.startsWith(off) || (!s && !hem) || (calm && /^(Kick|SpinKick|Leap|ChairLean)/.test(c)) || (c === 'Dash' && (w.stride ?? 1) <= .93) || (only && !only.test(c))) continue;          // 服で使わない動きは調べない
+      ch.vigor = 0; ch.chair = null; ch.stop(0); ch.setSpeed(0); ch.update(1 / 60); ch.reset(); for (let i = 0; i < 20; i++) ch.update(1 / 60);          // いつも、立った姿勢から始める
+      ch.vigor = /^(Turn|Brake|OneTwo|Kick|SpinKick|Palm|SpinHand|Dodge|Guard)/.test(c) ? 1 : /^(Run|Dash)$/.test(c) ? .8 : 0;          // main.js と同じ
+      if (/^Chair/.test(c)) { const g = ch.root, y = g.rotation.y, sx = g.position.x - Math.sin(y) * .408, sz = g.position.z - Math.cos(y) * .408; ch.chair = { top: g.position.y + .44, seat: null, loop: c === 'ChairDown' ? 'Chair' : c, box: { x: sx, z: sz, s: Math.sin(y), c: Math.cos(y), w: .75, d: .21, top: g.position.y + .44 } }; } else ch.chair = null;
+      if (['Walk', 'Run', 'Dash'].includes(c)) ch.setSpeed(ch.info.clips[c].speed); else if (c !== 'Idle') { ch.play(c === 'Seiza' ? 'SeizaDown' : c === 'Sit' ? 'SitDown' : /^Chair/.test(c) ? 'ChairDown' : c, .2); if (c === 'Fall') ch.act.Fall.play(); }
+      const still = /^(Sit|Seiza|Chair)$/.test(c), F = Math.ceil(ch.info.clips[c].sec * 60) + (still ? 60 : c === 'Dash' ? 150 : /Walk|Run/.test(c) ? 60 : /^Chair(Lean|Warm)/.test(c) ? 90 : 0); let nan = false;
+      for (let i = 0; i < F; i++) { if (c === 'Dash') ch.setSpeed(Math.min(ch.info.clips.Dash.speed, 1.5 + i * .05)); ch.update(1 / 60); if (i % 6 || i < 18) continue;          // 全力疾走は、走りから速さを上げていく
+        for (const d of [s, hem]) if (d && !finite(d)) nan = true; if (s) { { const kneel = /^Seiza/.test(c); note(kneel ? 'knee' : 'len', stretch(s), c); note(kneel ? 'kn' : 'ln', stretched, c); } note('deep', inside(s, () => 0), c); if (!(i % 12)) note('cover', cover(s), c, -1); if (inn.length && i % 36 === 18 && !/Down$/.test(c)) { const n = peek(); note('inner', n, c); by[c] = Math.max(by[c] || 0, n); } } if (hem) { note('hem', inside(hem, (k) => Math.max(0, hem.m[k] - .008)), c); note('hemlen', stretch(hem), c); } }
       if (nan) out.push(c + ' 計算の破綻'); if (still) for (const [d, n] of [[s, '布'], [hem, '裾']]) if (d) { const [a, b] = jit(d, 20); log.push(`${n}の震え ${a.toFixed(2)}/${b.toFixed(2)}mm`); if (a > .6 || b > 2.5) out.push(`${c} ${n}の震え 中央 ${a.toFixed(2)} 95% ${b.toFixed(2)} mm`); } ch.stop(0); ch.setSpeed(0); for (let i = 0; i < 40; i++) ch.update(1 / 60);
     }
     if (s) {          // 座って立つと、裾は元の高さへ戻る
       ch.reset(); w.reset(); ch.setSpeed(0); for (let i = 0; i < 60; i++) ch.update(1 / 60); const y0 = Array.from({ length: s.C }, (_, c) => s.shown[(c + (s.R - 1) * s.C) * 3 + 1]); ch.play(ch.sitting() + 'Down', .2); for (let i = 0; i < 150; i++) ch.update(1 / 60); ch.stop(.4); for (let i = 0; i < 210; i++) ch.update(1 / 60); const d = y0.map((y, c) => Math.abs(s.shown[(c + (s.R - 1) * s.C) * 3 + 1] - y) * 1000).sort((a, b) => a - b); log.push(`立ったあとの裾 ${d[s.C >> 1].toFixed(0)}/${d[s.C - 1].toFixed(0)}mm`); if (d[Math.floor(s.C * .9)] > 60) out.push(`立ったあと裾が戻らない ${d[Math.floor(s.C * .9)].toFixed(0)} mm`);
     }
-    if (s) { log.unshift(`伸び ${all.len.toFixed(2)}×${all.ln}本(${all['len@']}) ひざ ${all.knee.toFixed(2)}×${all.kn}本 潜り ${all.deep.toFixed(0)}mm(${all['deep@']}) 覆い ${(all.cover * 100).toFixed(0)}%(${all['cover@'] || '-'})`); if (all.knee > 4.5 || all.kn > s.C * .5) out.push(`${all['knee@']} ひざまわりの伸び ${all.knee.toFixed(2)} / ${all.kn} 本`); if (all.len > 4 || all.ln > s.C * .3) out.push(`${all['len@']} 布が伸びすぎ ${all.len.toFixed(2)} / ${all.ln} 本`); if (all.deep > 25) out.push(`${all['deep@']} 脚の中 ${all.deep.toFixed(0)} mm`); if (!slit && all.cover < .85) out.push(`${all['cover@']} ももが出ている 覆い ${(all.cover * 100).toFixed(0)}%`); }
-    if (inn.length) { log.push(`裏地 ${all.inner}画素(${Object.entries(by).filter((x) => x[1]).map((x) => x.join(' ')).join(', ') || '-'})`); if (all.inner > 12) out.push(`${all['inner@']} 裏地がのぞいている ${all.inner} 画素`); }
-    if (hem) { log.push(`上着の裾: 潜り ${all.hem.toFixed(0)}mm(${all['hem@'] || '-'}) 伸び ${all.hemlen.toFixed(2)}`); if (all.hem > 12) out.push(`${all['hem@']} 上着の裾が内側の服の中 ${all.hem.toFixed(0)} mm`); if (all.hemlen > 1.35) out.push(`${all['hemlen@']} 上着の裾が伸びすぎ ${all.hemlen.toFixed(2)}`); }
+    if (s) { log.unshift(`伸び ${all.len.toFixed(2)}×${all.ln}本(${all['len@']}) ひざ ${all.knee.toFixed(2)}×${all.kn}本 潜り ${all.deep.toFixed(0)}mm(${all['deep@']}) 覆い ${(all.cover * 100).toFixed(0)}%(${all['cover@'] || '-'})`); if (all.knee > 4.5 || all.kn > s.C * .5) out.push(`${all['knee@']} ひざまわりの伸び ${all.knee.toFixed(2)} / ${all.kn} 本`); if (all.len > (/^Chair/.test(all['len@']) ? 5.5 : /^Turn/.test(all['len@']) ? 4.5 : 4) || all.ln > s.C * (/^Chair/.test(all['ln@']) ? .45 : .3)) out.push(`${all['len@']} 布が伸びすぎ ${all.len.toFixed(2)} / ${all.ln} 本`); if (all.deep > (/^Chair/.test(all['deep@']) ? 35 : 25)) out.push(`${all['deep@']} 脚の中 ${all.deep.toFixed(0)} mm`); if (!slit && all.cover < (id === 'coat' ? .6 : /^Chair/.test(all['cover@']) ? .74 : .85)) out.push(`${all['cover@']} ももが出ている 覆い ${(all.cover * 100).toFixed(0)}%`); }
+    // 腰を下ろす数コマは、腹とももの折れ目に布がはさまるので、脚の中の深さをゆるめる。折り返しの踏み込みは、ひざが裾を張るので、伸びをゆるめる（どちらも外からは分からない）
+    // 座面を消して数えるので、腰掛けたときは、座面に隠れるはずの裏地も少し入る。コートは下にズボンをはいているので、覆いの下限をゆるめる。腰掛けたときは、裾がひざの手前まで届けばよい。腰掛けたり、脚を高く上げたり、深く踏ん張ったりすると、上着の裾は腹とももの間ではさまれて伸びる（外からは見えない）
+    if (inn.length) { log.push(`裏地 ${all.inner}画素(${Object.entries(by).filter((x) => x[1]).map((x) => x.join(' ')).join(', ') || '-'})`); if (all.inner > (/^Chair/.test(all['inner@']) ? 45 : 12)) out.push(`${all['inner@']} 裏地がのぞいている ${all.inner} 画素`); }
+    if (hem) { log.push(`上着の裾: 潜り ${all.hem.toFixed(0)}mm(${all['hem@'] || '-'}) 伸び ${all.hemlen.toFixed(2)}`); if (all.hem > 12) out.push(`${all['hem@']} 上着の裾が内側の服の中 ${all.hem.toFixed(0)} mm`); if (all.hemlen > (/^(Chair|Turn)|Kick/.test(all['hemlen@']) ? 3.2 : 1.35)) out.push(`${all['hemlen@']} 上着の裾が伸びすぎ ${all.hemlen.toFixed(2)}`); }
     for (let i = 0; i < tints; i++) await w.set(id, Object.keys(w.list.find((x) => x.id === id).tints)[i]);
-    ch.setSpeed(0); A.renderer.render = draw; A.frame(1 / 60); return { out, log };
-  }, [id, tints, OPT]).then((x) => { if (V) console.log(id.padEnd(9), x.log.join('  ')); return x.out; });
+    ch.chair = null; ch.vigor = 0; ch.setSpeed(0); A.renderer.render = draw; A.frame(1 / 60); return { out, log };
+  }, [id, tints, OPT, process.env.CLIPS || '']).then((x) => { if (V) console.log(id.padEnd(9), x.log.join('  ')); return x.out; });
   n++; if (r.length) { ng++; console.log('NG', id, r.join(' / ')); }
 }
 console.log(`服 ${n} 着  NG ${ng}  画面のエラー ${bad.length}`, bad.slice(0, 5)); await b.close(); srv.close(); process.exit(ng || bad.length ? 1 : 0);
