@@ -21,7 +21,77 @@
    "t": 0,
    "part": null
   },
+  "Dash": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Brake": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "BrakeR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnL": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Leap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFallR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Jump": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "JumpDeep": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -84,7 +154,123 @@
    "t": 0,
    "part": null
   },
+  "SeizaDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "OneTwo": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Kick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinKick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Palm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinHand": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dodge": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Chair": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairWarm": {
+   "mm": 23.9,
+   "rate": 0.00036,
+   "at": [
+    -111,
+    25,
+    1237
+   ],
+   "t": 0.55,
+   "part": "Bikini"
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -101,36 +287,138 @@
    "part": null
   },
   "Walk": {
-   "mm": 3.7,
-   "rate": 0.00029,
-   "at": [
-    116,
-    4,
-    1233
-   ],
-   "t": 0.42,
-   "part": "Swimsuit"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Run": {
-   "mm": 26.4,
-   "rate": 0.00115,
+   "mm": 39.8,
+   "rate": 0.00112,
    "at": [
-    -118,
-    -1,
-    1238
+    -114,
+    6,
+    1240
    ],
-   "t": 0.65,
+   "t": 0.41,
    "part": "Swimsuit"
   },
-  "Jump": {
-   "mm": 29.2,
-   "rate": 0.00172,
+  "Dash": {
+   "mm": 34.6,
+   "rate": 0.00407,
    "at": [
-    115,
-    6,
-    1232
+    113,
+    33,
+    1243
    ],
-   "t": 0.21,
+   "t": 0.58,
+   "part": "Swimsuit"
+  },
+  "Brake": {
+   "mm": 9.3,
+   "rate": 0.00084,
+   "at": [
+    43,
+    -31,
+    538
+   ],
+   "t": 0.5,
+   "part": "Pareo"
+  },
+  "BrakeR": {
+   "mm": 12.9,
+   "rate": 0.00238,
+   "at": [
+    -64,
+    -41,
+    537
+   ],
+   "t": 0.5,
+   "part": "Pareo"
+  },
+  "TurnL": {
+   "mm": 37.1,
+   "rate": 0.00042,
+   "at": [
+    -110,
+    25,
+    1237
+   ],
+   "t": 0.5,
+   "part": "Swimsuit"
+  },
+  "TurnR": {
+   "mm": 39.8,
+   "rate": 0.00587,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.19,
+   "part": "Swimsuit"
+  },
+  "Leap": {
+   "mm": 42.4,
+   "rate": 0.00042,
+   "at": [
+    -111,
+    30,
+    1241
+   ],
+   "t": 0.5,
+   "part": "Swimsuit"
+  },
+  "LeapFall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapR": {
+   "mm": 38.9,
+   "rate": 0.0063,
+   "at": [
+    111,
+    30,
+    1241
+   ],
+   "t": 0.29,
+   "part": "Swimsuit"
+  },
+  "LeapFallR": {
+   "mm": 3.5,
+   "rate": 0.00042,
+   "at": [
+    -52,
+    -37,
+    537
+   ],
+   "t": 0.86,
+   "part": "Pareo"
+  },
+  "Jump": {
+   "mm": 35.1,
+   "rate": 0.00196,
+   "at": [
+    -111,
+    30,
+    1241
+   ],
+   "t": 0.64,
+   "part": "Swimsuit"
+  },
+  "JumpDeep": {
+   "mm": 39.8,
+   "rate": 0.00364,
+   "at": [
+    -112,
+    34,
+    1245
+   ],
+   "t": 0.74,
    "part": "Swimsuit"
   },
   "Fall": {
@@ -141,26 +429,22 @@
    "part": null
   },
   "Land": {
-   "mm": 13.8,
-   "rate": 0.00257,
+   "mm": 13.3,
+   "rate": 0.00224,
    "at": [
-    -76,
-    -41,
-    537
+    -96,
+    -35,
+    552
    ],
-   "t": 0.21,
+   "t": 0.32,
    "part": "Pareo"
   },
   "Wave": {
-   "mm": 26.7,
-   "rate": 0.00014,
-   "at": [
-    -112,
-    18,
-    1231
-   ],
-   "t": 0.55,
-   "part": "Swimsuit"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Cheer": {
    "mm": 0.0,
@@ -177,14 +461,14 @@
    "part": null
   },
   "Think": {
-   "mm": 8.2,
-   "rate": 0.00072,
+   "mm": 28.9,
+   "rate": 0.00028,
    "at": [
     -111,
-    31,
-    1241
+    25,
+    1237
    ],
-   "t": 0.77,
+   "t": 0.33,
    "part": "Swimsuit"
   },
   "Stretch": {
@@ -195,6 +479,17 @@
    "part": null
   },
   "Seiza": {
+   "mm": 43.5,
+   "rate": 0.00014,
+   "at": [
+    113,
+    8,
+    1238
+   ],
+   "t": 0.66,
+   "part": "Swimsuit"
+  },
+  "SeizaDown": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -202,15 +497,164 @@
    "part": null
   },
   "Dance": {
-   "mm": 31.7,
-   "rate": 0.00029,
+   "mm": 44.8,
+   "rate": 0.00028,
+   "at": [
+    -110,
+    29,
+    1241
+   ],
+   "t": 0.99,
+   "part": "Swimsuit"
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 25.4,
+   "rate": 0.00042,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.75,
+   "part": "Swimsuit"
+  },
+  "OneTwo": {
+   "mm": 25.4,
+   "rate": 0.00098,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.71,
+   "part": "Swimsuit"
+  },
+  "Kick": {
+   "mm": 40.3,
+   "rate": 0.00308,
+   "at": [
+    -135,
+    -71,
+    811
+   ],
+   "t": 0.32,
+   "part": "Pareo"
+  },
+  "SpinKick": {
+   "mm": 26.0,
+   "rate": 0.00476,
+   "at": [
+    111,
+    30,
+    1241
+   ],
+   "t": 0.52,
+   "part": "Swimsuit"
+  },
+  "Palm": {
+   "mm": 40.0,
+   "rate": 0.0007,
+   "at": [
+    113,
+    8,
+    1238
+   ],
+   "t": 0.53,
+   "part": "Swimsuit"
+  },
+  "SpinHand": {
+   "mm": 38.2,
+   "rate": 0.00098,
    "at": [
     -111,
-    25,
-    1235
+    30,
+    1241
    ],
-   "t": 0.0,
+   "t": 0.75,
    "part": "Swimsuit"
+  },
+  "Dodge": {
+   "mm": 25.4,
+   "rate": 0.00252,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.92,
+   "part": "Swimsuit"
+  },
+  "Chair": {
+   "mm": 42.9,
+   "rate": 0.00349,
+   "at": [
+    282,
+    43,
+    832
+   ],
+   "t": 0.44,
+   "part": "Pareo"
+  },
+  "ChairDown": {
+   "mm": 37.7,
+   "rate": 0.00293,
+   "at": [
+    274,
+    43,
+    820
+   ],
+   "t": 0.97,
+   "part": "Pareo"
+  },
+  "ChairWarm": {
+   "mm": 44.1,
+   "rate": 0.00406,
+   "at": [
+    111,
+    26,
+    1236
+   ],
+   "t": 0.77,
+   "part": "Swimsuit"
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 33.0,
+   "rate": 0.00014,
+   "at": [
+    -110,
+    25,
+    1237
+   ],
+   "t": 0.55,
+   "part": "Swimsuit"
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   }
  },
  "sport": {
@@ -222,36 +666,130 @@
    "part": null
   },
   "Walk": {
-   "mm": 4.4,
-   "rate": 0.00036,
+   "mm": 43.6,
+   "rate": 0.00034,
    "at": [
     -116,
-    4,
-    1233
+    2,
+    1247
    ],
-   "t": 0.0,
+   "t": 0.42,
    "part": "SportTop"
   },
   "Run": {
-   "mm": 32.7,
-   "rate": 0.00036,
+   "mm": 40.5,
+   "rate": 0.00138,
    "at": [
-    118,
-    -1,
-    1238
+    114,
+    6,
+    1240
+   ],
+   "t": 0.12,
+   "part": "SportTop"
+  },
+  "Dash": {
+   "mm": 38.2,
+   "rate": 0.00313,
+   "at": [
+    114,
+    6,
+    1240
+   ],
+   "t": 0.92,
+   "part": "SportTop"
+  },
+  "Brake": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "BrakeR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnL": {
+   "mm": 41.3,
+   "rate": 0.00104,
+   "at": [
+    -111,
+    30,
+    1241
+   ],
+   "t": 0.62,
+   "part": "SportTop"
+  },
+  "TurnR": {
+   "mm": 12.1,
+   "rate": 0.00035,
+   "at": [
+    111,
+    26,
+    1236
    ],
    "t": 0.94,
    "part": "SportTop"
   },
-  "Jump": {
-   "mm": 23.2,
-   "rate": 0.00257,
+  "Leap": {
+   "mm": 41.5,
+   "rate": 0.00035,
    "at": [
-    -117,
-    1,
+    -111,
+    34,
+    1246
+   ],
+   "t": 0.5,
+   "part": "SportTop"
+  },
+  "LeapFall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapR": {
+   "mm": 38.8,
+   "rate": 0.00106,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.29,
+   "part": "SportTop"
+  },
+  "LeapFallR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Jump": {
+   "mm": 42.9,
+   "rate": 0.00247,
+   "at": [
+    -111,
+    30,
+    1241
+   ],
+   "t": 0.71,
+   "part": "SportTop"
+  },
+  "JumpDeep": {
+   "mm": 44.5,
+   "rate": 0.00311,
+   "at": [
+    -113,
+    9,
     1236
    ],
-   "t": 0.21,
+   "t": 0.3,
    "part": "SportTop"
   },
   "Fall": {
@@ -269,14 +807,14 @@
    "part": null
   },
   "Wave": {
-   "mm": 16.0,
-   "rate": 0.00073,
+   "mm": 35.6,
+   "rate": 0.00139,
    "at": [
-    -111,
-    34,
-    1246
+    -112,
+    37,
+    1250
    ],
-   "t": 0.33,
+   "t": 0.76,
    "part": "SportTop"
   },
   "Cheer": {
@@ -294,43 +832,199 @@
    "part": null
   },
   "Think": {
-   "mm": 2.3,
-   "rate": 0.00036,
+   "mm": 42.2,
+   "rate": 0.00174,
    "at": [
-    -112,
+    -111,
     26,
     1236
    ],
-   "t": 0.33,
+   "t": 0.88,
    "part": "SportTop"
   },
   "Stretch": {
-   "mm": 24.9,
-   "rate": 0.00106,
+   "mm": 39.3,
+   "rate": 0.00172,
    "at": [
-    112,
-    21,
-    1232
+    -112,
+    34,
+    1245
    ],
    "t": 0.11,
    "part": "SportTop"
   },
   "Sit": {
+   "mm": 41.4,
+   "rate": 0.00102,
+   "at": [
+    -110,
+    25,
+    1237
+   ],
+   "t": 0.0,
+   "part": "SportTop"
+  },
+  "SitDown": {
+   "mm": 31.5,
+   "rate": 0.00035,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.42,
+   "part": "SportTop"
+  },
+  "Dance": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
    "t": 0,
    "part": null
   },
-  "Dance": {
-   "mm": 30.1,
-   "rate": 0.00036,
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 24.3,
+   "rate": 0.00103,
+   "at": [
+    112,
+    34,
+    1245
+   ],
+   "t": 0.86,
+   "part": "SportTop"
+  },
+  "OneTwo": {
+   "mm": 25.8,
+   "rate": 0.00138,
+   "at": [
+    113,
+    37,
+    1248
+   ],
+   "t": 0.41,
+   "part": "SportTop"
+  },
+  "Kick": {
+   "mm": 22.7,
+   "rate": 0.00104,
+   "at": [
+    111,
+    30,
+    1241
+   ],
+   "t": 0.23,
+   "part": "SportTop"
+  },
+  "SpinKick": {
+   "mm": 24.4,
+   "rate": 0.00139,
    "at": [
     111,
     25,
-    1235
+    1237
    ],
-   "t": 0.44,
+   "t": 0.52,
+   "part": "SportTop"
+  },
+  "Palm": {
+   "mm": 37.4,
+   "rate": 0.00138,
+   "at": [
+    -110,
+    24,
+    1236
+   ],
+   "t": 0.41,
+   "part": "SportTop"
+  },
+  "SpinHand": {
+   "mm": 40.4,
+   "rate": 0.00241,
+   "at": [
+    -112,
+    34,
+    1245
+   ],
+   "t": 0.75,
+   "part": "SportTop"
+  },
+  "Dodge": {
+   "mm": 16.8,
+   "rate": 0.00035,
+   "at": [
+    110,
+    25,
+    1237
+   ],
+   "t": 0.85,
+   "part": "SportTop"
+  },
+  "Chair": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairWarm": {
+   "mm": 27.6,
+   "rate": 0.00917,
+   "at": [
+    112,
+    34,
+    1245
+   ],
+   "t": 0.11,
+   "part": "SportTop"
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 34.6,
+   "rate": 0.00204,
+   "at": [
+    -113,
+    37,
+    1248
+   ],
+   "t": 0.55,
+   "part": "SportTop"
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
+   "mm": 40.4,
+   "rate": 0.00105,
+   "at": [
+    -111,
+    26,
+    1236
+   ],
+   "t": 0.12,
    "part": "SportTop"
   }
  },
@@ -356,7 +1050,77 @@
    "t": 0,
    "part": null
   },
+  "Dash": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Brake": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "BrakeR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnL": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Leap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFallR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Jump": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "JumpDeep": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -419,7 +1183,123 @@
    "t": 0,
    "part": null
   },
+  "SitDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "OneTwo": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Kick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinKick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Palm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinHand": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dodge": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Chair": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairWarm": {
+   "mm": 41.2,
+   "rate": 0.00112,
+   "at": [
+    289,
+    1,
+    947
+   ],
+   "t": 0.44,
+   "part": "Hoodie"
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -436,36 +1316,130 @@
    "part": null
   },
   "Walk": {
-   "mm": 5.8,
-   "rate": 0.00014,
+   "mm": 44.2,
+   "rate": 0.00013,
    "at": [
-    -116,
-    4,
-    1233
+    116,
+    2,
+    1247
+   ],
+   "t": 0.12,
+   "part": "DressTop"
+  },
+  "Run": {
+   "mm": 33.7,
+   "rate": 0.00027,
+   "at": [
+    -114,
+    6,
+    1240
+   ],
+   "t": 0.65,
+   "part": "DressTop"
+  },
+  "Dash": {
+   "mm": 6.4,
+   "rate": 0.00027,
+   "at": [
+    104,
+    -87,
+    795
+   ],
+   "t": 0.75,
+   "part": "DressSkirt"
+  },
+  "Brake": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "BrakeR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnL": {
+   "mm": 16.3,
+   "rate": 0.0004,
+   "at": [
+    -112,
+    34,
+    1245
+   ],
+   "t": 0.75,
+   "part": "DressTop"
+  },
+  "TurnR": {
+   "mm": 39.4,
+   "rate": 0.00027,
+   "at": [
+    133,
+    -72,
+    48
+   ],
+   "t": 0.62,
+   "part": "StrapSandals"
+  },
+  "Leap": {
+   "mm": 22.4,
+   "rate": 0.0004,
+   "at": [
+    111,
+    26,
+    1236
    ],
    "t": 0.0,
    "part": "DressTop"
   },
-  "Run": {
-   "mm": 32.0,
-   "rate": 0.00014,
+  "LeapFall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapR": {
+   "mm": 10.1,
+   "rate": 0.00027,
    "at": [
-    118,
-    -1,
-    1238
+    -88,
+    -90,
+    795
    ],
-   "t": 0.94,
-   "part": "DressTop"
+   "t": 0.29,
+   "part": "DressSkirt"
+  },
+  "LeapFallR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Jump": {
-   "mm": 22.7,
-   "rate": 0.00068,
+   "mm": 40.9,
+   "rate": 0.00067,
    "at": [
-    -117,
-    1,
-    1236
+    -116,
+    -2,
+    1257
    ],
-   "t": 0.21,
+   "t": 0.29,
+   "part": "DressTop"
+  },
+  "JumpDeep": {
+   "mm": 41.0,
+   "rate": 0.0004,
+   "at": [
+    111,
+    30,
+    1241
+   ],
+   "t": 0.74,
    "part": "DressTop"
   },
   "Fall": {
@@ -483,15 +1457,11 @@
    "part": null
   },
   "Wave": {
-   "mm": 6.5,
-   "rate": 0.00014,
-   "at": [
-    -112,
-    20,
-    1232
-   ],
-   "t": 0.1,
-   "part": "DressTop"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Cheer": {
    "mm": 0.0,
@@ -508,24 +1478,31 @@
    "part": null
   },
   "Think": {
+   "mm": 15.2,
+   "rate": 0.00027,
+   "at": [
+    -110,
+    25,
+    1237
+   ],
+   "t": 0.77,
+   "part": "DressTop"
+  },
+  "Stretch": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
    "t": 0,
    "part": null
   },
-  "Stretch": {
-   "mm": 23.0,
-   "rate": 0.00014,
-   "at": [
-    111,
-    26,
-    1236
-   ],
-   "t": 0.88,
-   "part": "DressTop"
-  },
   "Seiza": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SeizaDown": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -538,6 +1515,151 @@
    "at": null,
    "t": 0,
    "part": null
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "OneTwo": {
+   "mm": 21.9,
+   "rate": 0.00027,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.94,
+   "part": "DressTop"
+  },
+  "Kick": {
+   "mm": 21.9,
+   "rate": 0.0008,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.73,
+   "part": "DressTop"
+  },
+  "SpinKick": {
+   "mm": 21.9,
+   "rate": 0.00067,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.64,
+   "part": "DressTop"
+  },
+  "Palm": {
+   "mm": 41.9,
+   "rate": 0.00067,
+   "at": [
+    -133,
+    -72,
+    48
+   ],
+   "t": 0.41,
+   "part": "StrapSandals"
+  },
+  "SpinHand": {
+   "mm": 21.0,
+   "rate": 0.0004,
+   "at": [
+    111,
+    30,
+    1241
+   ],
+   "t": 0.33,
+   "part": "DressTop"
+  },
+  "Dodge": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Chair": {
+   "mm": 8.6,
+   "rate": 0.00013,
+   "at": [
+    274,
+    43,
+    820
+   ],
+   "t": 0.99,
+   "part": "DressSkirt"
+  },
+  "ChairDown": {
+   "mm": 27.3,
+   "rate": 0.00187,
+   "at": [
+    -104,
+    -87,
+    795
+   ],
+   "t": 0.75,
+   "part": "DressSkirt"
+  },
+  "ChairWarm": {
+   "mm": 44.0,
+   "rate": 0.00213,
+   "at": [
+    113,
+    33,
+    1243
+   ],
+   "t": 0.55,
+   "part": "DressTop"
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 31.6,
+   "rate": 0.00053,
+   "at": [
+    -110,
+    25,
+    1237
+   ],
+   "t": 0.22,
+   "part": "DressTop"
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
+   "mm": 26.3,
+   "rate": 0.0004,
+   "at": [
+    -112,
+    34,
+    1245
+   ],
+   "t": 0.64,
+   "part": "DressTop"
   }
  },
  "knit": {
@@ -562,7 +1684,77 @@
    "t": 0,
    "part": null
   },
+  "Dash": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Brake": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "BrakeR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnL": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Leap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFallR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Jump": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "JumpDeep": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -625,7 +1817,119 @@
    "t": 0,
    "part": null
   },
+  "SeizaDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "OneTwo": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Kick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinKick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Palm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinHand": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dodge": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Chair": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairWarm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -655,7 +1959,77 @@
    "t": 0,
    "part": null
   },
+  "Dash": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Brake": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "BrakeR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnL": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Leap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFallR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Jump": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "JumpDeep": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -698,11 +2072,11 @@
    "part": null
   },
   "Think": {
-   "mm": 43.1,
-   "rate": 0.00226,
+   "mm": 43.0,
+   "rate": 0.00152,
    "at": [
-    -282,
-    12,
+    -284,
+    20,
     974
    ],
    "t": 0.66,
@@ -722,7 +2096,123 @@
    "t": 0,
    "part": null
   },
+  "SeizaDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "OneTwo": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Kick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinKick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Palm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinHand": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dodge": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Chair": {
+   "mm": 25.3,
+   "rate": 0.00228,
+   "at": [
+    279,
+    43,
+    828
+   ],
+   "t": 0.0,
+   "part": "CoatSkirt"
+  },
+  "ChairDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairWarm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -750,7 +2240,7 @@
    "part": "Slacks"
   },
   "Run": {
-   "mm": 14.2,
+   "mm": 14.5,
    "rate": 0.00074,
    "at": [
     101,
@@ -760,15 +2250,125 @@
    "t": 0.12,
    "part": "Slacks"
   },
-  "Jump": {
-   "mm": 10.5,
+  "Dash": {
+   "mm": 15.6,
+   "rate": 0.00172,
+   "at": [
+    96,
+    -30,
+    83
+   ],
+   "t": 0.08,
+   "part": "Slacks"
+  },
+  "Brake": {
+   "mm": 11.9,
+   "rate": 0.00123,
+   "at": [
+    96,
+    -30,
+    83
+   ],
+   "t": 0.62,
+   "part": "Slacks"
+  },
+  "BrakeR": {
+   "mm": 5.8,
+   "rate": 0.00074,
+   "at": [
+    69,
+    -24,
+    75
+   ],
+   "t": 0.5,
+   "part": "Slacks"
+  },
+  "TurnL": {
+   "mm": 14.1,
+   "rate": 0.0032,
+   "at": [
+    101,
+    -30,
+    81
+   ],
+   "t": 0.12,
+   "part": "Slacks"
+  },
+  "TurnR": {
+   "mm": 44.0,
+   "rate": 0.00296,
+   "at": [
+    118,
+    -6,
+    66
+   ],
+   "t": 0.5,
+   "part": "Slacks"
+  },
+  "Leap": {
+   "mm": 14.4,
+   "rate": 0.00147,
+   "at": [
+    96,
+    -30,
+    83
+   ],
+   "t": 0.07,
+   "part": "Slacks"
+  },
+  "LeapFall": {
+   "mm": 8.8,
    "rate": 0.00195,
+   "at": [
+    -96,
+    -30,
+    83
+   ],
+   "t": 0.96,
+   "part": "Slacks"
+  },
+  "LeapR": {
+   "mm": 13.1,
+   "rate": 0.00122,
    "at": [
     -101,
     -30,
     81
    ],
    "t": 0.07,
+   "part": "Slacks"
+  },
+  "LeapFallR": {
+   "mm": 11.3,
+   "rate": 0.00195,
+   "at": [
+    90,
+    -31,
+    84
+   ],
+   "t": 0.96,
+   "part": "Slacks"
+  },
+  "Jump": {
+   "mm": 8.5,
+   "rate": 0.00196,
+   "at": [
+    -101,
+    -30,
+    81
+   ],
+   "t": 0.07,
+   "part": "Slacks"
+  },
+  "JumpDeep": {
+   "mm": 17.1,
+   "rate": 0.00346,
+   "at": [
+    113,
+    -21,
+    72
+   ],
+   "t": 0.43,
    "part": "Slacks"
   },
   "Fall": {
@@ -779,29 +2379,25 @@
    "part": null
   },
   "Land": {
-   "mm": 18.5,
-   "rate": 0.00418,
+   "mm": 20.3,
+   "rate": 0.00295,
    "at": [
-    101,
+    96,
     -30,
-    81
+    83
    ],
-   "t": 0.11,
+   "t": 0.53,
    "part": "Slacks"
   },
   "Wave": {
-   "mm": 2.1,
-   "rate": 0.00025,
-   "at": [
-    90,
-    -31,
-    84
-   ],
-   "t": 0.0,
-   "part": "Slacks"
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   },
   "Cheer": {
-   "mm": 4.4,
+   "mm": 4.7,
    "rate": 0.00074,
    "at": [
     -69,
@@ -824,7 +2420,7 @@
   },
   "Think": {
    "mm": 2.2,
-   "rate": 0.00073,
+   "rate": 0.00074,
    "at": [
     96,
     -30,
@@ -834,15 +2430,15 @@
    "part": "Slacks"
   },
   "Stretch": {
-   "mm": 8.7,
-   "rate": 0.0022,
+   "mm": 2.1,
+   "rate": 0.00024,
    "at": [
-    -118,
-    -8,
-    1245
+    90,
+    -31,
+    84
    ],
-   "t": 0.44,
-   "part": "Jacket"
+   "t": 0.0,
+   "part": "Slacks"
   },
   "Sit": {
    "mm": 0.0,
@@ -851,16 +2447,164 @@
    "t": 0,
    "part": null
   },
-  "Dance": {
-   "mm": 13.8,
-   "rate": 0.00173,
+  "SitDown": {
+   "mm": 8.4,
+   "rate": 0.00098,
    "at": [
-    90,
-    -31,
-    84
+    -101,
+    -30,
+    81
+   ],
+   "t": 0.32,
+   "part": "Slacks"
+  },
+  "Dance": {
+   "mm": 18.4,
+   "rate": 0.00394,
+   "at": [
+    -96,
+    -30,
+    83
    ],
    "t": 0.0,
    "part": "Slacks"
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 9.7,
+   "rate": 0.00365,
+   "at": [
+    -96,
+    -30,
+    83
+   ],
+   "t": 0.32,
+   "part": "Slacks"
+  },
+  "OneTwo": {
+   "mm": 7.1,
+   "rate": 0.00222,
+   "at": [
+    -96,
+    -30,
+    83
+   ],
+   "t": 0.0,
+   "part": "Slacks"
+  },
+  "Kick": {
+   "mm": 12.3,
+   "rate": 0.0032,
+   "at": [
+    101,
+    -30,
+    81
+   ],
+   "t": 0.09,
+   "part": "Slacks"
+  },
+  "SpinKick": {
+   "mm": 11.5,
+   "rate": 0.00172,
+   "at": [
+    101,
+    -30,
+    81
+   ],
+   "t": 0.44,
+   "part": "Slacks"
+  },
+  "Palm": {
+   "mm": 14.1,
+   "rate": 0.00197,
+   "at": [
+    101,
+    -30,
+    81
+   ],
+   "t": 0.12,
+   "part": "Slacks"
+  },
+  "SpinHand": {
+   "mm": 17.9,
+   "rate": 0.00418,
+   "at": [
+    -101,
+    -30,
+    81
+   ],
+   "t": 0.42,
+   "part": "Slacks"
+  },
+  "Dodge": {
+   "mm": 20.8,
+   "rate": 0.00369,
+   "at": [
+    -90,
+    -31,
+    84
+   ],
+   "t": 0.62,
+   "part": "Slacks"
+  },
+  "Chair": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairDown": {
+   "mm": 14.1,
+   "rate": 0.00172,
+   "at": [
+    -101,
+    -30,
+    81
+   ],
+   "t": 0.31,
+   "part": "Slacks"
+  },
+  "ChairWarm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   }
  },
  "cafe": {
@@ -879,25 +2623,127 @@
    "part": null
   },
   "Run": {
-   "mm": 3.1,
-   "rate": 0.00032,
-   "at": [
-    106,
-    -22,
-    83
-   ],
-   "t": 0.0,
-   "part": "CafePants"
-  },
-  "Jump": {
-   "mm": 13.3,
-   "rate": 0.00131,
+   "mm": 3.3,
+   "rate": 0.00065,
    "at": [
     74,
     -24,
     83
    ],
+   "t": 0.12,
+   "part": "CafePants"
+  },
+  "Dash": {
+   "mm": 8.8,
+   "rate": 0.00065,
+   "at": [
+    -101,
+    -22,
+    87
+   ],
+   "t": 0.58,
+   "part": "CafePants"
+  },
+  "Brake": {
+   "mm": 4.2,
+   "rate": 0.00032,
+   "at": [
+    78,
+    -24,
+    87
+   ],
+   "t": 0.75,
+   "part": "CafePants"
+  },
+  "BrakeR": {
+   "mm": 2.5,
+   "rate": 0.00065,
+   "at": [
+    83,
+    -23,
+    89
+   ],
+   "t": 0.81,
+   "part": "CafePants"
+  },
+  "TurnL": {
+   "mm": 11.7,
+   "rate": 0.0039,
+   "at": [
+    78,
+    -24,
+    87
+   ],
+   "t": 0.19,
+   "part": "CafePants"
+  },
+  "TurnR": {
+   "mm": 12.6,
+   "rate": 0.00357,
+   "at": [
+    74,
+    -24,
+    83
+   ],
+   "t": 0.12,
+   "part": "CafePants"
+  },
+  "Leap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFall": {
+   "mm": 2.7,
+   "rate": 0.00097,
+   "at": [
+    -78,
+    -24,
+    87
+   ],
+   "t": 0.11,
+   "part": "CafePants"
+  },
+  "LeapR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFallR": {
+   "mm": 2.8,
+   "rate": 0.00097,
+   "at": [
+    78,
+    -24,
+    87
+   ],
+   "t": 0.75,
+   "part": "CafePants"
+  },
+  "Jump": {
+   "mm": 12.5,
+   "rate": 0.00065,
+   "at": [
+    78,
+    -24,
+    87
+   ],
    "t": 0.21,
+   "part": "CafePants"
+  },
+  "JumpDeep": {
+   "mm": 14.7,
+   "rate": 0.00358,
+   "at": [
+    -101,
+    -22,
+    87
+   ],
+   "t": 0.3,
    "part": "CafePants"
   },
   "Fall": {
@@ -908,12 +2754,12 @@
    "part": null
   },
   "Land": {
-   "mm": 13.7,
-   "rate": 0.0052,
+   "mm": 8.0,
+   "rate": 0.0026,
    "at": [
-    -101,
+    -106,
     -22,
-    87
+    83
    ],
    "t": 0.42,
    "part": "CafePants"
@@ -927,11 +2773,11 @@
   },
   "Cheer": {
    "mm": 2.1,
-   "rate": 0.00032,
+   "rate": 0.00065,
    "at": [
-    96,
+    101,
     -22,
-    90
+    87
    ],
    "t": 0.11,
    "part": "CafePants"
@@ -964,16 +2810,160 @@
    "t": 0,
    "part": null
   },
+  "SeizaDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Dance": {
-   "mm": 5.5,
-   "rate": 0.00033,
+   "mm": 10.1,
+   "rate": 0.00196,
    "at": [
-    -74,
+    -78,
     -24,
-    83
+    87
    ],
-   "t": 0.88,
+   "t": 0.22,
    "part": "CafePants"
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 4.4,
+   "rate": 0.00097,
+   "at": [
+    -78,
+    -24,
+    87
+   ],
+   "t": 0.43,
+   "part": "CafePants"
+  },
+  "OneTwo": {
+   "mm": 8.1,
+   "rate": 0.0026,
+   "at": [
+    -66,
+    -17,
+    80
+   ],
+   "t": 0.29,
+   "part": "CafePants"
+  },
+  "Kick": {
+   "mm": 11.2,
+   "rate": 0.0026,
+   "at": [
+    101,
+    -22,
+    87
+   ],
+   "t": 0.32,
+   "part": "CafePants"
+  },
+  "SpinKick": {
+   "mm": 5.0,
+   "rate": 0.00065,
+   "at": [
+    -78,
+    -24,
+    87
+   ],
+   "t": 0.12,
+   "part": "CafePants"
+  },
+  "Palm": {
+   "mm": 6.7,
+   "rate": 0.00195,
+   "at": [
+    83,
+    -23,
+    89
+   ],
+   "t": 0.24,
+   "part": "CafePants"
+  },
+  "SpinHand": {
+   "mm": 6.2,
+   "rate": 0.00261,
+   "at": [
+    -78,
+    -24,
+    87
+   ],
+   "t": 0.12,
+   "part": "CafePants"
+  },
+  "Dodge": {
+   "mm": 9.1,
+   "rate": 0.0039,
+   "at": [
+    -78,
+    -24,
+    87
+   ],
+   "t": 0.23,
+   "part": "CafePants"
+  },
+  "Chair": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairDown": {
+   "mm": 3.0,
+   "rate": 0.00065,
+   "at": [
+    -101,
+    -22,
+    87
+   ],
+   "t": 0.22,
+   "part": "CafePants"
+  },
+  "ChairWarm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
   }
  },
  "yukata": {
@@ -985,59 +2975,169 @@
    "part": null
   },
   "Walk": {
-   "mm": 44.4,
-   "rate": 0.01292,
+   "mm": 44.7,
+   "rate": 0.01306,
    "at": [
-    -96,
-    -2,
-    109
+    279,
+    46,
+    821
+   ],
+   "t": 0.75,
+   "part": "Yukata"
+  },
+  "Run": {
+   "mm": 42.7,
+   "rate": 0.01258,
+   "at": [
+    -111,
+    71,
+    104
+   ],
+   "t": 0.65,
+   "part": "YukataSkirt"
+  },
+  "Dash": {
+   "mm": 44.6,
+   "rate": 0.01576,
+   "at": [
+    -75,
+    15,
+    136
    ],
    "t": 0.33,
    "part": "YukataSkirt"
   },
-  "Run": {
-   "mm": 44.7,
-   "rate": 0.01116,
+  "Brake": {
+   "mm": 44.2,
+   "rate": 0.01355,
    "at": [
-    99,
-    77,
-    145
+    -116,
+    53,
+    98
    ],
-   "t": 0.53,
+   "t": 0.31,
+   "part": "YukataSkirt"
+  },
+  "BrakeR": {
+   "mm": 43.1,
+   "rate": 0.0147,
+   "at": [
+    116,
+    35,
+    110
+   ],
+   "t": 0.31,
+   "part": "YukataSkirt"
+  },
+  "TurnL": {
+   "mm": 44.3,
+   "rate": 0.01758,
+   "at": [
+    91,
+    -11,
+    456
+   ],
+   "t": 0.62,
+   "part": "YukataSkirt"
+  },
+  "TurnR": {
+   "mm": 44.4,
+   "rate": 0.01941,
+   "at": [
+    -115,
+    45,
+    514
+   ],
+   "t": 0.5,
+   "part": "YukataSkirt"
+  },
+  "Leap": {
+   "mm": 45.0,
+   "rate": 0.01353,
+   "at": [
+    58,
+    14,
+    99
+   ],
+   "t": 0.64,
+   "part": "YukataSkirt"
+  },
+  "LeapFall": {
+   "mm": 3.3,
+   "rate": 0.00029,
+   "at": [
+    81,
+    -40,
+    538
+   ],
+   "t": 0.21,
+   "part": "YukataSkirt"
+  },
+  "LeapR": {
+   "mm": 43.5,
+   "rate": 0.01708,
+   "at": [
+    -57,
+    20,
+    101
+   ],
+   "t": 0.29,
+   "part": "YukataSkirt"
+  },
+  "LeapFallR": {
+   "mm": 2.2,
+   "rate": 0.00038,
+   "at": [
+    -76,
+    -41,
+    537
+   ],
+   "t": 0.0,
    "part": "YukataSkirt"
   },
   "Jump": {
-   "mm": 44.6,
-   "rate": 0.00701,
+   "mm": 31.4,
+   "rate": 0.00508,
    "at": [
-    118,
-    20,
-    93
+    115,
+    6,
+    97
    ],
    "t": 0.21,
+   "part": "YukataSkirt"
+  },
+  "JumpDeep": {
+   "mm": 43.5,
+   "rate": 0.00721,
+   "at": [
+    -73,
+    -4,
+    105
+   ],
+   "t": 0.22,
    "part": "YukataSkirt"
   },
   "Fall": {
-   "mm": 13.4,
-   "rate": 0.00734,
+   "mm": 13.8,
+   "rate": 0.00764,
    "at": [
-    115,
-    4,
-    96
+    117,
+    6,
+    92
    ],
-   "t": 0.21,
+   "t": 0.11,
    "part": "YukataSkirt"
   },
   "Land": {
-   "mm": 44.7,
-   "rate": 0.00973,
+   "mm": 33.7,
+   "rate": 0.00499,
    "at": [
-    115,
-    8,
-    99
+    -279,
+    46,
+    821
    ],
-   "t": 0.42,
-   "part": "YukataSkirt"
+   "t": 0.63,
+   "part": "Yukata"
   },
   "Wave": {
    "mm": 0.0,
@@ -1047,44 +3147,48 @@
    "part": null
   },
   "Cheer": {
-   "mm": 25.4,
-   "rate": 0.00048,
+   "mm": 17.8,
+   "rate": 0.00058,
    "at": [
-    -269,
-    37,
-    938
+    272,
+    38,
+    945
    ],
    "t": 0.98,
    "part": "Yukata"
   },
   "Bow": {
-   "mm": 27.8,
-   "rate": 0.01002,
+   "mm": 27.7,
+   "rate": 0.00998,
    "at": [
     71,
     -16,
     89
    ],
-   "t": 0.44,
+   "t": 0.66,
    "part": "YukataSkirt"
   },
   "Think": {
-   "mm": 25.7,
+   "mm": 19.3,
    "rate": 0.0001,
    "at": [
-    293,
+    292,
     46,
-    856
+    853
    ],
    "t": 0.99,
    "part": "Yukata"
   },
   "Stretch": {
-   "mm": 0.0,
-   "rate": 0.0,
-   "at": null,
-   "t": 0,
-   "part": null
+   "mm": 6.6,
+   "rate": 9e-05,
+   "at": [
+    289,
+    46,
+    846
+   ],
+   "t": 0.99,
+   "part": "Yukata"
   },
   "Seiza": {
    "mm": 0.0,
@@ -1093,12 +3197,180 @@
    "t": 0,
    "part": null
   },
+  "SeizaDown": {
+   "mm": 44.7,
+   "rate": 0.00975,
+   "at": [
+    -118,
+    20,
+    93
+   ],
+   "t": 0.75,
+   "part": "YukataSkirt"
+  },
   "Dance": {
+   "mm": 28.7,
+   "rate": 0.00355,
+   "at": [
+    -80,
+    85,
+    101
+   ],
+   "t": 0.11,
+   "part": "YukataSkirt"
+  },
+  "Shift": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
    "t": 0,
    "part": null
+  },
+  "Guard": {
+   "mm": 44.4,
+   "rate": 0.01203,
+   "at": [
+    -118,
+    47,
+    99
+   ],
+   "t": 0.11,
+   "part": "YukataSkirt"
+  },
+  "OneTwo": {
+   "mm": 44.7,
+   "rate": 0.01863,
+   "at": [
+    96,
+    -6,
+    105
+   ],
+   "t": 0.71,
+   "part": "YukataSkirt"
+  },
+  "Kick": {
+   "mm": 44.4,
+   "rate": 0.01459,
+   "at": [
+    -64,
+    -41,
+    537
+   ],
+   "t": 0.32,
+   "part": "YukataSkirt"
+  },
+  "SpinKick": {
+   "mm": 43.0,
+   "rate": 0.02719,
+   "at": [
+    -111,
+    67,
+    132
+   ],
+   "t": 0.12,
+   "part": "YukataSkirt"
+  },
+  "Palm": {
+   "mm": 44.3,
+   "rate": 0.02449,
+   "at": [
+    -75,
+    80,
+    116
+   ],
+   "t": 0.82,
+   "part": "YukataSkirt"
+  },
+  "SpinHand": {
+   "mm": 43.2,
+   "rate": 0.01728,
+   "at": [
+    -92,
+    84,
+    116
+   ],
+   "t": 0.0,
+   "part": "YukataSkirt"
+  },
+  "Dodge": {
+   "mm": 44.8,
+   "rate": 0.01802,
+   "at": [
+    -111,
+    9,
+    104
+   ],
+   "t": 0.69,
+   "part": "YukataSkirt"
+  },
+  "Chair": {
+   "mm": 16.7,
+   "rate": 0.0122,
+   "at": [
+    65,
+    -10,
+    91
+   ],
+   "t": 0.33,
+   "part": "YukataSkirt"
+  },
+  "ChairDown": {
+   "mm": 44.6,
+   "rate": 0.00692,
+   "at": [
+    297,
+    -11,
+    816
+   ],
+   "t": 0.75,
+   "part": "YukataSkirt"
+  },
+  "ChairWarm": {
+   "mm": 17.7,
+   "rate": 0.01601,
+   "at": [
+    -86,
+    -25,
+    513
+   ],
+   "t": 0.33,
+   "part": "YukataSkirt"
+  },
+  "ChairLean": {
+   "mm": 25.5,
+   "rate": 0.01917,
+   "at": [
+    -109,
+    -1,
+    101
+   ],
+   "t": 0.22,
+   "part": "YukataSkirt"
+  },
+  "Sign": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
+   "mm": 5.1,
+   "rate": 0.0001,
+   "at": [
+    -255,
+    36,
+    960
+   ],
+   "t": 0.97,
+   "part": "Yukata"
   }
  },
  "dress": {
@@ -1110,36 +3382,146 @@
    "part": null
   },
   "Walk": {
-   "mm": 44.4,
-   "rate": 0.00746,
+   "mm": 43.7,
+   "rate": 0.00756,
    "at": [
-    -111,
-    -2,
-    96
+    88,
+    -15,
+    99
    ],
-   "t": 0.54,
+   "t": 0.0,
    "part": "GownSkirt"
   },
   "Run": {
-   "mm": 44.6,
-   "rate": 0.00538,
+   "mm": 44.0,
+   "rate": 0.00559,
    "at": [
-    -100,
-    -7,
-    103
+    -88,
+    -15,
+    99
    ],
    "t": 0.41,
    "part": "GownSkirt"
   },
-  "Jump": {
-   "mm": 27.8,
-   "rate": 0.0009,
+  "Dash": {
+   "mm": 45.0,
+   "rate": 0.01339,
    "at": [
-    -115,
-    6,
-    1232
+    55,
+    -6,
+    456
    ],
-   "t": 0.21,
+   "t": 0.33,
+   "part": "GownSkirt"
+  },
+  "Brake": {
+   "mm": 36.8,
+   "rate": 0.00881,
+   "at": [
+    111,
+    -21,
+    75
+   ],
+   "t": 0.62,
+   "part": "GownSkirt"
+  },
+  "BrakeR": {
+   "mm": 43.2,
+   "rate": 0.01006,
+   "at": [
+    -117,
+    2,
+    85
+   ],
+   "t": 0.31,
+   "part": "GownSkirt"
+  },
+  "TurnL": {
+   "mm": 41.6,
+   "rate": 0.00481,
+   "at": [
+    65,
+    -17,
+    76
+   ],
+   "t": 0.75,
+   "part": "GownSkirt"
+  },
+  "TurnR": {
+   "mm": 42.4,
+   "rate": 0.00525,
+   "at": [
+    111,
+    30,
+    1241
+   ],
+   "t": 0.62,
+   "part": "GownTop"
+  },
+  "Leap": {
+   "mm": 44.5,
+   "rate": 0.01498,
+   "at": [
+    -107,
+    6,
+    328
+   ],
+   "t": 0.93,
+   "part": "GownSkirt"
+  },
+  "LeapFall": {
+   "mm": 44.4,
+   "rate": 0.03241,
+   "at": [
+    -114,
+    57,
+    146
+   ],
+   "t": 0.54,
+   "part": "GownSkirt"
+  },
+  "LeapR": {
+   "mm": 45.0,
+   "rate": 0.01632,
+   "at": [
+    108,
+    12,
+    280
+   ],
+   "t": 0.93,
+   "part": "GownSkirt"
+  },
+  "LeapFallR": {
+   "mm": 44.5,
+   "rate": 0.03107,
+   "at": [
+    -89,
+    -23,
+    90
+   ],
+   "t": 0.11,
+   "part": "GownSkirt"
+  },
+  "Jump": {
+   "mm": 37.9,
+   "rate": 0.00098,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.64,
+   "part": "GownTop"
+  },
+  "JumpDeep": {
+   "mm": 41.3,
+   "rate": 0.00115,
+   "at": [
+    -113,
+    8,
+    1238
+   ],
+   "t": 0.43,
    "part": "GownTop"
   },
   "Fall": {
@@ -1150,22 +3532,26 @@
    "part": null
   },
   "Land": {
-   "mm": 34.3,
-   "rate": 0.00126,
+   "mm": 43.2,
+   "rate": 0.00445,
    "at": [
-    -65,
-    -17,
-    76
+    -57,
+    6,
+    92
    ],
-   "t": 0.63,
+   "t": 0.32,
    "part": "GownSkirt"
   },
   "Wave": {
-   "mm": 0.0,
-   "rate": 0.0,
-   "at": null,
-   "t": 0,
-   "part": null
+   "mm": 33.7,
+   "rate": 0.00036,
+   "at": [
+    -110,
+    25,
+    1237
+   ],
+   "t": 0.88,
+   "part": "GownTop"
   },
   "Cheer": {
    "mm": 0.0,
@@ -1175,55 +3561,231 @@
    "part": null
   },
   "Bow": {
-   "mm": 44.8,
-   "rate": 0.01643,
+   "mm": 44.4,
+   "rate": 0.01704,
    "at": [
-    115,
-    -13,
-    73
+    62,
+    -10,
+    83
    ],
-   "t": 0.44,
+   "t": 0.22,
    "part": "GownSkirt"
   },
   "Think": {
-   "mm": 8.1,
-   "rate": 0.00018,
-   "at": [
-    -112,
-    30,
-    1239
-   ],
-   "t": 0.33,
-   "part": "GownTop"
-  },
-  "Stretch": {
-   "mm": 21.8,
+   "mm": 39.4,
    "rate": 9e-05,
    "at": [
     -111,
     26,
     1236
    ],
-   "t": 0.11,
+   "t": 0.1,
+   "part": "GownTop"
+  },
+  "Stretch": {
+   "mm": 37.8,
+   "rate": 0.00018,
+   "at": [
+    -111,
+    36,
+    1250
+   ],
+   "t": 0.22,
    "part": "GownTop"
   },
   "Seiza": {
-   "mm": 44.6,
-   "rate": 0.02691,
+   "mm": 44.1,
+   "rate": 0.00124,
    "at": [
-    -103,
-    13,
-    233
+    115,
+    0,
+    1251
+   ],
+   "t": 0.22,
+   "part": "GownTop"
+  },
+  "SeizaDown": {
+   "mm": 31.2,
+   "rate": 0.00241,
+   "at": [
+    84,
+    86,
+    101
+   ],
+   "t": 0.65,
+   "part": "GownSkirt"
+  },
+  "Dance": {
+   "mm": 20.0,
+   "rate": 0.00062,
+   "at": [
+    89,
+    -23,
+    90
+   ],
+   "t": 0.33,
+   "part": "GownSkirt"
+  },
+  "Shift": {
+   "mm": 4.0,
+   "rate": 0.00018,
+   "at": [
+    102,
+    -14,
+    95
+   ],
+   "t": 0.65,
+   "part": "GownSkirt"
+  },
+  "Guard": {
+   "mm": 24.0,
+   "rate": 0.00313,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.0,
+   "part": "GownTop"
+  },
+  "OneTwo": {
+   "mm": 43.6,
+   "rate": 0.00834,
+   "at": [
+    76,
+    -16,
+    94
+   ],
+   "t": 0.41,
+   "part": "GownSkirt"
+  },
+  "Kick": {
+   "mm": 44.5,
+   "rate": 0.00879,
+   "at": [
+    -23,
+    27,
+    590
+   ],
+   "t": 0.32,
+   "part": "GownSkirt"
+  },
+  "SpinKick": {
+   "mm": 45.0,
+   "rate": 0.00756,
+   "at": [
+    -109,
+    -1,
+    101
+   ],
+   "t": 0.32,
+   "part": "GownSkirt"
+  },
+  "Palm": {
+   "mm": 43.4,
+   "rate": 0.00408,
+   "at": [
+    65,
+    -4,
+    99
+   ],
+   "t": 0.53,
+   "part": "GownSkirt"
+  },
+  "SpinHand": {
+   "mm": 44.2,
+   "rate": 0.00738,
+   "at": [
+    113,
+    -13,
+    80
+   ],
+   "t": 0.21,
+   "part": "GownSkirt"
+  },
+  "Dodge": {
+   "mm": 44.6,
+   "rate": 0.00498,
+   "at": [
+    111,
+    25,
+    1237
+   ],
+   "t": 0.69,
+   "part": "GownTop"
+  },
+  "Chair": {
+   "mm": 38.4,
+   "rate": 0.01688,
+   "at": [
+    68,
+    -16,
+    84
    ],
    "t": 0.66,
    "part": "GownSkirt"
   },
-  "Dance": {
+  "ChairDown": {
+   "mm": 44.8,
+   "rate": 0.01229,
+   "at": [
+    65,
+    27,
+    134
+   ],
+   "t": 0.75,
+   "part": "GownSkirt"
+  },
+  "ChairWarm": {
+   "mm": 38.9,
+   "rate": 0.01262,
+   "at": [
+    -112,
+    30,
+    1240
+   ],
+   "t": 0.66,
+   "part": "GownTop"
+  },
+  "ChairLean": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
    "t": 0,
    "part": null
+  },
+  "Sign": {
+   "mm": 32.1,
+   "rate": 0.00018,
+   "at": [
+    -110,
+    25,
+    1237
+   ],
+   "t": 0.33,
+   "part": "GownTop"
+  },
+  "Coin": {
+   "mm": 43.3,
+   "rate": 0.00018,
+   "at": [
+    -111,
+    26,
+    1236
+   ],
+   "t": 0.66,
+   "part": "GownTop"
+  },
+  "Snap": {
+   "mm": 27.2,
+   "rate": 0.00035,
+   "at": [
+    -112,
+    34,
+    1245
+   ],
+   "t": 0.42,
+   "part": "GownTop"
   }
  },
  "pajama": {
@@ -1248,7 +3810,77 @@
    "t": 0,
    "part": null
   },
+  "Dash": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Brake": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "BrakeR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnL": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "TurnR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Leap": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFall": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "LeapFallR": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Jump": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "JumpDeep": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,
@@ -1311,7 +3943,119 @@
    "t": 0,
    "part": null
   },
+  "SitDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
   "Dance": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Shift": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Guard": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "OneTwo": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Kick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinKick": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Palm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "SpinHand": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Dodge": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Chair": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairDown": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairWarm": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "ChairLean": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Sign": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Coin": {
+   "mm": 0.0,
+   "rate": 0.0,
+   "at": null,
+   "t": 0,
+   "part": null
+  },
+  "Snap": {
    "mm": 0.0,
    "rate": 0.0,
    "at": null,

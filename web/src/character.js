@@ -235,6 +235,7 @@ export class Character {
     if (half) { step(-cad * dt); this.mixer.update(0); this.pose.before(); }
     step(0); this.mixer.update(dt); this.pose.after(dt, half, kick);
     this.root.updateMatrixWorld(true);
+    this.feet.tame(dt, this.skirt && !(this.wear.stride < 1) && !/^(Sit|Seiza|Chair)/.test(this.cur || ''));          // 床まで届く服（stride < 1）は、かかとが裾を蹴り上げるので使わない
     this.feet.update(dt, { ground: this.ground, lie: this.low(), kneel: this.low() && /^Seiza/.test(this.cur) });
     this.arms.update(dt); this.fingers.update(dt); this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); this.locks.update(dt, this.springs.wind); this.soft.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
   }

@@ -1,11 +1,11 @@
 """着せ替えの貫通検査。
 
-服 12 着 × 動き 13 種の姿勢で、布の揺れまで計算し、「見えている体」が布の外へ出ていないかを測る。
+服ごとに、すべての動きの姿勢で、布の揺れまで計算し、「見えている体」が布の外へ出ていないかを測る。
 体の頂点のうち、休み姿勢で布に覆われている所について、
   ・外向きの光線が、布にも体にも当たらず抜ける（＝外から見えている）
   ・内向きの光線が、覆っていたはずの布に 45 mm 以内で当たる（＝布が皮ふの下へ潜っている）
 の両方がそろったものを「突き抜け」と数え、潜った深さ mm を記録する。
-えり・そで口・すその先に肌が見えるのは、内側に布が無いので数えない。
+えり・そで口・すその先に肌が見えるのは、内側に布が無いので数えない。地面に付いている所も、外から見えないので数えない。
 
     python src/fitcheck.py                 全部（4 つ同時に）
     python src/fitcheck.py yukata dress    選んだ服だけ
@@ -21,6 +21,7 @@ from akane import wardrobe as R, cloth, rig, anim
 from akane.core import MM, path, vertex_normals
 
 LIM = 2.0                                                        # これより深いものを数える mm
+NEAR = 60                                                        # 地面までこれより近く、下を向いている所は、外から見えないので数えない mm
 FR = 10                                                          # 1 つの動きで測るコマ数
 
 
@@ -63,6 +64,8 @@ def run(name, step=9):
             for i in ix:
                 p, d = q[i], N[i]; hit, hn, fi, dist = TP[cov[i]].ray_cast(Vector(p), Vector(-d), 45)      # 休み姿勢で覆っていた布が、皮ふの内側に潜っているか
                 if hit is None or dist < LIM or hn.dot(Vector(d)) < .2:
+                    continue
+                if d[2] < -.1 and (p[2] + r["lift"]) / -d[2] < NEAR:                      # 地面を向いていて、すぐ下が地面（正座のすねや足の甲）
                     continue
                 o1 = Vector(p + d * .8)
                 if T.ray_cast(o1, Vector(d), 400)[0] is not None:                             # さらに外側に布がある

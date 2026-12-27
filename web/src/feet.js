@@ -15,6 +15,14 @@ export const FEET = {
   even: 1,            // 急な坂で立ち止まっているとき、前後に開いた足をそろえる割合（足首が曲がりきって、かかとが浮かないように）
 };
 
+// すそのある服で、ももを上げすぎないようにする。下がった分だけひざを深く折って、足先を浮かせておく（上げすぎると、布がももの上に載って裾がずり上がる）
+export const KNEE = {
+  cap: 40, soft: 8,  // ここ（鉛直からの度）を超えた分を、soft 度まででなだらかに頭打ちにする
+  fold: 1.9,          // ももを下げた角度の何倍、すねを後ろへ倒すか
+  lift: [.02, .20],   // 足が浮くほど強く働く（m）。体を支えている脚はそのまま
+  toe: .5,            // すねが後ろへ倒れた分のうち、足の向きに残す割合（残りは足首で受ける）
+};
+
 export class Feet {
   constructor(ch) {
     this.ch = ch; this.o = FEET; this.on = this.stand = 1; this.tilt = 0; this.kn = 0; this.drop = 0; this.reach = 0; this.stride = 1; this.pace = 1; this.n = V().set(0, 1, 0);
@@ -31,6 +39,20 @@ export class Feet {
   raise(G) { const h = this.ch.wear?.lift || 0; if (!h) return G; if (this.up?.G !== G || this.up.h !== h) this.up = { G, h, height: (x, z) => G.height(x, z) + h, sole: (x, z) => G.sole(x, z) + h }; return this.up; }
   // 骨を世界座標の回転 q だけ回す。親は先に決まっていること
   turn(b, q) { const w = b.getWorldQuaternion(Q()), p = b.parent.getWorldQuaternion(Q()).invert(); b.quaternion.copy(p.multiply(q.clone().multiply(w))); }
+
+  tame(dt, on) {
+    this.tamed = damp(this.tamed || 0, on ? 1 : 0, 8, dt); if (this.tamed < .01) return;
+    const ch = this.ch, G = this.raise(ch.ground || this.flat), f = V().set(0, 0, 1).applyQuaternion(ch.root.quaternion), cap = KNEE.cap * DEG, soft = KNEE.soft * DEG, sm = THREE.MathUtils.smoothstep;
+    for (const l of this.legs) {
+      const H = l.up.getWorldPosition(V()), K = l.low.getWorldPosition(V()), A = l.foot.getWorldPosition(V()), a = H.distanceTo(K), d = K.clone().sub(H).divideScalar(a), th = Math.acos(clamp(-d.y, -1, 1)), over = th - cap;
+      if (over <= 0) continue; const w = this.tamed * sm(d.dot(f), 0, .3) * sm(A.y - G.height(A.x, A.z) - ANK[0], KNEE.lift[0], KNEE.lift[1]), low = (over - soft * (1 - Math.exp(-over / soft))) * w; if (low < 1e-4) continue;
+      const ax = V().set(d.z, 0, -d.x).normalize(), qu = Q().setFromAxisAngle(ax, low);          // ax まわりの + は、前へ上げたももを下げる向き
+      const turn = low * KNEE.fold;
+      const lw = l.low.getWorldQuaternion(Q()), fw = l.foot.getWorldQuaternion(Q()); this.turn(l.half, I.clone().slerp(qu, .5)); this.turn(l.up, qu); l.up.updateMatrixWorld(true);
+      l.low.quaternion.copy(l.up.getWorldQuaternion(Q()).invert().multiply(Q().setFromAxisAngle(ax, turn).multiply(lw))); l.low.updateMatrixWorld(true);
+      l.foot.quaternion.copy(l.low.getWorldQuaternion(Q()).invert().multiply(Q().setFromAxisAngle(ax, turn * KNEE.toe).multiply(fw))); l.foot.updateMatrixWorld(true);
+    }
+  }
 
   update(dt, { ground, lie, kneel }) {
     const ch = this.ch, G = this.raise(ground || this.flat), r = ch.root.position, w = ch.wear?.stride ?? 1;
