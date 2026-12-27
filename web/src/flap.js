@@ -1,12 +1,18 @@
-// 帯の結び目とマフラーの端の揺れ。小さな飾りなので、網目の布ではなく、数個の点をつないだ鎖で動かす
+// 帯の結び目、マフラーの端、パーカーのひもとフード、上着の襟の揺れ。小さな飾りなので、網目の布ではなく、数個の点をつないだ鎖で動かす
 //
 //   行き先 : 体に付いていったときの位置（元のウェイトで計算）。そこへ引く力の強さが「かたさ」
 //   当たり : 行き先より体の側へは入れない（norm の向きが体の外）
 import * as THREE from 'three';
 
-// shape: かたさ 1/s²、damp: 動きの減り方 1/s、grav: 体が傾いたときに垂れる重さの割合、wind: 風を受ける割合、follow: 体の動きにそのまま付いていく割合（残りが遅れになる）、far: 先端がずれてよい長さ m、points: 点の数
+// shape: かたさ 1/s²、damp: 動きの減り方 1/s、grav: 体が傾いたときに垂れる重さの割合、wind: 風を受ける割合、follow: 体の動きにそのまま付いていく割合（残りが遅れになる）、far: 先端がずれてよい長さ m、points: 点の数、fade: 頂点ごとの、揺れる度合い 0..1（つながったメッシュの一部だけを揺らすとき）
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const FLAPS = {
-  coat: [{ of: 'Scarf', pick: (b) => b.lo[1] < 1.07, axis: 1, from: 1.335, to: 1.028, points: 6, norm: [0, 0, 1], shape: 30, damp: 3.2, grav: .9, wind: 1.1, follow: .5, far: .16 }],          // 前に垂れた端
+  hoodie: [
+    ...[1, -1].map((s) => ({ of: 'Hoodie', pick: (b) => b.hi[1] < 1.40 && b.lo[1] > 1.2 && b.hi[0] - b.lo[0] < .02 && b.lo[0] * s > 0, axis: 1, from: 1.368, to: 1.226, points: 5, norm: [0, .5, .87], shape: 26, damp: 2.2, grav: .9, wind: .7, follow: .35, far: .075 })),          // 胸のひも、左右
+    { of: 'Hoodie', pick: (b) => b.lo[1] > 1.31 && b.hi[1] < 1.42 && b.hi[0] > .08 && b.lo[0] < -.08, axis: 2, side: -1, from: .02, to: .140, points: 4, norm: [0, .35, -1], shape: 210, damp: 8, grav: .1, wind: .2, follow: .55, far: .018 },          // 背中に下ろしたフード
+  ],
+  office: [1, -1].map((s) => ({ of: 'Jacket', pick: (b) => b.lo[1] > 1.12 && b.hi[1] < 1.36 && b.hi[0] * b.lo[0] > 0 && b.lo[0] * s > 0 && b.hi[1] - b.lo[1] > .15, axis: 0, side: s, from: .035, to: .102, points: 3, norm: [0, 0, 1], shape: 420, damp: 13, grav: .05, wind: .5, follow: .7, far: .006 })),          // 下襟、左右
+  coat: [...[1, -1].map((s) => ({ of: 'Coat', pick: (b) => b.lo[1] > 1.31 && b.hi[1] < 1.41 && b.hi[0] - b.lo[0] > .2, fade: (x, y, z) => smooth(.03, .07, x * s) * smooth(-.02, .04, z), axis: 1, from: 1.385, to: 1.322, points: 3, norm: [0, 0, 1], shape: 380, damp: 12, grav: .1, wind: .5, follow: .65, far: .007 })), { of: 'Scarf', pick: (b) => b.lo[1] < 1.07, axis: 1, from: 1.335, to: 1.028, points: 6, norm: [0, 0, 1], shape: 30, damp: 3.2, grav: .9, wind: 1.1, follow: .5, far: .16 }],          // 前に垂れた端
   yukata: [1, -1].map((s) => ({ of: 'Obi', pick: (b) => b.hi[2] < -.09 && b.hi[0] - b.lo[0] > .2, axis: 0, side: s, from: .030, to: .171, points: 4, norm: [0, 0, -1], shape: 240, damp: 9, grav: .25, wind: .9, follow: .6, far: .040 })),          // 文庫結びの羽、左右
 };
 const V = () => new THREE.Vector3(), _d = V(), _e = V(), _q = new THREE.Quaternion(), _one = V().set(1, 1, 1);
@@ -23,7 +29,7 @@ export class Flap {
   // g: メッシュ、joints: 骨の名前、at: 骨の列でこの鎖が始まる番号、skin(骨の名前): 休み姿勢 → 今の世界座標
   constructor(g, joints, o, at, skin, isle = islands(g)) {
     Object.assign(this, { o, skin }); const P = g.attributes.position.array, n = P.length / 3, N = o.points, s = o.side || 1, len = o.to - o.from, u = new Float32Array(n).fill(-1);
-    for (let v = 0; v < n; v++) if (o.pick(isle.of(v))) { const a = P[v * 3 + o.axis] * (o.side ? s : 1); u[v] = THREE.MathUtils.clamp((a - o.from) / len, -1, 1) * (N - 1); }
+    for (let v = 0; v < n; v++) if (o.pick(isle.of(v))) { const f = o.fade ? o.fade(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]) : 1; if (f < .02) continue; const a = P[v * 3 + o.axis] * (o.side ? s : 1); u[v] = f * THREE.MathUtils.clamp((a - o.from) / len, -1, 1) * (N - 1); }
     // 鎖の点は、近くの頂点の平均。体に付いていくときのウェイトも平均で持つ
     const J = g.attributes.skinIndex, W = g.attributes.skinWeight, unit = W.normalized ? (W.array instanceof Uint8Array ? 1 / 255 : 1 / 65535) : 1; this.rest = []; this.w = [];
     for (let i = 0; i < N; i++) { const p = V(), w = {}; let m = 0; for (let v = 0; v < n; v++) { const k = Math.max(0, 1 - Math.abs(u[v] - i) / .6); if (u[v] < -.5 || !k) continue; m += k; p.x += P[v * 3] * k; p.y += P[v * 3 + 1] * k; p.z += P[v * 3 + 2] * k; for (let c = 0; c < 4; c++) { const q = W.array[v * 4 + c] * unit * k; if (q) w[joints[J.array[v * 4 + c]]] = (w[joints[J.array[v * 4 + c]]] || 0) + q; } } this.rest.push(p.divideScalar(m)); const L = Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 4), t = L.reduce((a, b) => a + b[1], 0); this.w.push(L.map(([b, q]) => [b, q / t])); }

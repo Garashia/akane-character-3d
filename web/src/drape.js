@@ -40,6 +40,7 @@ export const DRAPE = {
   snag: [1.6, 16, 16],          // 引っかかった列をほどく: 縦糸の伸び（倍）、続いたコマ数、ほどくのにかけるコマ数
   catch: .05,                   // 立って止まっているのに、裾の一部が仕立てよりこれだけ（m）高いままなら、履物に掛かったとみなしてほどく
   raise: [.35, .85],            // ももをこれだけ上げたら（0..1）、その上の布は裾の押さえ（cone, keep）を外して、ももに載せる
+  pleat: 0, crisp: [.3, 1.8],   // ひだの、弧の長さ / 幅（0 ならひだの開閉なし）と、深さの変わる範囲（倍）
   taut: 1.12,                   // 縦糸 1 本ごとの、伸びてよい上限（倍）
   stretch: 1.015, speed: 9,     // 腰からの道のりの上限（倍）、体に対する速さの上限
 };
@@ -355,12 +356,19 @@ export class Drape {
       const X = y[i] + dx, Y = y[i + 1] + dy, Z = y[i + 2] + dz, x = p[i] - X, u = p[i + 1] - Y, z = p[i + 2] - Z, k = 1 - Math.pow(1 - Math.min(.999, k0 + (1 - k0) * smooth(a, b, Math.sqrt(x * x + u * u + z * z))), dt * 60); y[i] = X + x * k; y[i + 1] = Y + u * k; y[i + 2] = Z + z * k;
     }
   }
+  // ひだの深さ。布の長さ（ひだに沿った弧）は変わらないので、幅が広がった所は浅く、縮んだ所は深くなる。pleat: 仕立てたときの、弧の長さ / 幅
+  pleats(p) {
+    const { C, R, N, open, rest } = this, A = this.o.pleat; if (!A) return null; const K = this.fold_ ||= new Float32Array(N).fill(1), T = this.tmp_ ||= new Float32Array(N), D = this.wide0 ||= Float32Array.from({ length: N }, (_, i) => { const [a, b] = this.beside(i); return Math.hypot(rest[a] - rest[b], rest[a + 1] - rest[b + 1], rest[a + 2] - rest[b + 2]) || 1; }), A2 = A * A;
+    for (let i = 0; i < N; i++) { const [a, b] = this.beside(i), w = clamp(Math.hypot(p[a] - p[b], p[a + 1] - p[b + 1], p[a + 2] - p[b + 2]) / D[i], .6, A); T[i] = 1 + (clamp(Math.sqrt((A2 - w * w) / (A2 - 1)), this.o.crisp[0], this.o.crisp[1]) - 1) * smooth(0, .3, Math.floor(i / C) / (R - 1)); }
+    for (let i = 0; i < N; i++) { const c = i % C, l = open ? Math.max(c - 1, 0) : (c + C - 1) % C, r = open ? Math.min(c + 1, C - 1) : (c + 1) % C; K[i] += ((T[i] * 2 + T[i - c + l] + T[i - c + r]) / 4 - K[i]) * .35; } return K;
+  }
+  beside(i) { const { C, open } = this, c = i % C, o = i - c; return [(o + (open ? Math.max(c - 1, 0) : (c + C - 1) % C)) * 3, (o + (open ? Math.min(c + 1, C - 1) : (c + 1) % C)) * 3]; }
   write() {
-    const { F, N, C, shown: p } = this; this.frames(p, F); this.frames0 ||= this.F0;
+    const { F, N, C, shown: p } = this, fold = this.pleats(p); this.frames(p, F); this.frames0 ||= this.F0;
     for (let i = 0; i < N; i++) {
       const e = this.bones[i].matrixWorld.elements, f = i * 9, j = i * 3; let A = F, k = f;
       if (i < C) { const B = this.F0, H = this.turn(i); A = _f; k = 0; for (let a = 0; a < 3; a++) { const x = B[f + a * 3], y = B[f + a * 3 + 1], z = B[f + a * 3 + 2]; A[a * 3] = H[0] * x + H[4] * y + H[8] * z; A[a * 3 + 1] = H[1] * x + H[5] * y + H[9] * z; A[a * 3 + 2] = H[2] * x + H[6] * y + H[10] * z; } }          // いちばん上の列は腰にぴったり付く
-      e[0] = A[k]; e[1] = A[k + 1]; e[2] = A[k + 2]; e[3] = 0; e[4] = A[k + 3]; e[5] = A[k + 4]; e[6] = A[k + 5]; e[7] = 0; e[8] = A[k + 6]; e[9] = A[k + 7]; e[10] = A[k + 8]; e[11] = 0; e[12] = p[j]; e[13] = p[j + 1]; e[14] = p[j + 2]; e[15] = 1;
+      e[0] = A[k]; e[1] = A[k + 1]; e[2] = A[k + 2]; e[3] = 0; e[4] = A[k + 3]; e[5] = A[k + 4]; e[6] = A[k + 5]; e[7] = 0; const h = fold ? fold[i] : 1; e[8] = A[k + 6] * h; e[9] = A[k + 7] * h; e[10] = A[k + 8] * h; e[11] = 0; e[12] = p[j]; e[13] = p[j + 1]; e[14] = p[j + 2]; e[15] = 1;
     }
   }
 }

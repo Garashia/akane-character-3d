@@ -8,6 +8,7 @@ import { Gaze } from './gaze.js';
 import { refine } from './smooth.js';
 import { Pose, Body, Soft, smooth } from './motion.js';
 import { Fingers, TRICKS } from './fingers.js';
+import { Arms } from './trunk.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
@@ -98,7 +99,7 @@ export class Character {
     this.setFace('normal');
     this.look = new THREE.Vector2(); this.lookTarget = null; this.lookSnap = true; this.feet = new Feet(this); this.ground = null; this.gaze = new Gaze(this, info);
     this.mixer.update(0); this.model.updateMatrixWorld(true);
-    this.pose = new Pose(this); this.body = new Body(this); this.springs = new Springs(this, info); this.soft = new Soft(this, info); this.fingers = new Fingers(this, info); this.fingers.onend = (k) => { if (this.cur === k.arm) this.stop(0.35); };
+    this.pose = new Pose(this); this.body = new Body(this); this.springs = new Springs(this, info); this.soft = new Soft(this, info); this.fingers = new Fingers(this, info); this.arms = new Arms(this); this.fingers.onend = (k) => { if (this.cur === k.arm) this.stop(0.35); };
     this.chair = null; this.pin = null;                                                     // chair: 腰掛けている所（seats.js）。pin: 地面に固定する足（action.js）
     this.skelHelper = new THREE.SkeletonHelper(this.model); this.skelHelper.visible = false;
     this.skelHelper.material.depthTest = false; this.skelHelper.material.linewidth = 2; this.skelHelper.renderOrder = 10;
@@ -228,9 +229,9 @@ export class Character {
     step(0); this.mixer.update(dt); this.pose.after(dt, half, kick);
     this.root.updateMatrixWorld(true);
     this.feet.update(dt, { ground: this.ground, lie: this.low(), kneel: this.low() && /^Seiza/.test(this.cur) });
-    this.fingers.update(dt); this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); this.soft.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
+    this.arms.update(dt); this.fingers.update(dt); this.updateFace(dt); this.updateLook(dt); this.springs.update(dt); this.soft.update(dt); if (this.wear) { this.wear.wind.copy(this.springs.wind); this.wear.update(dt); }
   }
-  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.soft.reset(); this.body.reset(); this.fingers.reset(); this.wear?.reset(); }
+  reset() { this.root.updateMatrixWorld(true); this.springs.reset(); this.soft.reset(); this.body.reset(); this.fingers.reset(); this.arms.reset(); this.wear?.reset(); }
 }
 const AIR = { Jump: 'Fall', Leap: 'LeapFall', LeapR: 'LeapFallR' };
 const lerp = (a, b, t) => a + (b - a) * t;

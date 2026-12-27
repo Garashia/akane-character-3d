@@ -34,4 +34,18 @@ T.say(K.ok.pad < 12 && [1, 2, 3].every((i) => straight(K.ok, i)), `OK: 親指と
 T.say(K.ripple.waves.every((n) => n === 3), `指の波: 人差し指と小指が ${K.ripple.waves.join('・')} 回曲がる`); T.say(K.snap.snaps === 1, `ぱちん: 音のきっかけ ${K.snap.snaps} 回`); T.say(K.coin.coin.seen && K.coin.coin.far < 32, `コイン: 指から離れる距離 最大 ${K.coin.coin.far.toFixed(0)} mm`);
 T.say(R.idle.sway > .3 && R.idle.sway < 6 && R.idle.step < 1.5, `立っているとき ゆらぎ ${R.idle.sway.toFixed(1)}°`); for (const [k, n, a, b] of [['walk', '歩く', .5, 22], ['run', '走る', 1, 40], ['wave', '手をふる', 2, 45]]) T.say(R[k].bad === 0 && R[k].sway >= a && R[k].sway <= b && R[k].step < 14, `${n}とき 指の付け根の動き ${R[k].sway.toFixed(1)}°  1 コマ 最大 ${R[k].step.toFixed(1)}°`);
 T.say(R.dip.every((v) => v > .3 && v < 1.6), `第 1 関節 ÷ 第 2 関節 ${R.dip.map((v) => v.toFixed(2)).join(' ')}`); T.say(R.lap && R.lap.lo > 1.5 && R.lap.by.filter((x) => x[1] < 22).length >= 5, `腰掛けた手（${R.cur}）: 指の先 2 つの節の中心と太ももの表面 最小 ${R.lap?.lo.toFixed(1)} mm  ${R.lap?.by.map(([k, v]) => k + ' ' + v.toFixed(0)).join(', ')}`);
+// 指どうし、指と体（着ている服の胴、頭）の重なり。薄い服と、いちばん厚いコートで、全部の動きとしぐさを調べる
+for (const id of ['casual', 'coat']) {
+  const L = await p.evaluate(async (id) => {
+    const A = __akane, { ch } = A, w = ch.wear, F = ch.fingers, V = A.P.pos.constructor, R = [.0080, .0068, .0054], out = []; A.act.reset(); A.seats.reset(); await w.set(id); const T = w.trunk;
+    const gap = (a0, a1, b0, b1) => { const u = a1.clone().sub(a0), v = b1.clone().sub(b0); let m = 9; for (let i = 0; i <= 8; i++) { const p = a0.clone().addScaledVector(u, i / 8), t = Math.min(1, Math.max(0, p.clone().sub(b0).dot(v) / v.lengthSq())); m = Math.min(m, p.distanceTo(b0.clone().addScaledVector(v, t))); } return m; };
+    for (const c of [...Object.keys(ch.act).filter((c) => !/^(Idle|Walk|Run|Dash|Sign|Coin|Snap|Chair.*|Sit|Seiza)$/.test(c)), ...['peace', 'fox', 'ok', 'heart', 'count', 'ripple', 'snap', 'coin'].map((x) => 't:' + x)]) {
+      ch.vigor = 0; ch.chair = null; ch.stop(0); ch.setSpeed(0); ch.update(1 / 60); ch.reset(); c.startsWith('t:') ? ch.doTrick(c.slice(2)) : ch.play(c, .1); let ff = -9, bb = -9;
+      for (let i = 0; i < 100; i++) { ch.update(1 / 60); if (i < 12 || i % 4) continue; ch.root.updateMatrixWorld(true); T.frame(); w.head.frame(); for (const h of F.hands) { const P = h.f.map((f) => [1, 2, 3].map((k) => ch.bones[f.n + k + '_' + h.s].getWorldPosition(new V())).concat(F.at(h, f.i, new V())));
+        P.forEach((q, f) => { q.forEach((x, k) => { const r = R[Math.min(k, 2)]; bb = Math.max(bb, T.at(x, r), w.head.at(x, r)); }); if (f < 3) for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (a || b) ff = Math.max(ff, R[a] + R[b] - gap(q[a], q[a + 1], P[f + 1][b], P[f + 1][b + 1])); }); } }
+      out.push([c, ff * 1000, bb * 1000]);
+    }
+    ch.stop(0); return out;
+  }, id), top = (k) => [...L].sort((a, b) => b[k] - a[k])[0]; T.say(top(1)[1] < 1.5, `${id} となりの指との重なり 最大 ${Math.max(0, top(1)[1]).toFixed(1)} mm（${top(1)[0]}）`); T.say(top(2)[2] < 4, `${id} 指と胴・頭の重なり 最大 ${Math.max(0, top(2)[2]).toFixed(1)} mm（${top(2)[0]}）`);
+}
 await T.done();
