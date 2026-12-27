@@ -29,7 +29,7 @@ function geometry(d, at) {
 
 // 布の性質。書かなかった値は drape.js の DRAPE のまま
 const CLOTH = {
-  sundress: { shape: 12 }, knit: { shape: 26, bend: 2e-4 }, coat: { shape: 34, bend: 6e-5, air: 3 }, cafe: { shape: 16 }, yukata: { shape: 20, bend: 3e-4, air: 3, sit: 1.2, pinch: .4 }, dress: { shape: 7, air: 5 }, pareo: { shape: 8 },
+  sundress: { shape: 12, cone: .70 }, knit: { shape: 26, bend: 2e-4 }, coat: { shape: 34, bend: 6e-5, air: 3 }, cafe: { shape: 16 }, yukata: { shape: 20, bend: 3e-4, air: 3, sit: 1.2, pinch: .4 }, dress: { shape: 7, air: 5 }, pareo: { shape: 8 },
 };
 // 上着の裾の性質。書かなかった値は hem.js の HEM のまま。of: 布にするメッシュ
 const HEMS = {
@@ -78,6 +78,7 @@ export class Wardrobe {
     if (!this.cache.has(id)) this.cache.set(id, (async () => {
       const { h, at } = unpack(await this.file(id + '.bin')), tl = new THREE.TextureLoader(), maps = {}, G = new THREE.Group(), geos = h.meshes.map((d) => geometry(d, at)); G.visible = false;
       let drape = null; const cl = geos.filter((g) => clothy(g, h.joints)); if (cl.length) { this.sec ||= sections(this.legs, hipSection((await this.body()).parts.Akane_Body.g, this.bodyJoints)); drape = new Drape(cl, h.joints, this.sec, (n) => this.skin(n), h.cloth || CLOTH[id]); drape.hands = ['L', 'R'].map((s) => ({ bone: 'Hand_' + s, a: this.joint('Hand_' + s), b: this.joint('Middle1_' + s) })); }
+      if (drape) { const f = h.meshes.flatMap((d, i) => (/Geta|Sandal|Boots|Loafers|Pumps|Shoes|Mule|Slipper/.test(d.name) ? [geos[i]] : [])); drape.shoe(f.length ? f : [(await this.body()).parts.Akane_Body.g]); }
       const hc = HEMS[id], hg = hc ? h.meshes.flatMap((d, i) => (hc.of.test(d.name) ? [geos[i]] : [])) : [], over = this.layers(h.meshes.map((d) => d.name), geos, h.joints, hc);
       if (drape) geos.forEach((g, i) => { if (h.meshes[i].name === 'Inner') this.slim(g); });
       let hem = null, hsk = null; if (hg.length) { this.sec ||= sections(this.legs, hipSection((await this.body()).parts.Akane_Body.g, this.bodyJoints)); hem = new Hem(hg, h.joints, this.sec, (n) => this.skin(n), { ...hc, inner: geos.filter((g, i) => /Pants|Slacks|Shorts|Pleats/.test(h.meshes[i].name)) }, drape); hsk = this.skeleton(h.joints, hem); }
