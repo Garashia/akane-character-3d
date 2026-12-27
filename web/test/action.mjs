@@ -40,4 +40,7 @@ if (only) {
   const ids = WEAR.length ? WEAR : ['sundress', 'cafe', 'pareo', 'dress', 'knit', 'coat', 'yukata', 'bikini']; const R = []; for (let i = 0; i < ids.length; i += 3) R.push(...await Promise.all(ids.slice(i, i + 3).map(hem)));
   for (const r of R) { const L = Object.entries(r).filter(([, v]) => Array.isArray(v) && typeof v[0] === 'number'), high = r.seen.filter((x) => /^(Kick|SpinKick|Leap)/.test(x)); T.say(r.calm && !high.length, `${r.id.padEnd(9)} 脚を高く上げない動きだけ  ${r.seen.join(' ')}`); if (L.length) T.say(L.every(([, v]) => v[0] > (r.id === 'coat' ? .10 : .30) && v[1] > (r.id === 'coat' ? .35 : .42)), `${r.id.padEnd(9)} 裾の下がり 最小 / 5%  ${L.map(([k, v]) => `${k} ${v[0].toFixed(2)}/${v[1].toFixed(2)}`).join('  ')}`); }
 }
+// せまいスタジオでも全力疾走になり、端の手前で走りへ緩む
+{ const q = await T.page('map=studio'), r = await q.evaluate(() => { const { P, C, D, key, act, W } = __akane, tick = () => { C.tYaw = C.yaw = Math.PI; __akane.frame(1 / 60); }; P.pos.set(0, 0, -7.5); P.vel.set(0, 0, 0); P.yaw = 0; D.reset(0); for (let i = 0; i < 30; i++) tick(); key.u = key.run = 1; let top = 0, end = 9; for (let i = 0; i < 300; i++) { tick(); const v = Math.hypot(P.vel.x, P.vel.z); top = Math.max(top, v); if (P.pos.z < W.bound - .02) end = v; } key.u = key.run = 0; act.reset(); return { top, end }; });
+  T.say(r.top > 5.4 && r.end < 4.2, `スタジオの全力疾走: 最高 ${r.top.toFixed(1)} m/s、端に着くとき ${r.end.toFixed(1)} m/s`); }
 await T.done();

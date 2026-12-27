@@ -32,8 +32,8 @@ export class Action {
 
   // 走る速さ。まっすぐ走り続けると全力疾走になる
   top(dt, on, err) {
-    const A = ACT, ok = on && this.ahead() > A.dash.room * (this.dash > .3 ? .75 : 1) && (this.ch.wear?.stride ?? 1) > .93; this.fast = ok && Math.abs(err) < .6 ? this.fast + dt : on ? Math.max(0, this.fast - dt * 3) : 0;
-    this.dash = damp(this.dash, this.fast > A.dash.wait ? 1 : 0, Math.LN2 / A.dash.half, dt); return A.run + (A.dash.speed - A.run) * this.dash;
+    const A = ACT, near = on && this.ahead() < A.dash.room * (this.dash > .3 ? .8 : 1); if (near) this.fast = 0; const ok = on && !near && (this.ch.wear?.stride ?? 1) > .93; this.fast = ok && Math.abs(err) < .6 ? this.fast + dt : on ? Math.max(0, this.fast - dt * 3) : 0;
+    this.dash = damp(this.dash, this.fast > A.dash.wait ? 1 : 0, Math.LN2 / (near ? A.dash.half * .5 : A.dash.half), dt); return A.run + (A.dash.speed - A.run) * this.dash;
   }
 
   // ---- 折り返し
