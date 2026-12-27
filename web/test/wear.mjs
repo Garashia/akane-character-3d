@@ -40,7 +40,7 @@ for (const [id, tints] of L) {
     };
     const calm = A.act.calm, only = pat ? new RegExp(pat) : null, by = {}, all = { inner: 0, len: 0, knee: 0, kn: 0, ln: 0, deep: 0, cover: 1, hem: 0, hemlen: 0, arm: -9 }, note = (k, v, c, hi = 1) => { if ((v - all[k]) * hi > 0) { all[k] = v; all[k + '@'] = c; } };
     for (const c of Object.keys(ch.act)) {
-      if (c.startsWith(off) || (!s && !hem) || (calm && /^(Kick|SpinKick|Leap|ChairLean)/.test(c)) || (c === 'Dash' && (w.stride ?? 1) <= .93) || (only && !only.test(c))) continue;          // 服で使わない動きは調べない
+      if (c.startsWith(off) || (!s && !hem) || (calm && /^(Kick|SpinKick|Leap|ChairLean|JumpDeep)/.test(c)) || (c === 'Dash' && (w.stride ?? 1) <= .93) || (only && !only.test(c))) continue;          // 服で使わない動きは調べない
       ch.vigor = 0; ch.chair = null; ch.stop(0); ch.setSpeed(0); ch.update(1 / 60); ch.reset(); for (let i = 0; i < 20; i++) ch.update(1 / 60);          // いつも、立った姿勢から始める
       ch.vigor = /^(Turn|Brake|OneTwo|Kick|SpinKick|Palm|SpinHand|Dodge|Guard)/.test(c) ? 1 : /^(Run|Dash)$/.test(c) ? .8 : 0;          // main.js と同じ
       if (/^Chair/.test(c)) { const g = ch.root, y = g.rotation.y, sx = g.position.x - Math.sin(y) * .408, sz = g.position.z - Math.cos(y) * .408; ch.chair = { top: g.position.y + .44, seat: null, loop: c === 'ChairDown' ? 'Chair' : c, box: { x: sx, z: sz, s: Math.sin(y), c: Math.cos(y), w: .75, d: .21, top: g.position.y + .44 } }; } else ch.chair = null;

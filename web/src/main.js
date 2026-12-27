@@ -164,7 +164,7 @@ addEventListener('keydown', (e) => {
   else if (e.code === 'KeyE') cycleFace(1); else if (e.code === 'KeyQ') cycleFace(-1);
   else if (e.code === 'KeyM') sheet('maps'); else if (e.code === 'KeyC') sheet('wear'); else if (e.code === 'KeyT') chat(); else if (e.code === 'KeyH') document.body.classList.toggle('hideui'); else if (e.code === 'Escape') sheet(null);
 });
-addEventListener('keyup', (e) => { if (KEYS[e.code]) key[KEYS[e.code]] = 0; });
+addEventListener('keyup', (e) => { if (e.code === 'Space') jumpHold = false; if (KEYS[e.code]) key[KEYS[e.code]] = 0; });
 addEventListener('blur', () => { for (const k in key) key[k] = 0; });
 const pad = $('#stick'), nub = $('#nub');
 pad.addEventListener('pointerdown', (e) => { stick.id = e.pointerId; pad.setPointerCapture(e.pointerId); moveStick(e); });
